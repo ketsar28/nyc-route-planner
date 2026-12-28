@@ -1,0 +1,118 @@
+import numpy as np
+import streamlit as st
+
+from planner.errors import PlannerError
+from planner.export import duration_text
+from planner.geo import distance_and_bearing
+from planner.places import DAY_NAMES, PLACES
+from planner.predictor import check_trip, likely_range
+from ui.data import predictor
+from ui.grafik import factor_chart, hourly_chart
+from ui.peta import trip_map
+from ui.tata_letak import page_header
+
+ON_MAP = "Titik di peta"
+OPTIONS = [*PLACES, ON_MAP]
+ENDS = {"start": "Jemput", "end": "Tujuan"}
+
+state = st.session_state
+state.setdefault("start_point", PLACES["Times Square"])
+state.setdefault("end_point", PLACES["Bandara JFK"])
+
+
+def set_from_map() -> None:
+    """Klik atau geser penanda di peta memindahkan titik jemput atau tujuan."""
+    picked = state.trip_map.picked
+    which = picked["which"]
+    state[f"{which}_point"] = (float(picked["latitude"]), float(picked["longitude"]))
+    state[which] = ON_MAP
+    state.active_end = "end" if which == "start" else "start"
+
+
+def swap() -> None:
+    state.start, state.end = state.end, state.start
+    state.start_point, state.end_point = state.end_point, state.start_point
+
+
+def resolve(which: str) -> tuple[float, float]:
+    """Koordinat titik. Pilihan dari daftar juga disimpan sebagai titik terakhir di peta."""
+    if state[which] != ON_MAP:
+        state[f"{which}_point"] = PLACES[state[which]]
+    return state[f"{which}_point"]
+
+
+page_header(
+    "Berapa lama perjalanannya?",
+    "Pilih dua tempat di New York City, lalu lihat perkiraan durasinya pada tiap jam.",
+)
+
+controls, canvas = st.columns([2, 3], gap="large")
+
+with controls:
+    st.selectbox(
+        "Jemput di", OPTIONS, OPTIONS.index("Times Square"), key="start", bind="query-params"
+    )
+    st.selectbox("Tujuan", OPTIONS, OPTIONS.index("Bandara JFK"), key="end", bind="query-params")
+    st.button("Tukar jemput dan tujuan", on_click=swap)
+    day = st.selectbox(
+        "Hari", DAY_NAMES, DAY_NAMES.index("Senin"), key="trip_day", bind="query-params"
+    )
+    hour = st.slider(
+        "Jam berangkat", 0, 23, 17, format="%02d.00", key="trip_hour", bind="query-params"
+    )
+
+start, end = resolve("start"), resolve("end")
+day_index = DAY_NAMES.index(day)
+
+with canvas:
+    active = st.segmented_control(
+        "Klik peta untuk memindahkan titik",
+        list(ENDS),
+        default="end",
+        required=True,
+        format_func=ENDS.get,
+        key="active_end",
+    )
+    trip_map(start, end, active, set_from_map, key="trip_map")
+
+try:
+    check_trip(start, end, hour, day_index)
+except PlannerError as error:
+    st.error(str(error))
+    st.stop()
+
+hourly = predictor().hourly_profile(start, end, day_index)
+seconds = float(hourly[hour])
+if seconds == 0:
+    st.info("Titik jemput dan tujuan berada di tempat yang sama. Pindahkan salah satunya.")
+    st.stop()
+
+distance = float(distance_and_bearing(np.array([start]), np.array([end]))[0][0])
+distance_text = f"{distance:.1f}".replace(".", ",")
+low, high = likely_range(seconds)
+fastest, slowest = int(hourly.argmin()), int(hourly.argmax())
+
+with controls:
+    st.html(
+        f"""<p class="hasil" aria-live="polite"><strong>{duration_text(seconds)}</strong>
+        <span>Perkiraan wajar antara {duration_text(low)} dan {duration_text(high)}.
+        Jarak garis lurus {distance_text} km.</span></p>"""
+    )
+
+st.space("small")
+by_hour, by_factor = st.columns(2, gap="large")
+with by_hour:
+    st.subheader(f"Berangkat pukul {fastest:02d}.00 paling cepat", anchor=False)
+    st.caption(
+        f"Pada hari {day}, perjalanan terlama adalah pukul {slowest:02d}.00, "
+        f"yaitu {duration_text(hourly[slowest])}. Tercepat {duration_text(hourly[fastest])}."
+    )
+    st.altair_chart(
+        hourly_chart(hourly, hour),
+        alt=f"Durasi tiap jam, tercepat pukul {fastest}.00 dan terlama pukul {slowest}.00",
+    )
+with by_factor:
+    st.subheader("Yang memengaruhi durasi ini", anchor=False)
+    st.caption("Dibandingkan dengan perjalanan taksi rata-rata di New York.")
+    factors = predictor().explain(start, end, hour, day_index)
+    st.altair_chart(factor_chart(factors), alt="Pengaruh tiap faktor terhadap durasi, dalam persen")
