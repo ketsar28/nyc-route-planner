@@ -1,58 +1,82 @@
-# 🚕 NYC Intelligent Route Planner: Prediksi Durasi & Optimisasi Rute
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://nyc-route-planner.streamlit.app/)
-[![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Spaces-blue)](https://huggingface.co/spaces/ketsar/nyc-route-planner)
+# NYC Route Planner
 
+Menyusun rute pengantaran untuk armada di New York City dan memperkirakan lama perjalanan antara dua tempat, berdasarkan catatan perjalanan taksi kota.
 
-![Demo Aplikasi](https://github.com/user-attachments/assets/a62d26b4-64e7-47db-b293-680a8f40f92b)
+**Coba langsung:** https://nyc-route-planner.streamlit.app
 
+![Halaman Rute armada dengan peta dan jadwal kendaraan](docs/gambar/rute.webp)
 
-Ini adalah purwarupa aplikasi web yang dibangun dengan Streamlit untuk memecahkan masalah logistik perkotaan. Aplikasi ini menggunakan pendekatan dua tahap: **prediksi durasi perjalanan** dengan *machine learning* dan **optimisasi rute kendaraan** (VRP) untuk menemukan jalur paling efisien.
+## Yang bisa dilakukan
 
----
+- **Menyusun rute armada.** Masukkan sampai 100 titik dan 8 kendaraan. Aplikasi membagi titik, mengurutkan kunjungan, lalu menampilkan jam tiba di setiap titik.
+- **Memakai titik sendiri.** Pilih berkas CSV, seret ke mana saja di halaman, atau tempel dengan Ctrl+V. Isinya bisa diperiksa, diubah, diganti, dan dihapus.
+- **Memutar perjalanan di peta.** Setiap kendaraan bergerak sesuai jadwalnya.
+- **Membawa hasilnya.** Unduh jadwal dalam CSV atau buka rute di Google Maps.
+- **Memperkirakan durasi.** Pilih dua tempat, lihat durasi pada tiap jam dan faktor yang memengaruhinya.
+- **Memakai lewat API.** Perhitungan yang sama tersedia sebagai REST API.
 
-## ✨ Fitur Utama
+## Menjalankan di komputer sendiri
 
--   🔮 **Kalkulator Durasi Perjalanan**: Memprediksi durasi perjalanan antara dua titik koordinat di NYC dengan memperhitungkan jam dan hari.
--   🔍 **Interpretasi Model (SHAP)**: Menampilkan visualisasi faktor-faktor apa saja (seperti jarak, jam sibuk, atau lokasi) yang paling mempengaruhi hasil prediksi durasi untuk setiap perjalanan.
--   🗺️ **Perencana Rute Optimal (VRP)**: Mensimulasikan skenario *Vehicle Routing Problem* untuk armada kendaraan, menghitung, dan memvisualisasikan rute paling efisien di peta interaktif.
--   ℹ️ **Informasi Proyek**: Halaman terdedikasi yang menjelaskan latar belakang, teknologi, dan sumber data yang digunakan dalam proyek.
--   🎨 **UI Modern & Gelap**: Antarmuka yang bersih dan modern dengan tema gelap yang nyaman di mata.
+Butuh Python 3.11 atau lebih baru.
 
----
+```bash
+git clone https://github.com/ketsar28/nyc-route-planner.git
+cd nyc-route-planner
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # macOS dan Linux
+pip install -r requirements.txt
+streamlit run nyc_app.py
+```
 
-## 🎯 Masalah yang Diselesaikan
+Aplikasi terbuka di http://localhost:8501. Tidak perlu akun, kunci API, atau database.
 
-Perusahaan di bidang logistik dan mobilitas perkotaan (seperti taksi, kurir, atau layanan pengiriman) seringkali menghadapi inefisiensi operasional yang disebabkan oleh ketidakpastian lalu lintas di kota besar. Perencanaan rute yang tidak optimal mengakibatkan:
+Lebih suka Docker? Perintah ini menjalankan aplikasi web dan REST API sekaligus:
 
--   **Pemborosan Biaya**: Peningkatan konsumsi bahan bakar dan biaya lembur pengemudi.
--   **Produktivitas Rendah**: Jumlah pengiriman atau perjalanan yang bisa diselesaikan per hari lebih sedikit.
--   **Ketidakpuasan Pelanggan**: Estimasi waktu tiba (ETA) yang tidak akurat dan keterlambatan.
+```bash
+docker compose up --build
+```
 
-Proyek ini bertujuan untuk menyediakan sebuah alat bantu pengambilan keputusan cerdas untuk mengatasi tantangan tersebut.
+## Cara kerja singkat
 
----
+1. Model XGBoost memperkirakan waktu tempuh antara semua pasang titik.
+2. Google OR-Tools membagi titik ke kendaraan dan mencari urutan kunjungan terbaik.
+3. Hasilnya dibandingkan dengan cara manual, supaya terlihat berapa waktu yang dihemat.
 
-## 🛠️ Solusi yang Dibangun
+Pada contoh di Beranda, armada selesai dalam 2 jam 48 menit, sedangkan cara manual butuh 3 jam 47 menit. Hasil untuk titik lain bisa berbeda.
 
-Solusi ini menggunakan pendekatan dua tahap yang saling terhubung:
+## Batasannya
 
-1.  **Tahap 1: Model Prediksi (Machine Learning)**
-    -   Sebuah model **XGBoost** dilatih menggunakan data historis jutaan perjalanan taksi di NYC.
-    -   Model ini mempelajari pola kompleks antara fitur perjalanan (jarak, lokasi, waktu) dan durasi perjalanannya. Hasilnya adalah sebuah "mesin prediksi" yang akurat.
+Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, penutupan jalan, dan janji jam antar belum diperhitungkan. Penjelasan lengkapnya ada di [Model durasi](docs/03-model-durasi.md).
 
-2.  **Tahap 2: Model Optimisasi (Heuristik)**
-    -   Model prediksi dari tahap 1 digunakan sebagai "mesin penghitung biaya (waktu)" untuk setiap kemungkinan segmen rute dari satu pelanggan ke pelanggan lainnya.
-    -   Library **Google OR-Tools** kemudian digunakan untuk menyelesaikan *Vehicle Routing Problem* (VRP). *Solver* ini secara cerdas mencari kombinasi rute terbaik untuk seluruh armada dengan tujuan meminimalkan total waktu perjalanan.
+## Susunan folder
 
----
+| Folder | Isi |
+|---|---|
+| `nyc_app.py` | Pintu masuk aplikasi web |
+| `app_pages/` | Empat halaman aplikasi |
+| `ui/` | Peta, grafik, unggah berkas, dan gaya tampilan |
+| `planner/` | Prediksi durasi dan penyusunan rute, tanpa ketergantungan pada tampilan |
+| `api/` | REST API |
+| `artifacts/` | Model, zona, dan titik contoh |
+| `static/` | Huruf, logo, gambar sampul, dan pustaka peta |
+| `tests/` | Unit test, API test, tes halaman, dan tes browser |
+| `riset/` | Notebook, laporan, dan artefak asli dari tahap penelitian |
+| `scripts/` | Konversi model dan pembuatan gambar sampul |
 
-## 🚀 Teknologi yang Digunakan
+## Dokumentasi
 
--   **Bahasa Pemrograman**: Python
--   **Analisis & Manipulasi Data**: Pandas, NumPy
--   **Machine Learning**: Scikit-learn, XGBoost
--   **Interpretasi Model**: SHAP, Matplotlib
--   **Optimisasi Rute**: Google OR-Tools
--   **Dashboard & Visualisasi**: Streamlit, PyDeck
+| Dokumen | Dibaca saat |
+|---|---|
+| [01 · Fitur](docs/01-fitur.md) | Ingin tahu cara memakai setiap halaman |
+| [02 · Arsitektur](docs/02-arsitektur.md) | Akan mengubah kode |
+| [03 · Model durasi](docs/03-model-durasi.md) | Ingin tahu asal angka dan akurasinya |
+| [04 · Penyusunan rute](docs/04-penyusunan-rute.md) | Ingin tahu cara titik dibagi dan diurutkan |
+| [05 · REST API](docs/05-api.md) | Akan menghubungkan sistem lain |
+| [06 · Pengujian](docs/06-pengujian.md) | Akan menjalankan atau menambah tes |
+| [07 · Panduan operasional](docs/07-panduan-operasional.md) | Akan merilis atau mengatasi gangguan |
+| [Konteks proyek](docs/konteks/README.md) | Baru pertama kali membuka proyek ini |
 
----
+## Sumber dan lisensi
+
+Data perjalanan: catatan taksi kuning New York City, paruh pertama 2016. Peta: OpenStreetMap dan CARTO. Bentuk jalan: OSRM. Pustaka peta: MapLibre GL ([lisensi](static/maplibre-gl.LICENSE.txt)).
