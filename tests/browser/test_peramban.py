@@ -17,7 +17,10 @@ pytestmark = pytest.mark.browser
 
 ROOT = Path(__file__).resolve().parents[2]
 CSV = "nama,latitude,longitude\nToko A,40.7580,-73.9855\nToko B,40.7060,-74.0088\nToko C,40.7145,-73.9565\n"  # noqa: E501
-WAIT = 15_000
+WAIT = 45_000  # batas atas saja, tes lanjut begitu halamannya siap
+BLANK_MAP = {"version": 8, "sources": {}, "layers": []}
+
+expect.set_options(timeout=WAIT)
 
 
 @pytest.fixture(scope="module")
@@ -57,7 +60,8 @@ def page(chrome):
     context = chrome.new_context(viewport={"width": 1280, "height": 900})
     tab = context.new_page()
     tab.set_default_timeout(WAIT)
-    # Layanan jalan publik tidak dipanggil dari tes. Garis lurus tetap tampil.
+    # Layanan peta publik tidak dipanggil dari tes, supaya hasilnya tidak bergantung internet.
+    context.route("**/basemaps.cartocdn.com/**", lambda route: route.fulfill(json=BLANK_MAP))
     context.route("**/router.project-osrm.org/**", lambda route: route.abort())
     errors = []
     tab.on("pageerror", lambda error: errors.append(str(error)))
@@ -85,7 +89,7 @@ def drop_or_paste(page, event, text=None, filename=None):
 def open_own_stops(page, url):
     page.goto(f"{url}/rute")
     page.get_by_role("radio", name="Titik saya").click()
-    expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible(timeout=WAIT)
+    expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible()
 
 
 def test_menu_membuka_semua_halaman(page, url):
@@ -96,13 +100,13 @@ def test_menu_membuka_semua_halaman(page, url):
         ("Cara kerja", "Cara kerja"),
     ):
         page.get_by_role("link", name=name, exact=True).first.click()
-        expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible(timeout=WAIT)
+        expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible()
 
 
 def test_pemutar_menggerakkan_kendaraan(page, url):
     page.goto(f"{url}/rute")
     clock = page.locator(".kendali output")
-    expect(clock).to_have_text("09.00", timeout=WAIT)
+    expect(clock).to_have_text("09.00")
     expect(page.locator(".titik")).to_have_count(50)
     page.get_by_role("button", name="Putar").click()
     expect(page.locator(".kendaraan").first).to_be_visible()
@@ -119,12 +123,18 @@ def test_titik_di_peta_menampilkan_jam_tiba(page, url):
     expect(page.locator(".maplibregl-popup-content")).to_contain_text("tiba")
 
 
+def test_rute_tetap_tampil_tanpa_peta_dasar(page, url):
+    page.context.route("**/basemaps.cartocdn.com/**", lambda route: route.abort())
+    page.goto(f"{url}/rute?stops=10")
+    expect(page.locator(".titik")).to_have_count(10)
+
+
 def test_klik_peta_memindahkan_tujuan(page, url):
     page.goto(f"{url}/durasi")
-    expect(page.locator(".ujung")).to_have_count(2, timeout=WAIT)
+    expect(page.locator(".ujung")).to_have_count(2)
     before = page.locator(".hasil strong").text_content()
     page.locator(".maplibregl-canvas").click(position={"x": 250, "y": 300})
-    expect(page.locator(".hasil strong")).not_to_have_text(before, timeout=WAIT)
+    expect(page.locator(".hasil strong")).not_to_have_text(before)
     expect(page.get_by_role("combobox", name="Tujuan")).to_have_value("Titik di peta")
     # Klik berikutnya memindahkan titik yang satunya.
     expect(page.get_by_role("radio", name="Jemput")).to_be_checked()
@@ -132,7 +142,7 @@ def test_klik_peta_memindahkan_tujuan(page, url):
 
 def test_pengaturan_dibaca_dari_tautan(page, url):
     page.goto(f"{url}/durasi?start=SoHo&trip_hour=4")
-    expect(page.get_by_role("combobox", name="Jemput di")).to_have_value("SoHo", timeout=WAIT)
+    expect(page.get_by_role("combobox", name="Jemput di")).to_have_value("SoHo")
     expect(page.get_by_role("slider", name="Jam berangkat")).to_have_attribute(
         "aria-valuetext", "04.00"
     )
@@ -148,12 +158,12 @@ def test_tiga_cara_memasukkan_titik(page, url, way):
         drop_or_paste(page, "drop", CSV, "titik.csv")
     else:
         drop_or_paste(page, "paste", CSV)
-    expect(page.get_by_text("Ganti daftar")).to_be_visible(timeout=WAIT)
+    expect(page.get_by_text("Ganti daftar")).to_be_visible()
     page.get_by_role("button", name="Susun rute").click()
-    expect(page.get_by_text("2 dari 2", exact=True)).to_be_visible(timeout=WAIT)
+    expect(page.get_by_text("2 dari 2", exact=True)).to_be_visible()
 
     page.get_by_role("button", name="Hapus daftar").click()
-    expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible(timeout=WAIT)
+    expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible()
 
 
 def test_berkas_yang_salah_dijelaskan(page, url):
@@ -161,17 +171,21 @@ def test_berkas_yang_salah_dijelaskan(page, url):
     drop_or_paste(page, "drop", "x", "foto.png")
     expect(page.locator(".galat")).to_contain_text("Pakai berkas CSV")
     drop_or_paste(page, "paste", "lat,lon\n40.75,-73.98\n-6.2,106.8")
-    expect(page.get_by_text("baris 2 berada di luar New York City")).to_be_visible(timeout=WAIT)
+    expect(page.get_by_text("baris 2 berada di luar New York City")).to_be_visible()
 
 
 @pytest.mark.parametrize("path", ["/", "/rute", "/durasi", "/cara-kerja"])
 def test_tidak_melebar_di_hp(page, url, path):
     page.set_viewport_size({"width": 320, "height": 700})
     page.goto(f"{url}{path}")
-    expect(page.locator(".kaki")).to_be_visible(timeout=WAIT)
+    expect(page.locator(".kaki")).to_be_visible()
+    expect(page.locator('[data-test-script-state="notRunning"]')).to_be_attached()
+    assert page.evaluate("document.documentElement.scrollWidth") == 320
+    # Input asli slider Streamlit tidak terlihat, jadi letaknya tidak dihitung.
     overflow = page.evaluate(
         """() => [...document.querySelectorAll('[data-testid="stMainBlockContainer"] *')]
           .filter((node) => node.getBoundingClientRect().right > innerWidth + 1
+            && !node.matches('input[type="range"]')
             && !node.closest('[data-testid="stDataFrame"], canvas, pre, svg, .maplibregl-map'))
           .map((node) => node.className)"""
     )

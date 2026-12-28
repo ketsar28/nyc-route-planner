@@ -5,11 +5,11 @@
 ```bash
 pip install -r requirements-dev.txt
 pytest                    # unit test, API test, dan tes halaman
-pytest -m browser -n 3    # tes di Google Chrome, tiga sekaligus
+pytest -m browser -n 2    # tes di Google Chrome, dua sekaligus
 ruff check . && ruff format --check .
 ```
 
-Tes browser membutuhkan Google Chrome dan koneksi internet untuk peta. Server aplikasinya dinyalakan otomatis oleh tes.
+Tes browser membutuhkan Google Chrome, tanpa koneksi internet. Peta dasar diganti latar kosong, jadi peta aslinya diperiksa secara manual. Server aplikasinya dinyalakan otomatis oleh tes.
 
 ## Yang diuji
 
@@ -17,7 +17,7 @@ Tes browser membutuhkan Google Chrome dan koneksi internet untuk peta. Server ap
 |---|---|---|
 | `tests/unit/` dan `tests/api/` | 92 | Jarak, prediksi, pembacaan CSV, aturan rute, ekspor, serta jawaban dan penolakan API |
 | `tests/ui/` | 10 | Setiap halaman terbuka tanpa kesalahan dan pengaturannya bekerja |
-| `tests/browser/` | 13 | Menu, peta, pemutar, tiga cara unggah, tautan pengaturan, dan lebar 320 piksel |
+| `tests/browser/` | 14 | Menu, peta, pemutar, tiga cara unggah, tautan pengaturan, dan lebar 320 piksel |
 
 Seluruhnya lolos pada 28 Desember 2026. Tes selain browser dijalankan di Python 3.11 dan 3.13, tes browser di Python 3.13.
 
