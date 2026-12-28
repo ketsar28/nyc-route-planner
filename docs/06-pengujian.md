@@ -21,7 +21,7 @@ Tes browser membutuhkan Google Chrome, tanpa koneksi internet. Peta dasar digant
 
 Seluruhnya lolos pada 28 Desember 2026. Tes selain browser dijalankan di Python 3.11 dan 3.13, tes browser di Python 3.13.
 
-GitHub menjalankan semuanya pada setiap push lewat `.github/workflows/uji.yml`.
+GitHub menjalankan semuanya, ditambah pemeriksaan Docker Compose, pada setiap push lewat `.github/workflows/uji.yml`.
 
 ## Tes performa
 

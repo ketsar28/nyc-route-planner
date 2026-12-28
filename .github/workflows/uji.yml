@@ -48,3 +48,19 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest -m browser -n 2
+
+  docker:
+    name: Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach --wait --wait-timeout 120
+      - name: Aplikasi web dan API menjawab
+        run: |
+          curl --fail http://localhost:8501/_stcore/health
+          curl --fail http://localhost:8000/health
+          curl --fail http://localhost:8000/v1/duration -H "Content-Type: application/json" \
+            -d '{"start": {"latitude": 40.758, "longitude": -73.9855}, "end": {"latitude": 40.6413, "longitude": -73.7781}, "hour": 17, "day": 0}'
+      - if: failure()
+        run: docker compose logs
