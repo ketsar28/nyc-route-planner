@@ -7,7 +7,7 @@ requires-python = ">=3.11"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers -m 'not browser'"
 markers = ["browser: uji di Google Chrome, butuh Chrome terpasang dan koneksi internet"]
 
 [tool.ruff]

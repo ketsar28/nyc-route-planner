@@ -1,0 +1,178 @@
+"""Memakai aplikasi seperti pengunjung sungguhan, di Google Chrome.
+
+Jalankan dengan: pytest -m browser
+"""
+
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import expect, sync_playwright
+
+pytestmark = pytest.mark.browser
+
+ROOT = Path(__file__).resolve().parents[2]
+CSV = "nama,latitude,longitude\nToko A,40.7580,-73.9855\nToko B,40.7060,-74.0088\nToko C,40.7145,-73.9565\n"  # noqa: E501
+WAIT = 15_000
+
+
+@pytest.fixture(scope="module")
+def url():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    command = [sys.executable, "-m", "streamlit", "run", "nyc_app.py"]
+    options = ["--server.headless=true", "--server.address=127.0.0.1", f"--server.port={port}"]
+    server = subprocess.Popen(
+        [*command, *options], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
+    address = f"http://127.0.0.1:{port}"
+    try:
+        for _ in range(60):
+            try:
+                urllib.request.urlopen(f"{address}/_stcore/health", timeout=1)
+                break
+            except OSError:
+                time.sleep(0.5)
+        yield address
+    finally:
+        server.terminate()
+        server.wait(10)
+
+
+@pytest.fixture(scope="module")
+def chrome():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
+        yield browser
+        browser.close()
+
+
+@pytest.fixture
+def page(chrome):
+    context = chrome.new_context(viewport={"width": 1280, "height": 900})
+    tab = context.new_page()
+    tab.set_default_timeout(WAIT)
+    # Layanan jalan publik tidak dipanggil dari tes. Garis lurus tetap tampil.
+    context.route("**/router.project-osrm.org/**", lambda route: route.abort())
+    errors = []
+    tab.on("pageerror", lambda error: errors.append(str(error)))
+    yield tab
+    context.close()
+    assert not errors
+
+
+def drop_or_paste(page, event, text=None, filename=None):
+    """Mengirim berkas atau teks ke badan halaman, bukan ke kotak unggah."""
+    page.evaluate(
+        """([event, text, filename]) => {
+          const data = new DataTransfer();
+          if (filename) data.items.add(new File([text], filename));
+          else data.setData("text/plain", text);
+          const options = { bubbles: true, cancelable: true };
+          document.body.dispatchEvent(event === "paste"
+            ? new ClipboardEvent("paste", { ...options, clipboardData: data })
+            : new DragEvent(event, { ...options, dataTransfer: data }));
+        }""",
+        [event, text, filename],
+    )
+
+
+def open_own_stops(page, url):
+    page.goto(f"{url}/rute")
+    page.get_by_role("radio", name="Titik saya").click()
+    expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible(timeout=WAIT)
+
+
+def test_menu_membuka_semua_halaman(page, url):
+    page.goto(url)
+    for name, heading in (
+        ("Rute armada", "Susun rute armada"),
+        ("Durasi perjalanan", "Berapa lama perjalanannya?"),
+        ("Cara kerja", "Cara kerja"),
+    ):
+        page.get_by_role("link", name=name, exact=True).first.click()
+        expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible(timeout=WAIT)
+
+
+def test_pemutar_menggerakkan_kendaraan(page, url):
+    page.goto(f"{url}/rute")
+    clock = page.locator(".kendali output")
+    expect(clock).to_have_text("09.00", timeout=WAIT)
+    expect(page.locator(".titik")).to_have_count(50)
+    page.get_by_role("button", name="Putar").click()
+    expect(page.locator(".kendaraan").first).to_be_visible()
+    expect(clock).not_to_have_text("09.00")
+    page.get_by_role("button", name="Jeda").click()
+    paused = clock.text_content()
+    page.wait_for_timeout(600)
+    expect(clock).to_have_text(paused)
+
+
+def test_titik_di_peta_menampilkan_jam_tiba(page, url):
+    page.goto(f"{url}/rute?stops=10&fleet=1")
+    page.locator(".titik").last.click()
+    expect(page.locator(".maplibregl-popup-content")).to_contain_text("tiba")
+
+
+def test_klik_peta_memindahkan_tujuan(page, url):
+    page.goto(f"{url}/durasi")
+    expect(page.locator(".ujung")).to_have_count(2, timeout=WAIT)
+    before = page.locator(".hasil strong").text_content()
+    page.locator(".maplibregl-canvas").click(position={"x": 250, "y": 300})
+    expect(page.locator(".hasil strong")).not_to_have_text(before, timeout=WAIT)
+    expect(page.get_by_role("combobox", name="Tujuan")).to_have_value("Titik di peta")
+    # Klik berikutnya memindahkan titik yang satunya.
+    expect(page.get_by_role("radio", name="Jemput")).to_be_checked()
+
+
+def test_pengaturan_dibaca_dari_tautan(page, url):
+    page.goto(f"{url}/durasi?start=SoHo&trip_hour=4")
+    expect(page.get_by_role("combobox", name="Jemput di")).to_have_value("SoHo", timeout=WAIT)
+    expect(page.get_by_role("slider", name="Jam berangkat")).to_have_attribute(
+        "aria-valuetext", "04.00"
+    )
+
+
+@pytest.mark.parametrize("way", ["klik", "seret", "tempel"])
+def test_tiga_cara_memasukkan_titik(page, url, way):
+    open_own_stops(page, url)
+    if way == "klik":
+        file = {"name": "titik.csv", "mimeType": "text/csv", "buffer": CSV.encode()}
+        page.locator(".kotak input").set_input_files(file)
+    elif way == "seret":
+        drop_or_paste(page, "drop", CSV, "titik.csv")
+    else:
+        drop_or_paste(page, "paste", CSV)
+    expect(page.get_by_text("Ganti daftar")).to_be_visible(timeout=WAIT)
+    page.get_by_role("button", name="Susun rute").click()
+    expect(page.get_by_text("2 dari 2", exact=True)).to_be_visible(timeout=WAIT)
+
+    page.get_by_role("button", name="Hapus daftar").click()
+    expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible(timeout=WAIT)
+
+
+def test_berkas_yang_salah_dijelaskan(page, url):
+    open_own_stops(page, url)
+    drop_or_paste(page, "drop", "x", "foto.png")
+    expect(page.locator(".galat")).to_contain_text("Pakai berkas CSV")
+    drop_or_paste(page, "paste", "lat,lon\n40.75,-73.98\n-6.2,106.8")
+    expect(page.get_by_text("baris 2 berada di luar New York City")).to_be_visible(timeout=WAIT)
+
+
+@pytest.mark.parametrize("path", ["/", "/rute", "/durasi", "/cara-kerja"])
+def test_tidak_melebar_di_hp(page, url, path):
+    page.set_viewport_size({"width": 320, "height": 700})
+    page.goto(f"{url}{path}")
+    expect(page.locator(".kaki")).to_be_visible(timeout=WAIT)
+    overflow = page.evaluate(
+        """() => [...document.querySelectorAll('[data-testid="stMainBlockContainer"] *')]
+          .filter((node) => node.getBoundingClientRect().right > innerWidth + 1
+            && !node.closest('[data-testid="stDataFrame"], canvas, pre, svg, .maplibregl-map'))
+          .map((node) => node.className)"""
+    )
+    assert overflow == []
