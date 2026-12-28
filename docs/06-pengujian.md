@@ -1,0 +1,43 @@
+# 06 · Pengujian
+
+## Menjalankan
+
+```bash
+pip install -r requirements-dev.txt
+pytest                    # unit test, API test, dan tes halaman
+pytest -m browser -n 3    # tes di Google Chrome, tiga sekaligus
+ruff check . && ruff format --check .
+```
+
+Tes browser membutuhkan Google Chrome dan koneksi internet untuk peta. Server aplikasinya dinyalakan otomatis oleh tes.
+
+## Yang diuji
+
+| Folder | Jumlah | Yang dipastikan |
+|---|---|---|
+| `tests/unit/` dan `tests/api/` | 92 | Jarak, prediksi, pembacaan CSV, aturan rute, ekspor, serta jawaban dan penolakan API |
+| `tests/ui/` | 10 | Setiap halaman terbuka tanpa kesalahan dan pengaturannya bekerja |
+| `tests/browser/` | 13 | Menu, peta, pemutar, tiga cara unggah, tautan pengaturan, dan lebar 320 piksel |
+
+Seluruhnya lolos pada 28 Desember 2026. Tes selain browser dijalankan di Python 3.11 dan 3.13, tes browser di Python 3.13.
+
+GitHub menjalankan semuanya pada setiap push lewat `.github/workflows/uji.yml`.
+
+## Tes performa
+
+Belum dibuat, sengaja ditunda. Yang perlu diukur nanti: lama membuka halaman pertama kali, waktu `/v1/duration`, dan jumlah pengguna yang bisa menyusun rute bersamaan.
+
+## Menambah tes
+
+- Perhitungan baru di `planner/` perlu unit test.
+- Kesalahan yang pernah terjadi perlu tes yang gagal sebelum diperbaiki.
+- Tes browser hanya untuk hal yang benar-benar butuh browser, karena paling lambat.
+- Pakai waktu pencarian singkat pada tes rute. Uji aturannya, bukan angka persisnya, karena hasil pencarian bisa sedikit berbeda.
+
+## Pemeriksaan manual sebelum rilis
+
+1. Buka keempat halaman pada tampilan terang dan gelap.
+2. Di Rute armada, tekan Putar lalu klik satu titik.
+3. Unggah `contoh-titik.csv`, ubah satu baris, lalu susun rutenya.
+4. Unduh jadwal dan buka tautan Google Maps.
+5. Ulangi langkah 1 di HP.
