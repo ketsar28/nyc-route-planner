@@ -2,6 +2,8 @@ const STYLES = {
   light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
   dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
 };
+// Dipakai bila peta dasar tidak terjangkau, supaya rute dan titiknya tetap tampil.
+const PLAIN = { light: "#eceae4", dark: "#1b1e24" };
 const CITY = [[-74.35, 40.42], [-73.6, 41.0]];
 const ROAD_SERVICE = "https://router.project-osrm.org/route/v1/driving/";
 const PLAY_SECONDS = 30;
@@ -367,9 +369,17 @@ async function createState(root, component) {
   }
   state.map.addControl(new state.library.NavigationControl({ showCompass: false }), "top-right");
   state.map.on("click", (event) => state.onMapClick?.(event));
+  state.map.on("error", ({ error }) => {
+    console.warn("Peta:", error?.message);
+    if (state.ready || state.plain) return;
+    state.plain = true;
+    const paint = { "background-color": PLAIN[state.theme] };
+    state.map.setStyle({ version: 8, sources: {}, layers: [{ id: "latar", type: "background", paint }] });
+  });
   // Terpanggil saat pertama dimuat dan setiap kali tema berganti.
   state.map.on("style.load", () => {
     state.ready = true;
+    state.plain = false;
     draw(state);
   });
 }

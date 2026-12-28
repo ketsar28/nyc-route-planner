@@ -54,7 +54,8 @@ Di server sendiri, taruh Nginx atau Caddy di depannya untuk HTTPS. Aplikasi web 
 | Tulisan "This app has gone to sleep" | Lama tidak dikunjungi | Tekan tombol untuk membangunkannya, tunggu sekitar satu menit |
 | Pesan kesalahan setelah rilis | Paket gagal dipasang atau versi Python terlalu lama | Buka **Manage app** di kanan bawah dan baca log |
 | Tampilan masih yang lama | Rilis belum selesai atau tersimpan di browser | Tunggu, lalu muat ulang dengan Ctrl+F5 |
-| Peta kosong, jadwal tetap ada | CARTO tidak terjangkau atau browser tanpa WebGL | Coba jaringan atau browser lain |
+| Rute tampil tanpa gambar jalan | CARTO tidak terjangkau | Coba jaringan lain. Jadwal dan rute tetap benar |
+| Peta tidak tampil sama sekali | Browser tanpa WebGL | Coba browser lain. Jadwal tetap tersedia |
 | Rute berupa garis lurus | OSRM sedang sibuk atau pilihannya mati | Nyalakan **Gambar mengikuti jalan** atau coba lagi nanti |
 | Banyak titik dilewati | Jam kerja atau batas titik terlalu ketat | Tambah kendaraan atau longgarkan aturannya |
 | Port 8501 sudah dipakai | Ada program lain | Tambahkan `--server.port 8502` |
