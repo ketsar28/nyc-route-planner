@@ -1,0 +1,18 @@
+.kotak {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1.25rem;
+  border: 1.5px dashed color-mix(in srgb, var(--st-text-color) 45%, transparent);
+  border-radius: 12px;
+  background: var(--st-secondary-background-color);
+  color: var(--st-text-color);
+  font: 400 0.93rem/1.5 var(--st-font);
+  cursor: pointer;
+}
+.kotak input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.kotak b { font-size: 1rem; font-weight: 650; }
+.kotak span { opacity: 0.8; }
+.kotak:hover, .kotak.seret { border-color: var(--st-text-color); border-style: solid; }
+.kotak:focus-visible { outline: 3px solid var(--st-link-color); outline-offset: 2px; }
+.kotak .galat { color: var(--st-red-text-color); opacity: 1; font-weight: 600; }
+.kotak .galat[hidden] { display: none; }
