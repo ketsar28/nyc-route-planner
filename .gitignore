@@ -1,22 +1,21 @@
 # Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-env/
+*.py[cod]
+.venv/
 venv/
-.env
-.venv
-pip-log.txt
-pip-delete-this-directory.txt
+env/
+.pytest_cache/
+.ruff_cache/
 
-# Streamlit
+# Rahasia
+.env
 .streamlit/secrets.toml
 
-# VS Code
-.vscode/
+# Hasil uji di browser
+tests/browser/hasil/
 
-# OS
+# Editor dan sistem operasi
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db

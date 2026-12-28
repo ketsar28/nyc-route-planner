@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.pkl binary
+*.ubj binary
+*.parquet binary
+*.woff2 binary
+*.pdf binary
+*.webp binary
+static/maplibre-gl.* linguist-vendored
+riset/*.ipynb linguist-documentation
