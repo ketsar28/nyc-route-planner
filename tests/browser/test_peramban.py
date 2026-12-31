@@ -306,6 +306,29 @@ def test_berkas_excel_dengan_muatan_dan_jam(page, url):
     expect(page.get_by_text("Toko C: muatannya melebihi kapasitas")).to_be_visible()
 
 
+def test_nama_titik_tidak_menjadi_tautan_atau_gambar(page, url):
+    names = [
+        "<img src=x onerror=alert(1)> ![x](https://situs.test/a.png)",
+        "[klik](www.situs.test)",
+    ]
+    rows = "\n".join(f"{name},40.76,-73.98,9" for name in names)
+    rows += "\nToko B,40.72,-74.0,1\nToko C,40.73,-73.98,1"
+    asked = []
+    page.on("request", lambda request: asked.append(request.url))
+    open_own_stops(page, url)
+    drop_or_paste(page, "paste", f"nama,latitude,longitude,muatan\nGudang,40.75,-73.99,1\n{rows}")
+    expect(page.get_by_text("Ganti daftar")).to_be_visible()
+    page.locator("summary", has_text="Aturan lain").click()
+    capacity = page.get_by_role("textbox", name="Kapasitas muatan per kendaraan")
+    capacity.fill("5")
+    capacity.press("Enter")
+    page.get_by_role("button", name="Susun rute").click()
+    warning = page.get_by_test_id("stAlert")
+    expect(warning).to_contain_text("[klik](www")
+    assert warning.locator("a, img").count() == 0
+    assert not [address for address in asked if "situs.test" in address]
+
+
 def test_mencari_alamat(page, url):
     page.goto(f"{url}/durasi")
     search = page.get_by_role("combobox", name="Atau cari alamat tujuan")

@@ -25,6 +25,7 @@ from ui.grafik import number_cards
 from ui.jadwal import schedule_table
 from ui.peta import route_map
 from ui.tata_letak import page_header
+from ui.teks import plain
 from ui.unggah import upload_box
 
 SAMPLE, OWN = "Contoh acak", "Titik saya"
@@ -91,7 +92,7 @@ def own_stops_editor() -> pd.DataFrame | None:
     loaded = state.own_stops is not None
     upload_box("Ganti daftar" if loaded else "Masukkan daftar titik", load_own_stops, key="upload")
     if state.own_error:
-        st.error(state.own_error)
+        st.error(plain(state.own_error))
     address_box("Tambah titik dari alamat", add_address, key="stop_address")
     if not loaded:
         st.caption(
@@ -190,7 +191,7 @@ def show_result(result: RoutePlan, request: dict) -> None:
         lines = []
         for reason, names in groups.items():
             more = f", dan {len(names) - 6} lainnya" if len(names) > 6 else ""
-            lines.append(f"{', '.join(names[:6])}{more}: {reason}.")
+            lines.append(f"{plain(', '.join(names[:6]))}{more}: {reason}.")
         st.warning(
             "\n\n".join([*lines, "Tambah kendaraan, ubah jam, atau longgarkan aturannya."]),
             title=f"{len(plan.skipped)} titik tidak muat dalam aturan ini",
