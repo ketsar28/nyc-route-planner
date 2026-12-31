@@ -12,10 +12,15 @@
   color: #fff;
   font: 600 0.9rem/1 var(--st-font);
   cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, scale 0.15s;
 }
+.tema:active { scale: 0.94; }
 .tema:hover { background: #23272f; }
 .tema:focus-visible { outline: 3px solid #84b9f3; outline-offset: 2px; }
 .tema svg { display: none; }
+.tema path { animation: putar 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); transform-origin: 50% 50%; }
+@keyframes putar { from { opacity: 0; transform: rotate(-90deg) scale(0.5); } }
+@media (prefers-reduced-motion: reduce) { .tema path { animation: none; } }
 .tema:not(.gelap) .surya, .tema.gelap .bulan { display: none; }
 
 /* Di tablet dan HP cukup ikonnya, supaya tidak menutupi menu. */

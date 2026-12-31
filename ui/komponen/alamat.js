@@ -1,6 +1,5 @@
 const SERVICE = "https://geosearch.planninglabs.nyc/v2/autocomplete";
 const PAUSE = 250; // milidetik setelah ketikan terakhir
-const cleanups = new WeakMap();
 
 // Layanan menulis nama jalan dengan huruf besar semua.
 const tidy = (label) => label.replace(/, USA$/, "").replace(/\b[A-Z]{3,}\b/g, (word) => word[0] + word.slice(1).toLowerCase());
@@ -11,7 +10,6 @@ export default function (component) {
   const list = parentElement.querySelector("ul");
   const status = parentElement.querySelector("p");
   parentElement.querySelector("label").textContent = data.label;
-  cleanups.get(parentElement)?.();
 
   let places = [];
   let active = -1;
@@ -98,10 +96,8 @@ export default function (component) {
   };
   input.onblur = close;
 
-  const cleanup = () => {
+  return renew(parentElement, () => {
     clearTimeout(timer);
     request?.abort();
-  };
-  cleanups.set(parentElement, cleanup);
-  return cleanup;
+  });
 }

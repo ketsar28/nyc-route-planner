@@ -1,5 +1,4 @@
 const MAX_BYTES = 200_000;
-const cleanups = new WeakMap();
 
 function isTyping(event) {
   const target = event.composedPath()[0];
@@ -42,7 +41,6 @@ export default function (component) {
   };
 
   // Seret dan tempel berlaku untuk seluruh halaman, bukan hanya di kotak.
-  cleanups.get(parentElement)?.();
   const controller = new AbortController();
   const options = { signal: controller.signal };
   const hasFile = (event) => event.dataTransfer?.types.includes("Files");
@@ -70,7 +68,5 @@ export default function (component) {
     } else if (file) readFile(file);
   }, options);
 
-  const cleanup = () => controller.abort();
-  cleanups.set(parentElement, cleanup);
-  return cleanup;
+  return renew(parentElement, () => controller.abort());
 }

@@ -47,6 +47,25 @@ function animateWhileVisible(element, draw, signal) {
   });
 }
 
+// Streamlit memanggil skrip komponen lagi setiap kali data atau tema berubah, tanpa membersihkan
+// yang lama. Tanpa ini, satu klik akan diproses dua kali atau lebih.
+const cleanups = new WeakMap();
+function renew(root, cleanup) {
+  cleanups.get(root)?.();
+  cleanups.set(root, cleanup);
+  return cleanup;
+}
+
+// Menunda gerakan pembuka sampai elemennya terlihat, supaya tidak terlewat di luar layar.
+function onFirstView(element, run) {
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    run();
+  }, { threshold: 0.25 });
+  observer.observe(element);
+}
+
 function fitCanvas(canvas, limit = 2) {
   const ratio = Math.min(devicePixelRatio || 1, limit);
   const [width, height] = [canvas.clientWidth, canvas.clientHeight];
