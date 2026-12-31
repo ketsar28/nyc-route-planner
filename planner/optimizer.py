@@ -1,5 +1,6 @@
 """Penyusunan rute armada dengan Google OR-Tools."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -100,7 +101,12 @@ def _check(matrix: np.ndarray, settings: Settings) -> None:
         raise PlannerError("Batas titik per kendaraan minimal satu.")
 
 
-def optimize(matrix: np.ndarray, settings: Settings, start: Plan | None = None) -> Plan:
+def optimize(
+    matrix: np.ndarray,
+    settings: Settings,
+    start: Plan | None = None,
+    on_solution: Callable[[list[list[int]]], None] | None = None,
+) -> Plan:
     """Membagi titik ke kendaraan dan mengurutkannya. Node 0 adalah depot.
 
     Titik yang tidak muat dalam batas jam kerja atau kapasitas dilaporkan di
@@ -109,6 +115,9 @@ def optimize(matrix: np.ndarray, settings: Settings, start: Plan | None = None) 
     `start` adalah rencana awal untuk diperbaiki. Pada tujuan "seimbang" dengan
     banyak kendaraan, pencarian dari nol mudah terjebak memakai sebagian armada
     saja, sedangkan dari rencana yang sudah terbagi rata hasilnya jauh lebih baik.
+
+    `on_solution` dipanggil dengan urutan titik tiap kendaraan setiap kali pencarian
+    menemukan susunan baru. Dipakai untuk merekam jalannya pencarian.
     """
     _check(matrix, settings)
     size = len(matrix)
@@ -142,6 +151,20 @@ def optimize(matrix: np.ndarray, settings: Settings, start: Plan | None = None) 
         routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
     )
     search.time_limit.FromMilliseconds(int(settings.search_seconds * 1000))
+
+    if on_solution is not None:
+
+        def report() -> None:
+            found = []
+            for vehicle in range(settings.vehicles):
+                nodes, index = [], routing.NextVar(routing.Start(vehicle)).Value()
+                while not routing.IsEnd(index):
+                    nodes.append(manager.IndexToNode(index))
+                    index = routing.NextVar(index).Value()
+                found.append(nodes)
+            on_solution(found)
+
+        routing.AddAtSolutionCallback(report)
 
     solution = None
     if start is not None:

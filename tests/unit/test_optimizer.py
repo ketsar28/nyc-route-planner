@@ -54,6 +54,13 @@ def test_batas_jam_kerja_dipatuhi():
     assert plan.skipped
 
 
+def test_setiap_susunan_baru_dilaporkan():
+    found = []
+    plan = optimize(MATRIX, Settings(2, search_seconds=0.2), on_solution=found.append)
+    assert all(sorted(n for nodes in orders for n in nodes) == [1, 2, 3, 4] for orders in found)
+    assert [route.nodes[1:-1] for route in plan.routes] in found
+
+
 def test_kendaraan_kosong_tidak_dihitung():
     plan = solve(vehicles=5, goal="hemat")
     assert all(route.visits for route in plan.routes)
