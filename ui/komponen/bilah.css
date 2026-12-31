@@ -1,0 +1,27 @@
+/* Menempel di kanan menu atas, yang selalu gelap di kedua tema. */
+.tema {
+  position: fixed;
+  z-index: 1000000;
+  top: 12px;
+  right: clamp(12px, 2vw, 24px);
+  min-height: 36px;
+  padding: 0 0.95rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 9px;
+  background: #0b0d11;
+  color: #fff;
+  font: 600 0.9rem/1 var(--st-font);
+  cursor: pointer;
+}
+.tema:hover { background: #23272f; }
+.tema:focus-visible { outline: 3px solid #84b9f3; outline-offset: 2px; }
+.tema svg { display: none; }
+.tema:not(.gelap) .surya, .tema.gelap .bulan { display: none; }
+
+/* Di tablet dan HP cukup ikonnya, supaya tidak menutupi menu. */
+@media (max-width: 1000px) {
+  .tema { display: grid; place-items: center; top: 10px; right: 12px; width: 40px; height: 40px; padding: 0; }
+  .tema span { display: none; }
+  .tema svg { display: block; }
+}
+@media print { .tema { display: none; } }

@@ -217,32 +217,38 @@ def show_result(result: RoutePlan, request: dict) -> None:
     )
 
     st.space("small")
-    st.subheader("Jadwal per kendaraan", anchor=False)
     vehicles = {route.vehicle + 1: route for route in plan.routes}
-    with st.container(horizontal=True, vertical_alignment="bottom"):
-        chosen = st.segmented_control(
-            "Kendaraan",
-            list(vehicles),
-            default=next(iter(vehicles)),
-            required=True,
-            key="vehicle",
-        )
-        subtitle = f"{request['day_name']}, berangkat pukul {request['hour']:02d}.00 dari "
-        subtitle += request["depot_name"]
-        # Isi berkas baru dibuat saat tombolnya ditekan, supaya halaman tetap ringan.
-        st.download_button(
-            "Lembar sopir (PDF)",
-            lambda: driver_sheets(plan, table, result.points, subtitle),
-            "lembar-sopir.pdf",
-            "application/pdf",
-        )
-        st.download_button(
-            "Excel",
-            lambda: to_excel(table),
-            "jadwal-armada.xlsx",
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        )
-        st.download_button("CSV", lambda: to_csv(table), "jadwal-armada.csv", "text/csv")
+    subtitle = f"{request['day_name']}, berangkat pukul {request['hour']:02d}.00 dari "
+    subtitle += request["depot_name"]
+    with st.container(
+        horizontal=True,
+        horizontal_alignment="distribute",
+        vertical_alignment="center",
+        key="kepala_jadwal",
+    ):
+        st.subheader("Jadwal per kendaraan", anchor=False, width="content")
+        with st.container(horizontal=True, width="content", gap="xsmall"):
+            # Isi berkas baru dibuat saat tombolnya ditekan, supaya halaman tetap ringan.
+            st.download_button(
+                "Lembar sopir (PDF)",
+                lambda: driver_sheets(plan, table, result.points, subtitle),
+                "lembar-sopir.pdf",
+                "application/pdf",
+            )
+            st.download_button(
+                "Excel",
+                lambda: to_excel(table),
+                "jadwal-armada.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+            st.download_button("CSV", lambda: to_csv(table), "jadwal-armada.csv", "text/csv")
+    chosen = st.segmented_control(
+        "Kendaraan",
+        list(vehicles),
+        default=next(iter(vehicles)),
+        required=True,
+        key="vehicle",
+    )
     route = vehicles.get(chosen) or next(iter(vehicles.values()))
     st.caption(
         f"{len(route.visits)} titik, {duration_text(route.duration)} sampai kembali ke depot, "

@@ -4,6 +4,7 @@
 :root {
   --taksi: #f7c325;
   --tinta: #101216;
+  --permukaan: light-dark(#f3f4f6, #1b1e24);
 }
 
 /* Lebar isi dibatasi supaya baris tidak terlalu panjang di layar besar. */
@@ -87,10 +88,19 @@
 .akurasi dd { margin: 0.2rem 0 0; font-size: 1.4rem; font-weight: 680; letter-spacing: -0.02em; }
 
 /* Jadwal per kendaraan. Judul kolom tetap terlihat saat isinya digulir. */
-.jadwal { max-height: 440px; overflow: auto; border: 1px solid rgb(127 134 145 / 0.3); border-radius: 10px; }
-.jadwal table { width: 100%; margin: 0; border-collapse: collapse; font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+.jadwal {
+  max-height: 680px;
+  overflow: auto;
+  border: 1px solid rgb(127 134 145 / 0.3);
+  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(127 134 145 / 0.5) transparent;
+}
+.jadwal table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; font-size: 0.94rem; font-variant-numeric: tabular-nums; }
 .jadwal :is(th, td) { padding: 0.6rem 0.8rem; border: 0; border-bottom: 1px solid rgb(127 134 145 / 0.2); text-align: left; white-space: nowrap; }
-.jadwal th { position: sticky; top: 0; background: var(--st-secondary-background-color, #f3f4f6); font-weight: 600; }
+.jadwal th { position: sticky; z-index: 1; top: 0; border-bottom-color: rgb(127 134 145 / 0.4); background: var(--permukaan); font-size: 0.88rem; font-weight: 600; }
+.jadwal tbody tr:hover { background: rgb(127 134 145 / 0.08); }
+.jadwal td:first-child { color: color-mix(in srgb, currentColor 70%, transparent); }
 .jadwal :is(th, td):nth-child(2) { width: 100%; min-width: 7.5rem; overflow-wrap: anywhere; white-space: normal; }
 .jadwal tr:last-child td { border-bottom: 0; }
 .kode { margin: 0; padding: 1rem 1.1rem; border-radius: 10px; background: rgb(127 134 145 / 0.12); font: 0.88rem/1.6 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -113,7 +123,10 @@
 [data-testid="stBaseButton-primary"]:hover:not(:disabled) { transform: translateY(-1px); }
 [data-testid="stBaseButton-primary"]:active:not(:disabled) { transform: scale(0.98); }
 
-.st-key-menu_hp { display: none; }
+/* Menu titik tiga diganti tombol tema dari ui/komponen/bilah.js, yang tetap memakainya di balik layar. */
+.st-key-bilah { position: absolute; width: 0; height: 0; }
+[data-testid="stMainMenu"] { visibility: hidden; }
+.ganti-tema [data-testid="stMainMenuPopover"] { opacity: 0; }
 
 /* Di HP, tombol menu bawaan hanya berupa panah. Diganti tulisan supaya jelas. */
 [data-testid="stExpandSidebarButton"] { width: auto; min-height: 40px; padding: 0 0.9rem; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 9px; }
@@ -123,6 +136,11 @@
 [data-testid="stSidebar"] :is(a, a *, button, button *) { color: #fff; }
 [data-testid="stSidebarNavLink"] { min-height: 46px; font-size: 1.05rem; }
 [data-testid="stSidebarNavLink"][aria-current="page"] { background: rgb(255 255 255 / 0.14); }
+
+/* Di HP, menu yang terbuka memenuhi layar. Tombol tema disembunyikan supaya tidak menutupi tombol tutupnya. */
+@media (max-width: 767px) {
+  .stApp:has([data-testid="stSidebar"][data-collapsed="false"]) .st-key-bilah { visibility: hidden; }
+}
 
 /* Tablet dan HP: pengaturan rute pindah ke atas hasilnya, dua kolom supaya tidak panjang. */
 @media (max-width: 1000px) {
@@ -142,6 +160,9 @@
 @media (min-width: 768px) and (max-width: 860px) {
   [data-testid="stTopNav"] { min-width: 410px; padding-inline: 4px; }
   [data-testid="stToolbar"] > div > div:last-child { flex: 1 1 0; min-width: 0; }
+}
+@media (max-width: 380px) {
+  [data-testid="stHeaderLogo"] { width: 158px; max-width: none; height: auto; }
 }
 @media (max-width: 1100px) {
   .kepala::before { left: 28rem; }
