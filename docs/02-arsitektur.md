@@ -43,6 +43,7 @@ Kode di folder ini tidak boleh mengimpor Streamlit atau FastAPI.
 | `komponen/menu.*` | Menutup menu di HP setelah halaman dipilih |
 | `komponen/dasar.js` | Fungsi bersama untuk animasi |
 | `komponen/__init__.py` | Mendaftarkan komponen dari berkas HTML, CSS, dan JS senama |
+| `jadwal.py` | Tabel jadwal yang ringan |
 | `tata_letak.py`, `gaya.css` | Judul halaman, kaki halaman, dan gaya |
 
 Warna dan huruf dasar diatur di `.streamlit/config.toml`. `gaya.css` hanya untuk hal yang tidak bisa diatur dari sana.
@@ -68,6 +69,13 @@ Warna dan huruf dasar diatur di `.streamlit/config.toml`. `gaya.css` hanya untuk
 | Kota 3D ditulis dengan WebGL langsung, tanpa pustaka | Hanya menggambar titik dan garis, jadi tidak perlu menambah ratusan kilobyte |
 | Rute di Beranda dan rekaman pencarian dihitung lebih dulu | Halaman pertama terbuka cepat dan hasilnya selalu sama |
 | Animasi berhenti saat tidak terlihat | Menghemat baterai. Ketajaman kota 3D juga turun sendiri di perangkat yang lambat |
+
+## Menjaga aplikasi tetap ringan
+
+- Mesin Streamlit sendiri sekitar 2,2 MB dan hanya diunduh sekali. Yang bisa dijaga adalah tambahan di atasnya.
+- Hindari `st.dataframe`, `st.code`, dan grafik bawaan. Masing-masing mengunduh pustaka besar. Tabel yang bisa diubah hanya muncul setelah pengguna memasukkan titiknya sendiri.
+- Saat mengikuti kendaraan, nama jalan dan penanda kendaraan lain disembunyikan. Ketajaman peta turun sendiri di perangkat yang lambat.
+- Prediksi dan rute disimpan di cache, jadi permintaan yang sama tidak dihitung ulang.
 
 ## Data animasi
 

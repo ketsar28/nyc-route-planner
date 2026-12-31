@@ -87,7 +87,6 @@ Model disimpan sebagai UBJSON, bukan pickle, karena pickle bisa menjalankan kode
 | Streamlit Community Cloud | Menjalankan aplikasi web, terbarui setiap push ke `main` | `requirements.txt` |
 | Docker dan Docker Compose | Menjalankan aplikasi web dan API di komputer atau server sendiri | `Dockerfile`, `compose.yaml` |
 | GitHub Actions | Tes otomatis pada setiap push | `.github/workflows/uji.yml` |
-| Procfile | Perintah mulai untuk layanan sejenis Heroku | `Procfile` |
 
 ## Tahap penelitian
 

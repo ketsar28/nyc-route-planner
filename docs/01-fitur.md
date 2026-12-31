@@ -64,6 +64,7 @@ Empat pengaturan terakhir ada di dalam **Aturan lain**.
 - **Empat angka utama**: waktu selesai, waktu di jalan, kendaraan terpakai, dan titik terlayani. Persentasenya dibandingkan dengan [cara manual](04-penyusunan-rute.md#pembanding-cara-manual).
 - **Peta**: rute digambar satu per satu, lalu perjalanannya diputar otomatis. Tekan Jeda untuk berhenti, atau klik titik untuk melihat jam tibanya.
 - **Linimasa** di bawah peta: batang berarti di jalan, celah berarti bongkar. Geser untuk melompat ke jam lain.
+- **Jadwal per kendaraan**: urutan titik, jam tiba, dan lama di jalan. Koordinatnya ada di berkas CSV.
 - **Ikuti kendaraan**: klik nama kendaraan di linimasa. Kamera turun ke jalan dan mengikutinya di antara gedung. Klik sekali lagi untuk kembali.
 - **Jadwal per kendaraan**: bisa diunduh sebagai CSV atau dibuka di Google Maps. Rute panjang dipecah menjadi beberapa tautan karena Google Maps membatasi jumlah titik.
 
