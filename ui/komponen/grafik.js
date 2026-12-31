@@ -29,6 +29,36 @@ function drawHours(root, { menit, dipilih }, component) {
     bar.style.setProperty("--tinggi", menit[hour] / top);
     bar.onclick = () => component.setTriggerValue("jam", hour);
   });
+  slideOver(root, (hour) => component.setTriggerValue("jam", hour));
+}
+
+// Batang di HP lebih sempit daripada jari. Menggesernya menampilkan menit tiap jam,
+// dan jam terakhir yang disentuh terpilih saat jarinya diangkat.
+function slideOver(root, choose) {
+  const hourAt = ({ clientX }) => {
+    const { left, width } = root.getBoundingClientRect();
+    return clamp(Math.floor(((clientX - left) / width) * root.children.length), 0, root.children.length - 1);
+  };
+  const mark = (hour) => {
+    root.classList.toggle("digeser", hour !== null);
+    [...root.children].forEach((bar, i) => bar.classList.toggle("disentuh", i === hour));
+  };
+  let first = null;
+  root.onpointerdown = (event) => {
+    if (event.pointerType === "mouse") return;
+    first = hourAt(event);
+    mark(first);
+  };
+  root.onpointermove = (event) => { if (first !== null) mark(hourAt(event)); };
+  root.onpointerup = (event) => {
+    if (first !== null && hourAt(event) !== first) choose(hourAt(event));
+    first = null;
+    mark(null);
+  };
+  root.onpointercancel = () => {
+    first = null;
+    mark(null);
+  };
 }
 
 function drawFactors(root, { nilai }) {

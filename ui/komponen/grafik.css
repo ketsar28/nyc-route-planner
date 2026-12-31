@@ -2,13 +2,16 @@
 .grafik { font-family: var(--st-font); color: var(--st-text-color); }
 output { font-variant-numeric: tabular-nums; }
 
-[data-jenis="jam"] { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); height: 250px; }
-button { position: relative; display: grid; grid-template-rows: 1fr 24px; padding: 0 12%; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+[data-jenis="jam"] { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); height: 250px; touch-action: pan-y pinch-zoom; }
+button { position: relative; display: grid; grid-template-rows: 1fr 24px; padding: 0 12%; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button i { align-self: end; height: calc(100% - 30px); border-radius: 5px 5px 0 0; background: var(--st-text-color); opacity: 0.22; transform: scaleY(var(--tinggi, 0)); transform-origin: 50% 100%; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s, background 0.2s; }
 button span { font-size: 13px; line-height: 24px; text-align: center; opacity: 0.75; }
 button output { position: absolute; left: 50%; bottom: calc(24px + (100% - 54px) * var(--tinggi, 0)); padding-bottom: 5px; font-size: 15px; font-weight: 700; transform: translateX(-50%); opacity: 0; transition: opacity 0.2s, bottom 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
 button:hover i { opacity: 0.5; }
 [data-jenis="jam"]:not(:hover) [aria-pressed="true"] output, button:hover output, button:focus-visible output { opacity: 1; }
+.digeser button output { opacity: 0 !important; }
+.digeser .disentuh output { opacity: 1 !important; }
+.digeser .disentuh i { opacity: 0.6; }
 [aria-pressed="true"] i { background: #eab308; opacity: 1; }
 button:focus-visible { outline: 3px solid var(--st-link-color); border-radius: 5px; }
 
