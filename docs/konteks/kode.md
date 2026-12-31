@@ -1,0 +1,58 @@
+# Peta kode
+
+Gambaran besar dan alasan di balik susunannya ada di [02 · Arsitektur](../02-arsitektur.md). Berkas ini menjawab "mau mengubah sesuatu, buka berkas mana?" dan mencatat jebakan yang pernah terjadi.
+
+## Letak yang sering diubah
+
+| Ingin mengubah | Buka |
+|---|---|
+| Menu dan nama halaman | `nyc_app.py` |
+| Isi satu halaman | `app_pages/beranda.py`, `rute.py`, `durasi.py`, `cara_kerja.py` |
+| Warna dan huruf | `.streamlit/config.toml`, lalu `ui/gaya.css` |
+| Warna kendaraan | `VEHICLE_COLORS` di `ui/peta.py` **dan** `chartCategoricalColors` di `config.toml` |
+| Peta, penanda, pemutar | `ui/komponen/peta.js` dan `peta.css`, data dikirim dari `ui/peta.py` |
+| Kotak unggah | `ui/komponen/unggah.js`, `ui/unggah.py` |
+| Grafik | `ui/grafik.py` |
+| Nama tempat dan zona | `planner/places.py` |
+| Kolom CSV yang diterima | `NAME_COLUMNS`, `LAT_COLUMNS`, `LON_COLUMNS` di `planner/stops.py` |
+| Batas jumlah titik | `MIN_STOPS`, `MAX_STOPS` di `planner/stops.py` |
+| Batas wilayah | `LAT_MIN` sampai `LON_MAX` di `planner/geo.py` |
+| Aturan rute | `Settings` dan `optimize` di `planner/optimizer.py` |
+| Isi jadwal dan CSV hasil | `itinerary` di `planner/export.py` |
+| Endpoint API | `api/main.py`, bentuk datanya di `api/schemas.py` |
+
+## Bentuk data yang dipakai di mana-mana
+
+| Data | Bentuk |
+|---|---|
+| Daftar titik | DataFrame dengan kolom `name`, `latitude`, `longitude` |
+| `points` | Array `[lat, lon]`. Baris 0 adalah depot, baris n+1 adalah titik ke-n |
+| `matrix` | Waktu tempuh dalam detik, bilangan bulat. `matrix[i, j]` adalah dari i ke j, dan tidak simetris |
+| `Settings` | Semua aturan satu rencana. Waktu dalam detik |
+| `Plan` | `routes` dan `skipped`. `skipped` berisi nomor node, bukan nomor titik |
+| `Visit` | `arrival` dan `departure` dihitung dalam detik sejak berangkat dari depot |
+
+Yang paling sering keliru: **node = nomor titik + 1**, karena node 0 adalah depot. API mengembalikan nomor titik mulai dari 0.
+
+## Pola yang dipakai
+
+- Nama fungsi dan variabel dalam bahasa Inggris. Komentar, docstring, dan nama tes dalam bahasa Indonesia.
+- Kesalahan masukan memakai `PlannerError` dengan kalimat yang siap ditampilkan. Halaman menampilkannya dengan `st.error`, API menjawab 422.
+- Hasil di Rute armada baru dihitung setelah tombol ditekan. Permintaan terakhir disimpan di `st.session_state.planned`.
+- Pengaturan yang ingin ikut di alamat halaman diberi `bind="query-params"`.
+- Model dimuat sekali lewat `st.cache_resource` di web dan `lru_cache` di API.
+
+## Jebakan yang pernah terjadi
+
+| Jebakan | Yang benar |
+|---|---|
+| Argumen fungsi `st.cache_data` diawali garis bawah | Streamlit mengabaikannya sebagai kunci, sehingga hasil lama tampil lagi. Jangan dipakai untuk data yang memengaruhi hasil |
+| Mencari isi peta dengan `document.querySelector` | Tidak ketemu, karena komponen berada di shadow DOM. Pakai locator Playwright |
+| SVG ditulis langsung di `st.html` | Dihapus oleh Streamlit. Simpan sebagai berkas di `static/` lalu pakai sebagai latar |
+| Berkas `.js` di `static/` dipanggil lewat `<script src>` | Bisa dikirim sebagai teks biasa. `peta.js` memuatnya lewat blob |
+| Tujuan `seimbang` dengan banyak kendaraan dicari dari nol | Terjebak pada susunan yang kalah dari cara manual. Mulai dari rencana manual |
+| Nilai `NaN` di permintaan API | Tidak bisa ditulis sebagai JSON dan menjadi galat 500. Nilai masukan tidak dikirim balik |
+| Koordinat tertukar | MapLibre dan OSRM memakai `[lon, lat]`, sedangkan `planner/` memakai `[lat, lon]` |
+| Hari dimulai dari angka 1 | Di sini 0 = Senin dan 6 = Minggu, sama dengan pandas |
+| Tes browser gagal saat komputer sibuk | Peta bisa butuh 7 sampai 9 detik. Jangan menurunkan `WAIT` |
+| 404 untuk `/rute/_stcore/...` di console | Streamlit sedang mencari alamat dasarnya. Tidak berpengaruh |
