@@ -19,3 +19,6 @@ tests/browser/hasil/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Halaman pengenalan yang dibuat ulang oleh scripts/buat_situs.py
+situs/hasil/

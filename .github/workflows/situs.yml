@@ -1,0 +1,50 @@
+# Merilis halaman pengenalan ke GitHub Pages. Dilewati selama Pages belum dinyalakan
+# di Settings > Pages > Source: GitHub Actions.
+name: Situs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - situs/**
+      - scripts/buat_situs.py
+      - static/**
+      - docs/gambar/**
+      - artifacts/akurasi_model.json
+      - .github/workflows/situs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: situs
+
+jobs:
+  rilis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python scripts/buat_situs.py
+      - name: Periksa apakah GitHub Pages sudah dinyalakan
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" --silent; then
+            echo "siap=ya" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::GitHub Pages belum dinyalakan, jadi halamannya belum dirilis."
+          fi
+      - if: steps.pages.outputs.siap == 'ya'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: situs/hasil
+      - if: steps.pages.outputs.siap == 'ya'
+        uses: actions/deploy-pages@v4

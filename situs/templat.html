@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="$bahasa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$judul</title>
+<meta name="description" content="$uraian">
+<link rel="canonical" href="$kanonik">
+<link rel="alternate" hreflang="id" href="$situs">
+<link rel="alternate" hreflang="en" href="${situs}en/">
+<link rel="alternate" hreflang="x-default" href="${situs}en/">
+<link rel="icon" href="${akar}logo.svg" type="image/svg+xml">
+<link rel="preload" href="${akar}archivo.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0b0d11">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NYC Route Planner">
+<meta property="og:title" content="$judul">
+<meta property="og:description" content="$uraian">
+<meta property="og:url" content="$kanonik">
+<meta property="og:locale" content="$lokal">
+<meta property="og:image" content="${situs}bagikan-$bahasa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="$peta">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">$data_terstruktur</script>
+<style>$gaya</style>
+</head>
+<body>
+<header>
+  <nav>
+    <a class="merek" href="$kanonik"><img src="${akar}nama.svg" width="201" height="32" alt="NYC Route Planner"></a>
+    <a href="$alamat_lain" hreflang="$bahasa_lain" lang="$bahasa_lain">$lain</a>
+  </nav>
+  <div class="muka">
+  <div class="pembuka">
+    <h1>$h1</h1>
+    <p>$pembuka</p>
+    <p class="aksi"><a class="utama" href="$aplikasi/rute">$coba</a> <a href="$aplikasi/durasi">$durasi</a></p>
+  </div>
+  <figure>
+    <div class="kendali">
+      <div class="pilihan">
+        <button type="button" data-rencana="manual" aria-pressed="false">$manual</button>
+        <button type="button" data-rencana="perencana" aria-pressed="true">$perencana</button>
+      </div>
+      <button type="button" class="putar" data-putar="$putar" data-jeda="$jeda" hidden>$jeda</button>
+      <output>$selesai_perencana</output>
+    </div>
+    <svg viewBox="$kotak" role="img" aria-label="$peta">$gambar</svg>
+    <figcaption>$catatan</figcaption>
+  </figure>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>$langkah_judul</h2>
+    <ol class="langkah">$langkah</ol>
+    <img class="layar" src="${akar}rute.webp" width="$lebar_rute" height="$tinggi_rute" alt="$gambar_rute" loading="lazy" decoding="async">
+  </section>
+  <section class="data">
+    <div>
+      <h2>$angka_judul</h2>
+      <p>$angka_isi</p>
+      <dl>$angka</dl>
+    </div>
+    <img class="layar" src="${akar}durasi.webp" width="$lebar_durasi" height="$tinggi_durasi" alt="$gambar_durasi" loading="lazy" decoding="async">
+  </section>
+  <section class="tanya">
+    <h2>$tanya_judul</h2>
+    <div>$tanya</div>
+  </section>
+  <section class="ajakan">
+    <p>$tutup</p>
+    <a class="utama" href="$aplikasi/rute">$coba</a>
+  </section>
+</main>
+<footer>
+  <span>$pembuat</span>
+  <a href="$repo">$kode</a>
+  <a href="$repo/tree/main/docs">$dokumen</a>
+</footer>
+<script type="application/json" id="waktu">$waktu</script>
+<script type="module">$skrip</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "id": {
+    "alamat": "",
+    "judul": "NYC Route Planner: susun rute pengantaran di New York City",
+    "uraian": "Bagi sampai 100 titik ke beberapa kendaraan, urutkan kunjungannya, dan lihat jam tiba di tiap titik. Gratis, tanpa akun, langsung di browser.",
+    "lain": "English",
+    "h1": "Rute pengantaran New York yang selesai lebih cepat",
+    "pembuka": "Masukkan alamat pelanggan, pilih jumlah kendaraan, lalu dapatkan urutan kunjungan dan jam tibanya.",
+    "coba": "Susun rute sekarang",
+    "durasi": "Cek lama perjalanan",
+    "peta": "Rute empat kendaraan ke 50 titik di Manhattan dan sekitarnya",
+    "manual": "Cara manual",
+    "perencana": "NYC Route Planner",
+    "selesai": "Semua selesai dalam $waktu",
+    "putar": "Putar",
+    "jeda": "Jeda",
+    "catatan": "50 titik, 4 kendaraan, berangkat Selasa pukul 09.00 dari Penn Station. Cara manual berarti titik dibagi per wilayah, lalu sopir selalu menuju titik terdekat.",
+    "langkah_judul": "Dari daftar alamat ke jadwal sopir",
+    "langkah": [
+      ["Masukkan titik", "Unggah Excel atau CSV, tempel dari tabel, atau cari alamatnya satu per satu. Alamat diubah menjadi koordinat secara otomatis."],
+      ["Tentukan aturannya", "Atur jumlah kendaraan, jam kerja, dan kapasitas muatan. Setiap titik boleh punya jam buka dan jam tutup sendiri."],
+      ["Bagikan ke sopir", "Setiap kendaraan mendapat lembar PDF berisi jadwal dan kode QR yang membuka rutenya di Google Maps."]
+    ],
+    "gambar_rute": "Halaman Rute armada: empat angka ringkasan, peta rute, dan linimasa tiap kendaraan",
+    "angka_judul": "Lama perjalanan dari 1,1 juta perjalanan taksi",
+    "angka_isi": "Waktu tempuh diperkirakan dari catatan taksi kuning New York, menurut jarak, arah, hari, dan jam. Karena itu jadwal pukul 08.00 berbeda dengan jadwal pukul 14.00.",
+    "angka": [["$mae menit", "rata-rata meleset per perjalanan"], ["$uji", "perjalanan dipakai untuk menguji"], ["$rentang%", "perjalanan masuk rentang perkiraan"]],
+    "gambar_durasi": "Halaman Durasi perjalanan: peta dari Times Square ke Bandara JFK dan grafik durasi tiap jam",
+    "tanya_judul": "Yang sering ditanyakan",
+    "tanya": [
+      ["Apakah gratis?", "Ya. Tidak perlu akun atau kartu kredit. Kode sumbernya juga terbuka di GitHub."],
+      ["Berapa titik dan kendaraan yang bisa dihitung?", "Sampai 100 titik dan 8 kendaraan sekali hitung. Hasilnya keluar dalam hitungan detik."],
+      ["Apakah memakai kondisi lalu lintas hari ini?", "Tidak. Waktunya berasal dari pola lalu lintas tahun 2016 menurut hari dan jam. Macet mendadak, cuaca, dan penutupan jalan tidak terbaca."],
+      ["Apakah daftar pelanggan saya disimpan?", "Tidak disimpan ke berkas atau database. Alamat yang dicari dikirim ke NYC GeoSearch, layanan milik kota New York, untuk mendapatkan koordinatnya."],
+      ["Bisa dipakai untuk kota lain?", "Belum. Modelnya hanya mempelajari perjalanan di New York City."]
+    ],
+    "tutup": "Coba dengan titik contoh dulu, baru masukkan titik Anda sendiri.",
+    "kode": "Kode sumber",
+    "dokumen": "Dokumentasi",
+    "pembuat": "Dibuat oleh Muhammad Ketsar Ali Abi Wahid"
+  },
+  "en": {
+    "alamat": "en/",
+    "judul": "NYC Route Planner: plan delivery routes in New York City",
+    "uraian": "Split up to 100 stops between vehicles, put them in order, and see the arrival time at every stop. Free, no account, runs in your browser.",
+    "lain": "Bahasa Indonesia",
+    "h1": "New York delivery routes that finish sooner",
+    "pembuka": "Add your customers' addresses, choose how many vehicles you have, and get the visiting order with arrival times.",
+    "coba": "Plan a route now",
+    "durasi": "Check a travel time",
+    "peta": "Routes for four vehicles visiting 50 stops in and around Manhattan",
+    "manual": "By hand",
+    "perencana": "NYC Route Planner",
+    "selesai": "Everyone is back in $waktu",
+    "putar": "Play",
+    "jeda": "Pause",
+    "catatan": "50 stops, 4 vehicles, leaving Penn Station on Tuesday at 9:00. By hand means stops are split by area, then each driver always goes to the nearest one.",
+    "langkah_judul": "From a list of addresses to a driver's schedule",
+    "langkah": [
+      ["Add the stops", "Upload Excel or CSV, paste from a table, or search addresses one by one. Addresses are turned into coordinates for you."],
+      ["Set the rules", "Choose the number of vehicles, working hours and load capacity. Every stop can have its own opening and closing time."],
+      ["Hand it to the drivers", "Each vehicle gets a PDF sheet with its schedule and a QR code that opens the route in Google Maps."]
+    ],
+    "gambar_rute": "The route page: four summary figures, the route map and a timeline for every vehicle",
+    "angka_judul": "Travel times learned from 1.1 million taxi trips",
+    "angka_isi": "Travel time is estimated from New York yellow taxi records by distance, direction, day and hour. That is why an 8:00 schedule differs from a 14:00 one.",
+    "angka": [["$mae minutes", "average error per trip"], ["$uji", "trips used for testing"], ["$rentang%", "of trips fall inside the estimated range"]],
+    "gambar_durasi": "The travel time page: a map from Times Square to JFK Airport and a chart of the duration for every hour",
+    "tanya_judul": "Common questions",
+    "tanya": [
+      ["Is it free?", "Yes. No account or credit card is needed. The source code is open on GitHub."],
+      ["Is the app in English?", "Not yet. The app itself is in Indonesian. Maps, addresses and downloads work the same way."],
+      ["How many stops and vehicles can it handle?", "Up to 100 stops and 8 vehicles at a time. Results take a few seconds."],
+      ["Does it use live traffic?", "No. Times come from 2016 traffic patterns by day and hour. Sudden jams, weather and road closures are not included."],
+      ["Is my customer list stored?", "It is not saved to a file or database. Addresses you search are sent to NYC GeoSearch, a service run by New York City, to find their coordinates."],
+      ["Does it work in other cities?", "Not yet. The model has only learned trips in New York City."]
+    ],
+    "tutup": "Try it with sample stops first, then add your own.",
+    "kode": "Source code",
+    "dokumen": "Documentation (Indonesian)",
+    "pembuat": "Made by Muhammad Ketsar Ali Abi Wahid"
+  }
+}
