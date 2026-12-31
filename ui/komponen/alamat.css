@@ -1,0 +1,26 @@
+.alamat { position: relative; font: 400 1rem/1.5 var(--st-font); color: var(--st-text-color); }
+.alamat label { display: block; margin-bottom: 0.35rem; font-size: 0.875rem; }
+.alamat input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--st-border-color);
+  border-radius: var(--st-base-radius);
+  background: var(--st-secondary-background-color);
+  color: inherit;
+  font: inherit;
+}
+.alamat input::placeholder { color: inherit; opacity: 0.6; }
+.alamat input:focus-visible { outline: 2px solid var(--st-link-color); outline-offset: 1px; }
+.alamat ul {
+  margin: 0.35rem 0 0;
+  padding: 0.3rem;
+  border: 1px solid var(--st-border-color);
+  border-radius: var(--st-base-radius);
+  background: var(--st-background-color);
+  list-style: none;
+}
+.alamat li { padding: 0.55rem 0.65rem; border-radius: 6px; cursor: pointer; }
+.alamat li[aria-selected="true"], .alamat li:hover { background: var(--st-secondary-background-color); }
+.alamat p { margin: 0.35rem 0 0; font-size: 0.875rem; opacity: 0.8; }

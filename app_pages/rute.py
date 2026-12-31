@@ -1,14 +1,25 @@
+import base64
 import random
 
 import pandas as pd
 import streamlit as st
 
+from planner.addresses import find_all
+from planner.driver_sheet import driver_sheets
 from planner.errors import PlannerError
-from planner.export import duration_text, itinerary, maps_links, to_csv
-from planner.optimizer import Settings
+from planner.export import (
+    duration_text,
+    itinerary,
+    maps_links,
+    plan_cost,
+    to_csv,
+    to_excel,
+)
+from planner.optimizer import Settings, read_capacities
 from planner.places import DAY_NAMES, ZONE_NAMES
 from planner.service import RoutePlan
-from planner.stops import MAX_STOPS, clean_stops, parse_stops, sample_stops
+from planner.stops import MAX_STOPS, clean_stops, parse_stops, parse_workbook, sample_stops
+from ui.alamat import address_box
 from ui.data import pool, predictor, route_plan
 from ui.grafik import number_cards
 from ui.jadwal import schedule_table
@@ -28,10 +39,11 @@ GOAL_NOTES = {
 }
 EFFORTS = {"Cepat": 2.0, "Teliti": 8.0}
 TEMPLATE = (
-    "nama,latitude,longitude\n"
-    "Toko Times Square,40.7580,-73.9855\n"
-    "Kantor Wall Street,40.7060,-74.0088\n"
-    "Gudang Williamsburg,40.7145,-73.9565\n"
+    "nama,alamat,latitude,longitude,muatan,buka,tutup\n"
+    "Toko Times Square,,40.7580,-73.9855,3,,\n"
+    "Kantor Wall Street,,40.7060,-74.0088,1,09.00,12.00\n"
+    "Gudang Williamsburg,,40.7145,-73.9565,5,13.00,\n"
+    "Lobi Empire State,350 5th Ave New York,,,2,,17.00\n"
 )
 
 state = st.session_state
@@ -43,15 +55,31 @@ state.setdefault("submits", 0)
 
 def load_own_stops() -> None:
     try:
-        state.own_stops = parse_stops(state.upload.loaded["text"])
+        loaded = state.upload.loaded
+        if "workbook" in loaded:
+            state.own_stops = parse_workbook(base64.b64decode(loaded["workbook"]), find_all)
+        else:
+            state.own_stops = parse_stops(loaded["text"], find_all)
         state.own_error = None
         state.own_version += 1  # tabel dibuat baru, supaya suntingan lama tidak terbawa
     except PlannerError as error:
         state.own_error = str(error)
 
 
+def add_address() -> None:
+    """Menambah satu baris dari kotak pencarian, tanpa membuang suntingan di tabel."""
+    picked = state.stop_address.picked
+    row = {"name": picked["label"][:80]} | {k: picked[k] for k in ("latitude", "longitude")}
+    current = state.get("own_edited")
+    if current is None:
+        current = pd.DataFrame(columns=["name", "latitude", "longitude", "load", "opens", "closes"])
+    state.own_stops = pd.concat([current, pd.DataFrame([row])], ignore_index=True)
+    state.own_error = None
+    state.own_version += 1
+
+
 def clear_own_stops() -> None:
-    state.own_stops, state.own_error = None, None
+    state.own_stops, state.own_error, state.own_edited = None, None, None
 
 
 def shuffle() -> None:
@@ -64,9 +92,12 @@ def own_stops_editor() -> pd.DataFrame | None:
     upload_box("Ganti daftar" if loaded else "Masukkan daftar titik", load_own_stops, key="upload")
     if state.own_error:
         st.error(state.own_error)
+    address_box("Tambah titik dari alamat", add_address, key="stop_address")
     if not loaded:
         st.caption(
-            f"Butuh kolom latitude dan longitude, kolom nama boleh ada. Maksimal {MAX_STOPS} titik."
+            "Isi berkasnya kolom alamat, atau latitude dan longitude. Kolom nama, muatan, buka, "
+            f"dan tutup boleh ada. Maksimal {MAX_STOPS} titik. Alamat dicari lewat NYC GeoSearch, "
+            "layanan milik kota New York."
         )
         st.download_button("Unduh contoh CSV", TEMPLATE, "contoh-titik.csv", "text/csv")
         return None
@@ -81,15 +112,39 @@ def own_stops_editor() -> pd.DataFrame | None:
             "name": st.column_config.TextColumn("Nama", max_chars=80),
             "latitude": st.column_config.NumberColumn("Latitude", format="%.5f", required=True),
             "longitude": st.column_config.NumberColumn("Longitude", format="%.5f", required=True),
+            "load": st.column_config.NumberColumn("Muatan", min_value=0, step=1),
+            "opens": st.column_config.TextColumn("Buka", help="Contoh: 09.00", max_chars=8),
+            "closes": st.column_config.TextColumn("Tutup", help="Contoh: 17.00", max_chars=8),
         },
         alt="Daftar titik yang diunggah, bisa diubah langsung",
     )
+    state.own_edited = edited
     st.button("Hapus daftar", on_click=clear_own_stops)
     try:
         return clean_stops(edited)
     except PlannerError as error:
         st.error(str(error))
         return None
+
+
+def dollars(amount: float) -> str:
+    # Garis miring mencegah Streamlit membaca tanda dolar sebagai rumus.
+    return "\\$" + f"{amount:,.0f}".replace(",", ".")
+
+
+def show_cost(result: RoutePlan) -> None:
+    """Dihitung dari hasil yang sudah ada, jadi mengganti tarif tidak menyusun ulang rute."""
+    per_hour, per_km = state.get("wage") or 0, state.get("per_km") or 0
+    if not (per_hour or per_km):
+        return
+    cost, manual = (
+        plan_cost(plan, result.points, per_hour, per_km) for plan in (result.plan, result.manual)
+    )
+    text = f"Perkiraan biaya **{dollars(cost)}**"
+    if result.comparable and round(manual) != round(cost):
+        word = "lebih hemat" if cost < manual else "lebih mahal"
+        text += f", {dollars(abs(manual - cost))} {word} dari cara manual"
+    st.markdown(f"{text}.")
 
 
 def show_result(result: RoutePlan, request: dict) -> None:
@@ -129,14 +184,20 @@ def show_result(result: RoutePlan, request: dict) -> None:
     )
 
     if plan.skipped:
-        names = ", ".join(stops.iloc[node - 1]["name"] for node in plan.skipped[:6])
-        more = f", dan {len(plan.skipped) - 6} lainnya" if len(plan.skipped) > 6 else ""
+        groups: dict[str, list[str]] = {}
+        for node in plan.skipped:
+            groups.setdefault(result.skip_reasons[node], []).append(stops.iloc[node - 1]["name"])
+        lines = []
+        for reason, names in groups.items():
+            more = f", dan {len(names) - 6} lainnya" if len(names) > 6 else ""
+            lines.append(f"{', '.join(names[:6])}{more}: {reason}.")
         st.warning(
-            f"{names}{more}. Tambah kendaraan, perpanjang jam kerja, atau longgarkan batas titik.",
+            "\n\n".join([*lines, "Tambah kendaraan, ubah jam, atau longgarkan aturannya."]),
             title=f"{len(plan.skipped)} titik tidak muat dalam aturan ini",
         )
     if not plan.routes:
         return
+    show_cost(result)
 
     follow_roads = st.toggle(
         "Gambar mengikuti jalan",
@@ -166,15 +227,31 @@ def show_result(result: RoutePlan, request: dict) -> None:
             required=True,
             key="vehicle",
         )
+        subtitle = f"{request['day_name']}, berangkat pukul {request['hour']:02d}.00 dari "
+        subtitle += request["depot_name"]
+        # Isi berkas baru dibuat saat tombolnya ditekan, supaya halaman tetap ringan.
         st.download_button(
-            "Unduh semua jadwal (CSV)", to_csv(table), "jadwal-armada.csv", "text/csv"
+            "Lembar sopir (PDF)",
+            lambda: driver_sheets(plan, table, result.points, subtitle),
+            "lembar-sopir.pdf",
+            "application/pdf",
         )
+        st.download_button(
+            "Excel",
+            lambda: to_excel(table),
+            "jadwal-armada.xlsx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        st.download_button("CSV", lambda: to_csv(table), "jadwal-armada.csv", "text/csv")
     route = vehicles.get(chosen) or next(iter(vehicles.values()))
     st.caption(
         f"{len(route.visits)} titik, {duration_text(route.duration)} sampai kembali ke depot, "
         f"{duration_text(route.drive_seconds)} di antaranya di jalan."
     )
     rows = table[table["Kendaraan"] == route.vehicle + 1]
+    waits = {}
+    if rows["Menit menunggu"].any():
+        waits["Menunggu"] = rows["Menit menunggu"].map(lambda m: f"{m} mnt" if m else "")
     schedule_table(
         pd.DataFrame(
             {
@@ -183,6 +260,7 @@ def show_result(result: RoutePlan, request: dict) -> None:
                 "Tiba": rows["Tiba"],
                 "Selesai": rows["Selesai"],
                 "Di jalan": rows["Menit di jalan"].astype(str) + " mnt",
+                **waits,
             }
         ),
         f"Jadwal kendaraan {route.vehicle + 1}",
@@ -258,6 +336,13 @@ with controls, st.container(key="atur_rute"):
             placeholder="Tanpa batas",
             key="limit",
         )
+        capacity_text = st.text_input(
+            "Kapasitas muatan per kendaraan",
+            key="capacity",
+            placeholder="Tanpa batas",
+            help="Satu angka untuk semua, atau satu per kendaraan, misalnya 100, 80, 60. "
+            "Muatan tiap titik diambil dari kolom muatan. Bila kosong, dihitung 1.",
+        )
         effort = st.segmented_control(
             "Pencarian",
             list(EFFORTS),
@@ -266,6 +351,17 @@ with controls, st.container(key="atur_rute"):
             key="effort",
             help="Cepat mencari selama 2 detik, Teliti selama 8 detik.",
         )
+    with st.expander("Perkiraan biaya"):
+        st.number_input("Upah sopir per jam (USD)", 0.0, None, None, key="wage", placeholder="0")
+        st.number_input(
+            "Biaya kendaraan per km (USD)", 0.0, None, None, key="per_km", placeholder="0"
+        )
+        st.caption("Jarak jalan diperkirakan 1,5 kali garis lurus. Rutenya tidak berubah.")
+    try:
+        capacities = read_capacities(capacity_text, vehicles)
+    except PlannerError as error:
+        st.error(str(error))
+        capacities, stops = (), None
     submitted = st.button("Susun rute", type="primary", width="stretch", disabled=stops is None)
 
 request = None
@@ -284,6 +380,7 @@ if stops is not None:
         "stops": stops,
         "hour": hour,
         "day": DAY_NAMES.index(day),
+        "day_name": day,
         "settings": Settings(
             vehicles=vehicles,
             service_seconds=int(service) * 60,
@@ -291,6 +388,7 @@ if stops is not None:
             max_stops=int(limit) if limit else None,
             goal=goal,
             search_seconds=EFFORTS[effort],
+            capacities=capacities,
         ),
     }
 

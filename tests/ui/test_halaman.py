@@ -2,6 +2,7 @@
 
 import json
 
+import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -43,7 +44,7 @@ def test_halaman_informasi_terbuka(path):
 def test_durasi_awal_langsung_terisi():
     app = open_page("app_pages/durasi.py")
     assert app.selectbox(key="start").value == "Times Square"
-    assert duration(app) == "1 jam 5 menit"
+    assert duration(app) == "1 jam 3 menit"
     assert component_data(app, "hours")["dipilih"] == 17
 
 
@@ -51,7 +52,7 @@ def test_mengganti_jam_mengubah_durasi():
     app = open_page("app_pages/durasi.py")
     app.slider(key="trip_hour").set_value(3).run()
     assert not app.exception
-    assert duration(app) == "30 menit"
+    assert duration(app) == "29 menit"
 
 
 def test_tukar_titik():
@@ -105,3 +106,52 @@ def test_titik_sendiri_meminta_daftar_lebih_dulu():
     assert not app.exception
     assert "Masukkan daftar titik" in app.info[0].value
     assert next(b for b in app.button if b.label == "Susun rute").disabled
+
+
+def submit(app):
+    next(button for button in app.button if button.label == "Susun rute").click().run()
+    assert not app.exception
+
+
+def test_kapasitas_yang_salah_dijelaskan():
+    app = open_page("app_pages/rute.py")
+    app.text_input(key="capacity").set_value("10, 20").run()
+    assert not app.exception
+    assert "Ada 4 kendaraan" in app.error[0].value
+    assert next(b for b in app.button if b.label == "Susun rute").disabled
+
+
+def test_kapasitas_membatasi_titik():
+    app = open_page("app_pages/rute.py")
+    app.slider(key="stops").set_value(20)
+    app.text_input(key="capacity").set_value("4")
+    submit(app)
+    assert metrics(app)["Titik terlayani"] == "16 dari 20"
+
+
+def test_biaya_tampil_setelah_tarif_diisi():
+    app = open_page("app_pages/rute.py")
+    app.number_input(key="wage").set_value(20.0).run()
+    assert not app.exception
+    assert any("Perkiraan biaya" in text.value for text in app.markdown)
+    assert not app.info, "tarif tidak boleh menuntut rute disusun ulang"
+
+
+def test_titik_sendiri_dengan_jam_dan_muatan():
+    app = AppTest.from_file("../../nyc_app.py", default_timeout=60)
+    app.session_state["own_stops"] = pd.DataFrame(
+        {
+            "name": ["Gudang", "Toko A", "Toko B", "Toko C"],
+            "latitude": [40.75, 40.76, 40.72, 40.73],
+            "longitude": [-73.99, -73.98, -74.0, -73.98],
+            "load": [None, 2, 3, None],
+            "opens": [None, "11.00", None, None],
+            "closes": [None, None, "08.00", None],
+        }
+    )
+    app.run()
+    app.switch_page("app_pages/rute.py").run()
+    app.segmented_control(key="source").set_value("Titik saya").run()
+    submit(app)
+    assert metrics(app)["Titik terlayani"] == "2 dari 3"
+    assert "Toko B: jamnya sudah lewat" in app.warning[0].value

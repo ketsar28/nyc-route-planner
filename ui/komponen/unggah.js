@@ -17,16 +17,18 @@ export default function (component) {
     error.textContent = message;
     error.hidden = false;
   };
-  const send = (name, text) => {
+  const send = (name, content) => {
     error.hidden = true;
     // Nomor unik membuat isi yang sama tetap dianggap unggahan baru.
-    setTriggerValue("loaded", { name, text, id: Date.now() });
+    setTriggerValue("loaded", { name, ...content, id: Date.now() });
   };
   const readFile = async (file) => {
     if (!file) return;
-    if (!/\.(csv|tsv|txt)$/i.test(file.name)) return fail("Pakai berkas CSV. Dari Excel, pilih Simpan sebagai CSV atau salin langsung tabelnya.");
+    if (!/\.(csv|tsv|txt|xlsx)$/i.test(file.name)) return fail("Pakai berkas Excel (.xlsx) atau CSV.");
     if (file.size > MAX_BYTES) return fail("Berkas terlalu besar. Batasnya 200 KB.");
-    send(file.name, await file.text());
+    if (!/\.xlsx$/i.test(file.name)) return send(file.name, { text: await file.text() });
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    send(file.name, { workbook: btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")) });
   };
 
   input.onchange = () => {
@@ -64,7 +66,7 @@ export default function (component) {
     const text = event.clipboardData.getData("text/plain");
     if (text.trim()) {
       if (text.length > MAX_BYTES) fail("Teks terlalu panjang. Batasnya 200 KB.");
-      else send("Tempelan", text);
+      else send("Tempelan", { text });
     } else if (file) readFile(file);
   }, options);
 

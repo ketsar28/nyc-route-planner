@@ -5,7 +5,8 @@ from planner.errors import PlannerError
 from planner.export import duration_text
 from planner.geo import distance_and_bearing
 from planner.places import DAY_NAMES, PLACES
-from planner.predictor import check_trip, likely_range
+from planner.predictor import check_trip
+from ui.alamat import address_box
 from ui.data import predictor
 from ui.grafik import big_number, factor_chart, hourly_chart
 from ui.peta import trip_map
@@ -23,7 +24,14 @@ state.setdefault("end_point", PLACES["Bandara JFK"])
 def set_from_map() -> None:
     """Klik atau geser penanda di peta memindahkan titik jemput atau tujuan."""
     picked = state.trip_map.picked
-    which = picked["which"]
+    move_point(picked["which"], picked)
+
+
+def set_from_address() -> None:
+    move_point(state.active_end, state.trip_address.picked)
+
+
+def move_point(which: str, picked: dict) -> None:
     state[f"{which}_point"] = (float(picked["latitude"]), float(picked["longitude"]))
     state[which] = ON_MAP
     state.active_end = "end" if which == "start" else "start"
@@ -77,6 +85,7 @@ with canvas:
         format_func=ENDS.get,
         key="active_end",
     )
+    address_box(f"Atau cari alamat {ENDS[active].lower()}", set_from_address, key="trip_address")
     trip_map(start, end, active, set_from_map, key="trip_map")
 
 try:
@@ -93,13 +102,14 @@ if seconds == 0:
 
 distance = float(distance_and_bearing(np.array([start]), np.array([end]))[0][0])
 distance_text = f"{distance:.1f}".replace(".", ",")
-low, high = likely_range(seconds)
+low, high = predictor().likely_range(seconds, distance)
 fastest, slowest = int(hourly.argmin()), int(hourly.argmax())
 
 with controls:
     big_number(
         duration_text(seconds),
-        f"Perkiraan wajar antara {duration_text(low)} dan {duration_text(high)}. "
+        f"8 dari 10 perjalanan sejauh ini memakan {duration_text(low)} sampai "
+        f"{duration_text(high)}. "
         f"Jarak garis lurus {distance_text} km.",
         key="result",
     )
