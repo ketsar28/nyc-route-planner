@@ -78,7 +78,7 @@ day_index = DAY_NAMES.index(day)
 
 with canvas:
     active = st.segmented_control(
-        "Klik peta untuk memindahkan titik",
+        "Pilih titik, lalu tentukan tempatnya di peta",
         list(ENDS),
         default="end",
         required=True,
@@ -122,7 +122,7 @@ with by_hour:
     st.caption(
         f"Pada hari {day}, perjalanan terlama adalah pukul {slowest:02d}.00, "
         f"yaitu {duration_text(hourly[slowest])}. Tercepat {duration_text(hourly[fastest])}. "
-        "Klik batang untuk memilih jamnya."
+        "Pilih batangnya untuk berpindah jam."
     )
     hourly_chart(
         hourly,

@@ -69,6 +69,7 @@
   animation: naik 0.8s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @keyframes naik { from { opacity: 0; transform: translateY(22px); } }
+@keyframes masuk { from { opacity: 0; translate: -28px 0; } }
 
 /* Beranda memakai seluruh lebar layar, dan menunya menyatu dengan adegan kota. */
 [data-testid="stMainBlockContainer"]:has(.st-key-beranda) { max-width: none; padding: 0; }
@@ -152,6 +153,13 @@
 /* Di HP, menu yang terbuka memenuhi layar. Tombol tema disembunyikan supaya tidak menutupi tombol tutupnya. */
 @media (max-width: 767px) {
   .stApp:has([data-testid="stSidebar"][data-collapsed="false"]) .st-key-bilah { visibility: hidden; }
+  /* Isi menu masuk satu per satu, pengganti garis yang tumbuh di menu laptop. */
+  [data-testid="stSidebar"][data-collapsed="false"] [data-testid="stSidebarNavItems"] > * { animation: masuk 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  [data-testid="stSidebarNavItems"] > :nth-child(1) { animation-delay: 0.08s; }
+  [data-testid="stSidebarNavItems"] > :nth-child(2) { animation-delay: 0.14s; }
+  [data-testid="stSidebarNavItems"] > :nth-child(3) { animation-delay: 0.2s; }
+  [data-testid="stSidebarNavItems"] > :nth-child(4) { animation-delay: 0.26s; }
+  [data-testid="stSidebarNavLink"]:active { scale: 0.97; }
 }
 
 /* Tablet dan HP: pengaturan rute pindah ke atas hasilnya, dua kolom supaya tidak panjang. */
@@ -196,5 +204,5 @@
   .kepala { min-height: 120px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kepala h1, .kepala p { animation: none; }
+  .kepala h1, .kepala p, [data-testid="stSidebarNavItems"] > * { animation: none !important; }
 }

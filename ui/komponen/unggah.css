@@ -12,6 +12,9 @@
 .kotak input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .kotak b { font-size: 1rem; font-weight: 650; }
 .kotak span { opacity: 0.8; }
+.kotak .sentuh { display: none; }
+@media (hover: none) and (pointer: coarse) { .kotak .mouse { display: none; } .kotak .sentuh { display: inline; } }
+.kotak:active { scale: 0.985; }
 .kotak:hover, .kotak.seret { border-color: var(--st-text-color); border-style: solid; }
 .kotak:focus-visible { outline: 3px solid var(--st-link-color); outline-offset: 2px; }
 .kotak .galat { color: var(--st-red-text-color); opacity: 1; font-weight: 600; }
