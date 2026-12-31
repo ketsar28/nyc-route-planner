@@ -105,7 +105,7 @@ def test_rute_melayani_semua_titik(client):
 
 def test_titik_yang_dilewati_dilaporkan(client):
     body = client.post("/v1/routes", json={**ROUTE, "vehicles": 1, "max_stops": 3}).json()
-    assert len(body["skipped"]) == 2
+    assert len(body["skipped"]) == len(body["skip_reasons"]) == 2
     assert body["comparison"] is None
 
 
@@ -120,6 +120,9 @@ def test_titik_yang_dilewati_dilaporkan(client):
         {"service_minutes": -1},
         {"search_seconds": 60},
         {"depot": {"latitude": 0, "longitude": 0}},
+        {"capacities": [5]},
+        {"stops": [{**stop, "opens": "13.00", "closes": "09.00"} for stop in ROUTE["stops"]]},
+        {"stops": [{**stop, "opens": "siang"} for stop in ROUTE["stops"]]},
     ],
 )
 def test_rute_menolak_masukan_salah(client, changes):
@@ -129,3 +132,14 @@ def test_rute_menolak_masukan_salah(client, changes):
 def test_metode_dan_alamat_yang_salah(client):
     assert client.get("/v1/routes").status_code == 405
     assert client.get("/v1/tidak-ada").status_code == 404
+
+
+def test_rute_menepati_jam_dan_muatan(client):
+    stops = [{**stop, "load": 2} for stop in ROUTE["stops"]]
+    stops[0]["opens"] = "11.00"
+    body = client.post("/v1/routes", json={**ROUTE, "stops": stops, "capacities": [6, 4]}).json()
+    visits = [visit for route in body["routes"] for visit in route["visits"]]
+    late = next(visit for visit in visits if visit["stop"] == 0)
+    assert body["skipped"] == []
+    assert late["arrival_seconds"] + late["wait_seconds"] >= (11 - 9) * 3600
+    assert max(len(route["visits"]) for route in body["routes"]) <= 3

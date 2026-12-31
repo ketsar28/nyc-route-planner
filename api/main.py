@@ -27,7 +27,7 @@ from planner.errors import PlannerError
 from planner.geo import distance_and_bearing
 from planner.optimizer import Settings
 from planner.places import PLACES, ZONE_NAMES
-from planner.predictor import DurationPredictor, likely_range
+from planner.predictor import DurationPredictor
 from planner.service import plan_routes
 
 
@@ -44,7 +44,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="NYC Route Planner API",
-    version="2.0.0",
+    version="2.2.0",
     description="Prediksi durasi perjalanan dan penyusunan rute armada di New York City.",
     lifespan=lifespan,
 )
@@ -89,11 +89,11 @@ def duration(body: DurationRequest) -> DurationResponse:
     predictor, start, end = get_predictor(), _pair(body.start), _pair(body.end)
     hourly = predictor.hourly_profile(start, end, body.day)
     seconds = float(hourly[body.hour])
-    distance, _ = distance_and_bearing(np.array([start]), np.array([end]))
+    distance = float(distance_and_bearing(np.array([start]), np.array([end]))[0][0])
     return DurationResponse(
         seconds=seconds,
-        likely_seconds=likely_range(seconds),
-        distance_km=float(distance[0]),
+        likely_seconds=predictor.likely_range(seconds, distance),
+        distance_km=distance,
         factors=predictor.explain(start, end, body.hour, body.day),
         hourly_seconds=hourly.tolist(),
     )
@@ -108,6 +108,7 @@ def routes(body: RouteRequest) -> RouteResponse:
         service_seconds=body.service_minutes * 60,
         shift_seconds=int(body.shift_hours * 3600),
         max_stops=body.max_stops,
+        capacities=tuple(body.capacities),
         goal=body.goal,
         search_seconds=body.search_seconds,
     )
@@ -126,6 +127,7 @@ def routes(body: RouteRequest) -> RouteResponse:
                         name=body.stops[visit.node - 1].name,
                         arrival_seconds=visit.arrival,
                         departure_seconds=visit.departure,
+                        wait_seconds=visit.wait_seconds,
                     )
                     for visit in route.visits
                 ],
@@ -133,6 +135,7 @@ def routes(body: RouteRequest) -> RouteResponse:
             for route in result.plan.routes
         ],
         skipped=[node - 1 for node in result.plan.skipped],
+        skip_reasons=[result.skip_reasons[node] for node in result.plan.skipped],
         comparison=Comparison(
             manual_drive_seconds=result.manual.drive_seconds,
             manual_finish_seconds=result.manual.finish_seconds,
