@@ -74,6 +74,7 @@ Di server sendiri, taruh Nginx atau Caddy di depannya untuk HTTPS. Aplikasi web 
 | Tulisan "This app has gone to sleep" | Lama tidak dikunjungi | Tekan tombol untuk membangunkannya, tunggu sekitar satu menit |
 | Pesan kesalahan setelah rilis | Paket gagal dipasang atau versi Python terlalu lama | Buka **Manage app** di kanan bawah dan baca log |
 | Tampilan masih yang lama | Rilis belum selesai atau tersimpan di browser | Tunggu, lalu muat ulang dengan Ctrl+F5 |
+| Tampilan baru hanya terpasang sebagian | Streamlit Cloud masih memegang kode lama di memori, biasanya karena rilis masuk saat tidak ada pengunjung | Di https://share.streamlit.io, buka menu aplikasinya lalu pilih **Reboot** |
 | Rute tampil tanpa gambar jalan | CARTO tidak terjangkau | Coba jaringan lain. Jadwal dan rute tetap benar |
 | Kota 3D di Beranda berganti gambar diam | Browser tanpa WebGL | Tidak perlu tindakan, isinya tetap lengkap |
 | Peta tidak tampil sama sekali | Browser tanpa WebGL | Coba browser lain. Jadwal tetap tersedia |

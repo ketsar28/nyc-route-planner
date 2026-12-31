@@ -1,4 +1,4 @@
-"""Gaya halaman, kepala halaman, dan kaki halaman."""
+"""Gaya halaman, menu atas, kepala halaman, dan kaki halaman."""
 
 from html import escape
 from pathlib import Path
