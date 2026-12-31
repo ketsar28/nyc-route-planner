@@ -65,7 +65,47 @@ docker compose logs -f
 docker compose down
 ```
 
-Di server sendiri, taruh Nginx atau Caddy di depannya untuk HTTPS. Aplikasi web memakai WebSocket, jadi proxy harus meneruskan header `Upgrade`.
+Keduanya hanya bisa dibuka dari komputer yang sama. Untuk server, ikuti bagian berikut.
+
+## Server sendiri
+
+Aplikasi berada di folder `~/nyc-route-planner`, di port 3300 yang hanya bisa diakses Nginx. Image dibuat dan diuji di GitHub, lalu server tinggal mengunduhnya.
+
+**Merilis versi baru:**
+
+1. Ubah `version` di `pyproject.toml` dan `api/main.py`, lalu commit dan push.
+2. Setelah tes di GitHub hijau, beri tanda versi yang sama:
+
+   ```bash
+   git tag v2.3.1
+   git push origin v2.3.1
+   ```
+
+3. Tunggu pekerjaan **Rilis** di tab **Actions** selesai.
+4. Di server:
+
+   ```bash
+   cd ~/nyc-route-planner
+   sed -i 's/^RUTE_TAG=.*/RUTE_TAG=2.3.1/' .env
+   sudo docker compose pull
+   sudo docker compose up -d --wait
+   ```
+
+Untuk mundur, isi `RUTE_TAG` dengan versi sebelumnya lalu jalankan dua perintah terakhir lagi.
+
+**Memasang dari awal** (perlu Docker, Nginx, dan certbot):
+
+1. Arahkan domain ke alamat server dengan catatan DNS jenis `A`.
+2. Buat folder `~/nyc-route-planner` dan salin `infra/compose.yaml` ke dalamnya. Buat `.env` berisi `RUTE_TAG` dan `RUTE_DOMAIN`, lalu jalankan dua perintah terakhir di atas.
+3. Salin `infra/nginx.contoh.conf` ke `/etc/nginx/sites-available/NAMA-DOMAIN` dan ganti `DOMAIN` di dalamnya. Lalu:
+
+   ```bash
+   sudo ln -s /etc/nginx/sites-available/NAMA-DOMAIN /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot --nginx -d NAMA-DOMAIN --redirect
+   ```
+
+**Melihat keadaan:** `sudo docker compose ps`, `sudo docker compose logs --tail 50`, dan `sudo docker stats --no-stream`.
 
 ## Mengatasi gangguan
 

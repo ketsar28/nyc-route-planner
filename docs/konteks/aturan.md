@@ -26,6 +26,7 @@
 - Perhitungan ada di `planner/` dan tidak mengimpor Streamlit atau FastAPI.
 - Semua masukan ikut menjadi kunci cache.
 - Jangan memakai pickle di aplikasi.
+- Teks dari pengguna dan batas ukuran mengikuti [09 · Keamanan](../09-keamanan.md).
 - Isi `riset/` adalah arsip penelitian dan tidak dipakai aplikasi.
 - Tes tidak memanggil layanan luar.
 

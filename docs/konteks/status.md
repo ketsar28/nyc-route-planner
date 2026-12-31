@@ -10,9 +10,12 @@ Diperbarui 31 Desember 2026.
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Model | Dilatih ulang 31 Desember 2026, akurasinya diukur pada 216 ribu perjalanan |
-| Tes | 161 tes utama dan 35 tes browser lolos |
+| Tes | 174 tes utama dan 36 tes browser lolos |
 
-## Setelah versi 2.2
+## Versi 2.3
+
+- **Keamanan** diperiksa menyeluruh. Batas ukuran kini diperiksa di server, berkas yang memberatkan ditolak, dan pencarian rute bersamaan dibatasi. Lihat [09 · Keamanan](../09-keamanan.md).
+- **Rilis ke server sendiri** dengan Docker dan Nginx.
 
 - **Tombol tema** terang dan gelap di menu atas, berlaku di semua halaman.
 - **Tabel jadwal** diperbaiki. Judul kolomnya sebelumnya tidak terbaca pada tema gelap.

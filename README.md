@@ -82,6 +82,7 @@ Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, dan pen
 | `situs/` | Halaman pengenalan untuk mesin pencari, dalam bahasa Indonesia dan Inggris |
 | `tests/` | Unit test, API test, tes halaman, dan tes browser |
 | `riset/` | Notebook dan laporan dari tahap penelitian |
+| `infra/` | Pengaturan Docker dan Nginx untuk server sendiri |
 | `scripts/` | Pelatihan model, pembuatan data animasi, dan pembuatan halaman pengenalan |
 
 ## Dokumentasi
@@ -95,6 +96,7 @@ Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, dan pen
 | [05 · REST API](docs/05-api.md) | Akan menghubungkan sistem lain |
 | [06 · Pengujian](docs/06-pengujian.md) | Akan menjalankan atau menambah tes |
 | [07 · Panduan operasional](docs/07-panduan-operasional.md) | Akan merilis atau mengatasi gangguan |
+| [09 · Keamanan](docs/09-keamanan.md) | Ingin tahu perlindungan yang ada, atau akan mengubah masukan pengguna |
 | [08 · Teknologi](docs/08-teknologi.md) | Ingin tahu semua teknologi yang dipakai dan fungsinya |
 | [Konteks proyek](docs/konteks/README.md) | Baru membuka proyek ini, atau akan melanjutkan pengembangannya |
 | [Rencana fitur](docs/konteks/rencana/README.md) | Ingin tahu yang masih kurang dan apa berikutnya |
