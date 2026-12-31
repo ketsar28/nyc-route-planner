@@ -6,12 +6,17 @@ Diperbarui 31 Desember 2026.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://rute.ketsarali.my.id, versi 2.4 di server sendiri |
+| Aplikasi | https://rute.ketsarali.my.id, versi 2.5 di server sendiri |
 | Cadangan | https://nyc-route-planner.streamlit.app |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Model | Dilatih ulang 31 Desember 2026, akurasinya diukur pada 216 ribu perjalanan |
-| Tes | 174 tes utama dan 42 tes browser lolos |
+| Tes | 174 tes utama dan 44 tes browser lolos |
+
+## Versi 2.5
+
+- **Beranda siang dan malam.** Kota 3D, cerita, dan adu cepat mengikuti tema. Sebelumnya selalu malam, sehingga tombol tema tampak tidak bekerja di sana.
+- **Animasi tema** diganti menjadi fajar dan senja. Pemilik tidak menyukai warna yang menyusut ke tombol.
 
 ## Versi 2.4
 

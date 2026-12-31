@@ -21,6 +21,7 @@ Kesan yang dicari: New York pada malam hari dan peta jalur keretanya. Modern, hi
 
 - Pengguna bisa mengganti tema dari tombol di kanan atas. Setiap perubahan tampilan diperiksa di kedua tema.
 - Menu dan kepala halaman selalu gelap `#0b0d11`, juga pada tema terang.
+- Beranda berganti siang `#eef2f7` dan malam `#0b0d11`. Warnanya ada di `--langit` pada `beranda.css` dan `SKY` pada `beranda.js`, keduanya harus sama.
 - Kuning taksi `#f7c325` untuk tombol utama, logo, angka terpenting, dan cahaya kota. Tulisan di atasnya selalu gelap.
 - Delapan warna kendaraan sudah diperiksa supaya bisa dibedakan, termasuk oleh orang dengan buta warna. Urutannya tetap. Kendaraan 1 selalu biru. Di Beranda dan Cara kerja, kuning diganti merah muda supaya tidak menyatu dengan cahaya kota.
 - Warna tidak pernah menjadi satu-satunya pembeda. Selalu ada nomor kendaraan atau tulisan.
