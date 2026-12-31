@@ -1,5 +1,5 @@
 :host { display: block; }
-.beranda { --taksi: #f7c325; --malam: #0b0d11; font-family: var(--st-font); color: var(--st-text-color); }
+.beranda { --taksi: #f7c325; --langit: light-dark(#eef2f7, #0b0d11); --tinta: light-dark(#14161a, #fff); --tinta-lembut: light-dark(#3d4450, #d3d7de); --emas: light-dark(#8a6000, #f7c325); font-family: var(--st-font); color: var(--st-text-color); }
 h1, h2, p, figure { margin: 0; }
 h2 { font-size: clamp(1.8rem, 1.2rem + 2.4vw, 3.1rem); font-weight: 720; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; }
 p { font-size: 1.1rem; line-height: 1.55; text-wrap: pretty; }
@@ -7,31 +7,33 @@ button, a { font-family: inherit; }
 :focus-visible { outline: 3px solid var(--st-link-color); outline-offset: 3px; }
 
 /* ---------- Cerita: panggung diam, tulisan menggulir di atasnya ---------- */
-.cerita { position: relative; background: var(--malam); color: #fff; }
+.cerita { position: relative; background: var(--langit); color: var(--tinta); }
 .latar { position: absolute; inset: 0; }
 .panggung { position: sticky; top: 0; height: var(--layar, 100vh); overflow: hidden; }
 .panggung canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s; }
 .hidup .panggung canvas { opacity: 1; }
+/* Gambar penggantinya malam hari, jadi tulisannya ikut warna malam. */
+.tanpa-3d { color-scheme: dark; --langit: #0b0d11; --tinta: #fff; --tinta-lembut: #d3d7de; --emas: #f7c325; }
 .tanpa-3d .panggung { background: url("app/static/sampul.webp") 50% 100% / cover no-repeat; }
 .tanpa-3d .panggung canvas { display: none; }
-.panggung::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(11 13 17 / 0.82), rgb(11 13 17 / 0.5) 34%, transparent 58%); pointer-events: none; }
+.panggung::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, light-dark(rgb(238 242 247 / 0.9), rgb(11 13 17 / 0.82)), light-dark(rgb(238 242 247 / 0.62), rgb(11 13 17 / 0.5)) 34%, light-dark(rgb(238 242 247 / 0), rgb(11 13 17 / 0)) 58%); pointer-events: none; }
 .cerita section { position: relative; display: flex; box-sizing: border-box; min-height: var(--layar, 100vh); padding: clamp(1.25rem, 4vw, 4rem); pointer-events: none; }
 .cerita section > * { pointer-events: auto; }
 .pembuka { flex-direction: column; justify-content: center; align-items: flex-start; }
 .pembuka h1 { max-width: 9.2em; font-size: clamp(2.5rem, 1.3rem + 4.6vw, 5.4rem); font-weight: 760; letter-spacing: -0.045em; line-height: 0.98; text-wrap: balance; }
-.pembuka p { max-width: 31em; margin-top: 1.4rem; color: #d3d7de; }
-.pembuka small { max-width: 27em; margin-top: 2.4rem; color: #a4abb7; font-size: 0.9rem; line-height: 1.5; }
+.pembuka p { max-width: 31em; margin-top: 1.4rem; color: var(--tinta-lembut); }
+.pembuka small { max-width: 27em; margin-top: 2.4rem; color: light-dark(#59616e, #a4abb7); font-size: 0.9rem; line-height: 1.5; }
 .bab { align-items: center; }
 .bab > div { max-width: 25rem; }
-.bab p { margin-top: 1rem; color: #d3d7de; }
-.jam-hidup { display: block; margin-bottom: 0.6rem; color: var(--taksi); font-size: clamp(4rem, 3rem + 5vw, 7rem); font-weight: 760; font-variant-numeric: tabular-nums; letter-spacing: -0.05em; line-height: 0.9; }
+.bab p { margin-top: 1rem; color: var(--tinta-lembut); }
+.jam-hidup { display: block; margin-bottom: 0.6rem; color: var(--emas); font-size: clamp(4rem, 3rem + 5vw, 7rem); font-weight: 760; font-variant-numeric: tabular-nums; letter-spacing: -0.05em; line-height: 0.9; }
 
 .tombol { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.8rem; }
-.tombol a { display: inline-flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 0 1.5rem; border: 1px solid rgb(255 255 255 / 0.38); border-radius: 10px; background: rgb(11 13 17 / 0.6); color: #fff; font-weight: 650; text-decoration: none; transition: transform 0.2s, background 0.2s; }
-.tombol a:hover { transform: translateY(-2px); background: rgb(255 255 255 / 0.14); }
+.tombol a { display: inline-flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 0 1.5rem; border: 1px solid light-dark(rgb(20 22 26 / 0.35), rgb(255 255 255 / 0.38)); border-radius: 10px; background: light-dark(rgb(255 255 255 / 0.75), rgb(11 13 17 / 0.6)); color: var(--tinta); font-weight: 650; text-decoration: none; transition: transform 0.2s, background 0.2s; }
+.tombol a:hover { transform: translateY(-2px); background: light-dark(#fff, rgb(255 255 255 / 0.14)); }
 .tombol a.utama { border-color: var(--taksi); background: var(--taksi); color: #14161a; }
 .tombol a.utama:hover { background: #ffd34a; }
-.tombol a.gelap { border-color: #14161a; background: #14161a; }
+.tombol a.gelap { border-color: #14161a; background: #14161a; color: #fff; }
 .tombol a.gelap:hover { background: #2a2e36; }
 
 .siap .pembuka > * { animation: naik 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -52,12 +54,12 @@ button, a { font-family: inherit; }
 .pilihan button { min-height: 44px; padding: 0 1.05rem; border: 0; border-radius: 9px; background: none; color: inherit; font-size: 0.95rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 0.2s, color 0.2s; }
 .pilihan button[aria-pressed="true"] { background: var(--taksi); color: #14161a; }
 .papan { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
-.papan figure { overflow: hidden; border-radius: 18px; background: var(--malam); color: #fff; }
+.papan figure { overflow: hidden; border-radius: 18px; background: var(--langit); color: var(--tinta); }
 .papan canvas { display: block; width: 100%; height: clamp(300px, 34vw, 460px); }
 figcaption { display: flex; align-items: baseline; justify-content: space-between; padding: 1.2rem 1.4rem 0; font-weight: 650; }
 figcaption output { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.9rem); font-weight: 740; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; transition: color 0.3s; }
-.selesai figcaption output { color: var(--taksi); }
-.batang { height: 6px; background: rgb(255 255 255 / 0.12); }
+.selesai figcaption output { color: var(--emas); }
+.batang { height: 6px; background: light-dark(rgb(20 22 26 / 0.1), rgb(255 255 255 / 0.12)); }
 .batang i { display: block; height: 100%; background: #8b93a1; transform: scaleX(0); transform-origin: 0 50%; }
 [data-cara="perencana"] .batang i { background: var(--taksi); }
 .hasil-adu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; min-height: 3.5rem; margin-top: 1.2rem; }
@@ -88,9 +90,9 @@ figcaption output { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.9rem); font-weigh
   .pembuka p { font-size: 1.02rem; margin-top: 1rem; }
   .pembuka .tombol { gap: 0.6rem; margin-top: 1.3rem; }
   .pembuka .tombol a { min-height: 48px; padding: 0 clamp(0.75rem, 3.4vw, 1.3rem); font-size: 0.95rem; }
-  .pembuka small { margin-top: auto; }
+  .pembuka small { margin: auto -0.7rem 0; padding: 0.5rem 0.7rem; border-radius: 10px; background: light-dark(rgb(238 242 247 / 0.82), rgb(11 13 17 / 0.66)); }
   .bab { align-items: flex-end; }
-  .bab > div { padding: 1.2rem 1.3rem; border-radius: 16px; background: rgb(11 13 17 / 0.82); }
+  .bab > div { padding: 1.2rem 1.3rem; border-radius: 16px; background: light-dark(rgb(255 255 255 / 0.88), rgb(11 13 17 / 0.82)); }
 }
 @media (max-width: 860px) and (max-aspect-ratio: 13/10) and (max-height: 700px) {
   .pembuka small { display: none; }

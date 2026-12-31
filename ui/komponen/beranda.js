@@ -6,6 +6,10 @@ const RACE_SECONDS = 11;
 
 /* ---------- WebGL ---------- */
 
+// Malam: cahaya saling menambah di atas latar gelap. Siang: tinta di atas latar terang.
+// uDay bergerak dari 0 ke 1, dan alfa 0 membuat pencampurannya kembali menjumlahkan cahaya.
+const SKY = { night: [0.043, 0.051, 0.067], day: [0.933, 0.949, 0.969] }; // sama dengan --langit
+
 const CAMERA = `
   uniform vec2 uTarget, uShift; uniform vec4 uView; uniform float uAspect;
   vec4 place(vec3 p) {
@@ -28,10 +32,13 @@ const CITY = [`${CAMERA}
     float blink = .82 + .18 * sin(uTime * (.6 + aSeed) + aSeed * 40.);
     vLight = uDim * up * blink * (.42 + .58 * aSeed) * smoothstep(34., 9., gl_Position.w);
   }`, `
-  precision mediump float; varying float vLight;
+  precision mediump float; varying float vLight; uniform float uDay;
   void main() {
     float d = length(gl_PointCoord - .5) * 2.;
-    gl_FragColor = vec4(mix(vec3(1., .62, .12), vec3(1., .9, .55), vLight) * vLight * smoothstep(1., .1, d), 1.);
+    vec3 night = mix(vec3(1., .62, .12), vec3(1., .9, .55), vLight) * vLight * smoothstep(1., .1, d);
+    float ink = clamp(vLight * 1.15, 0., .92) * smoothstep(1., .55, d);
+    vec3 day = mix(vec3(.47, .53, .62), vec3(.80, .47, .02), smoothstep(.25, .8, vLight));
+    gl_FragColor = vec4(mix(night, day * ink, uDay), ink * uDay);
   }`];
 
 const DOTS = [`${CAMERA}
@@ -44,18 +51,27 @@ const DOTS = [`${CAMERA}
     gl_PointSize = vLight > .01 ? clamp(uPixel / max(gl_Position.w, .1) * aSize, 1.5, 60.) : 0.;
     vColor = aColor;
   }`, `
-  precision mediump float; varying vec3 vColor; varying float vLight; uniform float uCore;
+  precision mediump float; varying vec3 vColor; varying float vLight; uniform float uCore, uDay;
   void main() {
     float d = length(gl_PointCoord - .5) * 2.;
     float glow = smoothstep(1., 0., d);
-    gl_FragColor = vec4(vColor * vLight * glow + vec3(uCore) * vLight * smoothstep(.45, .25, d), 1.);
+    float core = smoothstep(.45, .25, d);
+    vec3 night = vColor * vLight * glow + vec3(uCore) * vLight * core;
+    // Titik putih menjadi tinta gelap di siang hari, kendaraan tetap berwarna dengan inti putih.
+    float white = step(2.99, vColor.r + vColor.g + vColor.b);
+    float ink = clamp(vLight * mix(glow * 1.7, smoothstep(.62, .5, d) * 1.4, step(.01, uCore)), 0., 1.);
+    vec3 day = mix(mix(vColor, vec3(1.), core * uCore), vec3(.08, .09, .11), white);
+    gl_FragColor = vec4(mix(night, day * ink, uDay), ink * uDay);
   }`];
 
 const WEB = [`${CAMERA}
   attribute vec3 aAt; attribute float aSeen; uniform float uNow; varying float vLight;
   void main() { gl_Position = place(aAt); vLight = smoothstep(aSeen, aSeen + .12, uNow); }`, `
-  precision mediump float; varying float vLight; uniform float uBase;
-  void main() { gl_FragColor = vec4(vec3(.62, .74, 1.) * vLight * uBase, 1.); }`];
+  precision mediump float; varying float vLight; uniform float uBase, uDay;
+  void main() {
+    float ink = vLight * uBase * 1.5;
+    gl_FragColor = vec4(mix(vec3(.62, .74, 1.) * vLight * uBase, vec3(.16, .3, .6) * ink, uDay), ink * uDay);
+  }`];
 
 function program(gl, [vertex, fragment]) {
   const made = gl.createProgram();
@@ -172,10 +188,10 @@ function drawScene(scene, canvas, state, now) {
   const { ratio, width, height } = fitCanvas(canvas, state.sharp);
   if (!width) return;
   gl.viewport(0, 0, canvas.width, canvas.height);
-  gl.clearColor(0.043, 0.051, 0.067, 1);
+  gl.clearColor(...SKY.night.map((value, i) => mix(value, SKY.day[i], state.day)), 1);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   const s = state.progress;
   const shot = shotAt(s);
@@ -192,6 +208,7 @@ function drawScene(scene, canvas, state, now) {
     ],
     uShift: wide ? [mix(0.42, 0.3, clamp(s)), mix(-0.3, 0.02, clamp(s))] : [mix(0, -0.1, clamp(s)), mix(state.low, 0.3, clamp(s))],
     uAspect: width / height,
+    uDay: state.day,
     uPixel: height * ratio * zoom * 0.5,
   };
   // Lingkaran waktu armada. Pada bab "dibagi", waktunya mengikuti gulir.
@@ -264,10 +281,11 @@ function drawRace(panel, data, plan, time) {
     });
   });
   pen.globalAlpha = 1;
+  const idle = isDay(canvas) ? "#7d8695" : "#aeb4be";
   data.titik.forEach((point, i) => {
     pen.beginPath();
     pen.arc(...at(point), reached.has(i) ? 3.4 : 2.6, 0, 7);
-    pen.fillStyle = reached.get(i) ?? "#aeb4be";
+    pen.fillStyle = reached.get(i) ?? idle;
     pen.fill();
   });
   const [x, y] = at(data.depot);
@@ -339,11 +357,13 @@ function setupRace(root, data, signal) {
 
 /* ---------- Siklus hidup ---------- */
 
+const isDay = (node) => getComputedStyle(node).colorScheme !== "dark";
+
 function setupStory(root, scroller, scene, data, signal) {
   const story = root.querySelector(".cerita");
   const canvas = story.querySelector("canvas");
   const clock = story.querySelector(".jam-hidup");
-  const state = { progress: 0, rise: calm.matches ? 1 : 0, pointer: [0, 0], since: performance.now(), sharp: 1.75, low: -0.42 };
+  const state = { progress: 0, rise: calm.matches ? 1 : 0, pointer: [0, 0], since: performance.now(), sharp: 1.75, low: -0.42, day: isDay(root) ? 1 : 0 };
   const aim = [0, 0];
   let last = 0;
   let slow = 0;
@@ -382,6 +402,7 @@ function setupStory(root, scroller, scene, data, signal) {
     const follow = calm.matches ? 1 : 1 - Math.exp(-gap / 140);
     const before = state.progress;
     state.progress = mix(state.progress, target(), follow);
+    state.day = mix(state.day, isDay(root) ? 1 : 0, calm.matches ? 1 : 1 - Math.exp(-gap / 90));
     if (before < 3 && state.progress >= 3) state.since = now;
     state.rise = Math.min(1, state.rise + gap / 2600);
     state.pointer = state.pointer.map((value, i) => mix(value, aim[i], follow * 0.4));
