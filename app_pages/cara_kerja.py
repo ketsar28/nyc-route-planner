@@ -2,6 +2,7 @@ import streamlit as st
 
 from ui.data import predictor
 from ui.grafik import importance_chart
+from ui.komponen import component
 from ui.tata_letak import REPO, page_header
 
 page_header(
@@ -9,6 +10,16 @@ page_header(
     "Dari mana angkanya berasal, seberapa bisa dipercaya, dan apa yang belum diperhitungkan.",
 )
 
+_SEARCH = component("pencarian")
+
+st.header("Lihat rutenya dirapikan", anchor=False)
+st.markdown(
+    "Ini rekaman pencarian yang sebenarnya, untuk 50 titik dan 4 kendaraan. Setiap langkah adalah "
+    "susunan baru yang selesai lebih cepat. Geser untuk melihat satu per satu."
+)
+_SEARCH(key="search")
+
+st.space("medium")
 left, right = st.columns([3, 2], gap="large")
 
 with left:
@@ -38,10 +49,10 @@ arahnya dari depot, lalu setiap kendaraan selalu menuju titik terdekat berikutny
 with right:
     st.subheader("Faktor yang paling berperan", anchor=False)
     st.caption("Porsi tiap faktor dalam mengurangi galat di seluruh model.")
-    importance = predictor().importance()
-    st.altair_chart(
-        importance_chart(importance).properties(height=260),
-        alt="Jarak berperan paling besar, disusul lokasi jemput dan lokasi tujuan",
+    importance_chart(
+        predictor().importance(),
+        "Jarak berperan paling besar, disusul lokasi jemput dan lokasi tujuan",
+        key="importance",
     )
 
 st.header("Seberapa akurat", anchor=False)
