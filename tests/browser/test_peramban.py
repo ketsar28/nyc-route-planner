@@ -159,6 +159,39 @@ def test_tombol_tema_bisa_diklik_berkali_kali(page, url, path):
 
 
 @pytest.mark.parametrize("motion", ["no-preference", "reduce"])
+def test_beranda_ikut_terang_dan_gelap(page, url, motion):
+    page.emulate_media(color_scheme="dark", reduced_motion=motion)
+    page.goto(url)
+    expect(page.locator(".cerita.hidup")).to_be_attached()
+    story, title = page.locator(".cerita"), page.locator(".pembuka h1")
+    board = page.locator(".papan figure").first
+    night, day = "rgb(11, 13, 17)", "rgb(238, 242, 247)"
+    for sky, ink in [(day, "rgb(20, 22, 26)"), (night, "rgb(255, 255, 255)")]:
+        page.locator(".tema").click()
+        for part in (story, board):
+            expect(part).to_have_css("background-color", sky)
+        expect(title).to_have_css("color", ink)
+        # Langit di dalam kanvas 3D ikut berganti. Sudut kiri atasnya selalu kosong.
+        page.wait_for_function(
+            """([color]) => {
+              const host = [...document.querySelectorAll('.st-key-beranda *')]
+                .find((node) => node.shadowRoot?.querySelector(".panggung"));
+              const canvas = host.shadowRoot.querySelector(".panggung canvas");
+              const copy = document.createElement("canvas");
+              copy.width = copy.height = 1;
+              const pen = copy.getContext("2d");
+              return new Promise((done) => requestAnimationFrame(() => {
+                pen.drawImage(canvas, 0, 0, 4, 4, 0, 0, 1, 1);
+                const seen = pen.getImageData(0, 0, 1, 1).data;
+                const wanted = color.match(/\\d+/g).map(Number);
+                done(wanted.every((value, i) => Math.abs(value - seen[i]) < 6));
+              }));
+            }""",
+            arg=[sky],
+        )
+
+
+@pytest.mark.parametrize("motion", ["no-preference", "reduce"])
 def test_setiap_bagian_terlihat_utuh_setelah_digulir(page, url, motion):
     page.emulate_media(reduced_motion=motion)
     page.goto(f"{url}/cara-kerja")
