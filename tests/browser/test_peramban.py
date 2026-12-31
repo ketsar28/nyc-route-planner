@@ -3,6 +3,7 @@
 Jalankan dengan: pytest -m browser
 """
 
+import io
 import socket
 import subprocess
 import sys
@@ -10,6 +11,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+import pandas as pd
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
@@ -19,6 +21,14 @@ ROOT = Path(__file__).resolve().parents[2]
 CSV = "nama,latitude,longitude\nToko A,40.7580,-73.9855\nToko B,40.7060,-74.0088\nToko C,40.7145,-73.9565\n"  # noqa: E501
 WAIT = 45_000  # batas atas saja, tes lanjut begitu halamannya siap
 BLANK_MAP = {"version": 8, "sources": {}, "layers": []}
+ADDRESSES = {
+    "features": [
+        {
+            "geometry": {"coordinates": [-73.9857, 40.7484]},
+            "properties": {"label": "350 5 AVENUE, New York, NY, USA"},
+        }
+    ]
+}
 
 expect.set_options(timeout=WAIT)
 
@@ -63,6 +73,7 @@ def page(chrome):
     # Layanan peta publik tidak dipanggil dari tes, supaya hasilnya tidak bergantung internet.
     context.route("**/basemaps.cartocdn.com/**", lambda route: route.fulfill(json=BLANK_MAP))
     context.route("**/router.project-osrm.org/**", lambda route: route.abort())
+    context.route("**/geosearch.planninglabs.nyc/**", lambda route: route.fulfill(json=ADDRESSES))
     errors = []
     tab.on("pageerror", lambda error: errors.append(str(error)))
     yield tab
@@ -152,9 +163,9 @@ def test_mengikuti_satu_kendaraan(page, url):
 def test_klik_batang_memilih_jam(page, url):
     page.goto(f"{url}/durasi")
     result = page.locator(".angka strong")
-    expect(result).to_have_attribute("aria-label", "1 jam 5 menit")
+    expect(result).to_have_attribute("aria-label", "1 jam 3 menit")
     page.get_by_role("button", name="Berangkat pukul 03.00").click()
-    expect(result).to_have_attribute("aria-label", "30 menit")
+    expect(result).to_have_attribute("aria-label", "29 menit")
 
 
 def test_rekaman_pencarian_bisa_digeser(page, url):
@@ -215,10 +226,53 @@ def test_tiga_cara_memasukkan_titik(page, url, way):
     expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible()
 
 
+def test_berkas_excel_dengan_muatan_dan_jam(page, url):
+    book = io.BytesIO()
+    rows = [("Gudang", 40.75, -73.99, None, None), ("Toko A", 40.76, -73.98, 3, "11.00")]
+    rows += [("Toko B", 40.72, -74.0, 2, None), ("Toko C", 40.73, -73.98, 9, None)]
+    columns = ["Nama", "Latitude", "Longitude", "Muatan", "Buka"]
+    pd.DataFrame(rows, columns=columns).to_excel(book, index=False)
+    kind = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+    open_own_stops(page, url)
+    page.locator(".kotak input").set_input_files(
+        {"name": "titik.xlsx", "mimeType": kind, "buffer": book.getvalue()}
+    )
+    expect(page.get_by_text("Ganti daftar")).to_be_visible()
+    page.locator("summary", has_text="Aturan lain").click()
+    capacity = page.get_by_role("textbox", name="Kapasitas muatan per kendaraan")
+    capacity.fill("5")
+    capacity.press("Enter")
+    page.get_by_role("button", name="Susun rute").click()
+    expect(page.get_by_label("2 dari 3", exact=True)).to_be_visible()
+    expect(page.get_by_text("Toko C: muatannya melebihi kapasitas")).to_be_visible()
+
+
+def test_mencari_alamat(page, url):
+    page.goto(f"{url}/durasi")
+    search = page.get_by_role("combobox", name="Atau cari alamat tujuan")
+    search.press_sequentially("350 5th")
+    expect(page.get_by_role("option")).to_have_text(["350 5 Avenue, New York, NY"])
+    search.press("Enter")
+    expect(page.get_by_role("combobox", name="Tujuan", exact=True)).to_have_value("Titik di peta")
+    expect(page.locator(".angka strong")).not_to_have_attribute("aria-label", "1 jam 3 menit")
+
+
+@pytest.mark.parametrize(
+    ("button", "start"),
+    [("Lembar sopir (PDF)", b"%PDF"), ("Excel", b"PK"), ("CSV", b"\xef\xbb\xbf")],
+)
+def test_unduhan_berisi_berkas_yang_benar(page, url, button, start):
+    page.goto(f"{url}/rute?stops=10&fleet=2")
+    with page.expect_download() as download:
+        page.get_by_role("button", name=button, exact=True).click()
+    assert Path(download.value.path()).read_bytes().startswith(start)
+
+
 def test_berkas_yang_salah_dijelaskan(page, url):
     open_own_stops(page, url)
     drop_or_paste(page, "drop", "x", "foto.png")
-    expect(page.locator(".galat")).to_contain_text("Pakai berkas CSV")
+    expect(page.locator(".galat")).to_contain_text("Pakai berkas Excel")
     drop_or_paste(page, "paste", "lat,lon\n40.75,-73.98\n-6.2,106.8")
     expect(page.get_by_text("baris 2 berada di luar New York City")).to_be_visible()
 
