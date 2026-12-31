@@ -13,7 +13,7 @@ from planner.optimizer import DEPOT, Plan
 FOLDER = Path(__file__).parent / "komponen"
 STATIC = Path(__file__).parent.parent / "static"
 
-# Urutan warna kendaraan tetap. Nilainya sama dengan chartCategoricalColors di config.toml.
+# Urutan warna kendaraan tetap.
 VEHICLE_COLORS = {
     "light": [
         "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647",
@@ -30,7 +30,13 @@ def _read(path: Path) -> str:
 
 _MAP = st.components.v2.component(
     "peta_rute",
-    html='<div class="peta"><div class="kanvas"></div><div class="kendali" hidden></div></div>',
+    html="""<div class="peta">
+  <div class="kanvas"></div>
+  <div class="kendali" hidden></div>
+  <div class="linimasa" hidden>
+    <div class="nama"></div><div class="waktu"><div class="jalur"></div></div>
+  </div>
+</div>""",
     css=_read(STATIC / "maplibre-gl.css") + "\n" + _read(FOLDER / "peta.css"),
     js=_read(FOLDER / "peta.js"),
 )
@@ -60,7 +66,7 @@ def route_map(
     follow_roads: bool,
     key: str,
 ) -> None:
-    """Peta rute seluruh armada dengan pemutar perjalanan."""
+    """Peta rute seluruh armada dengan pemutar perjalanan dan linimasa."""
     routes = []
     for route in plan.routes:
         visits = [

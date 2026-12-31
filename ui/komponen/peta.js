@@ -7,7 +7,12 @@ const PLAIN = { light: "#eceae4", dark: "#1b1e24" };
 const CITY = [[-74.35, 40.42], [-73.6, 41.0]];
 const ROAD_SERVICE = "https://router.project-osrm.org/route/v1/driving/";
 const PLAY_SECONDS = 30;
+const FOLLOW_SECONDS = 260; // lebih pelan saat kamera berada di tingkat jalan
+const REVEAL_MS = 1500;
+const STREET = { zoom: 16.1, pitch: 63 };
 const LIGHT_SLOT = 3; // kuning butuh angka gelap
+
+const TAXI = `<svg viewBox="0 0 120 56" width="46" aria-hidden="true"><path fill="#000" d="M18 2h12v52H18zM84 2h12v52H84z"/><path fill="#f7c325" stroke="#14161a" stroke-width="2" d="M14 7h82c14 0 21 9 21 21s-7 21-21 21H14C6 49 3 42 3 28S6 7 14 7z"/><path fill="#22262e" d="M74 12c9 0 13 6 13 16s-4 16-13 16l-6-5V17zM25 14l9 4v20l-9 4c-4-2-5-7-5-14s1-12 5-14z"/><path fill="#fff" d="M44 20h12v16H44z"/></svg>`;
 
 const instances = new WeakMap();
 const roadCache = new Map();
@@ -46,6 +51,7 @@ function currentTheme(element) {
 }
 
 const lngLat = ([lat, lon]) => [lon, lat];
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- Jalur dan posisi kendaraan ---------- */
 
@@ -139,6 +145,8 @@ function addMarker(state, node, at, popupContent) {
 
 function clearScene(state) {
   cancelAnimationFrame(state.frame);
+  cancelAnimationFrame(state.intro);
+  state.following = null;
   state.playing = false;
   state.abort?.abort();
   state.markers.forEach((marker) => marker.remove());
@@ -151,16 +159,40 @@ function setSource(map, id, features) {
   else map.addSource(id, { type: "geojson", data });
 }
 
+const thick = (far, near) => ["interpolate", ["linear"], ["zoom"], 12.5, far, 16, near];
+
 const line = (coordinates, properties = {}) => ({
   type: "Feature",
   properties,
   geometry: { type: "LineString", coordinates },
 });
 
-function fit(state, points) {
+/* Gedung 3D dari peta dasar. Baru terlihat saat peta diperbesar. */
+function addBuildings(state) {
+  const { map } = state;
+  const flat = map.getStyle().layers.find((layer) => /^buildings?$/.test(layer["source-layer"] ?? "") && layer.type === "fill");
+  if (!flat || map.getLayer("gedung")) return;
+  const height = ["coalesce", ["get", "render_height"], ["get", "height"], 9];
+  const [low, high] = state.theme === "dark" ? ["#1d222b", "#59657a"] : ["#e9e7e1", "#b9bfca"];
+  map.addLayer({
+    id: "gedung",
+    type: "fill-extrusion",
+    source: flat.source,
+    "source-layer": flat["source-layer"],
+    minzoom: 14,
+    paint: {
+      "fill-extrusion-height": height,
+      "fill-extrusion-color": ["interpolate", ["linear"], height, 0, low, 260, high],
+      "fill-extrusion-opacity": 0.82,
+    },
+  });
+}
+
+function fit(state, points, duration = calm() ? 0 : 1400) {
   const bounds = new state.library.LngLatBounds();
   points.forEach((point) => bounds.extend(point));
-  state.map.fitBounds(bounds, { padding: 56, maxZoom: 14.5, duration: 0 });
+  state.home = bounds;
+  state.map.fitBounds(bounds, { padding: 56, maxZoom: 14.5, pitch: 0, bearing: 0, duration });
 }
 
 /* ---------- Mode perjalanan: pilih dua titik ---------- */
@@ -181,14 +213,15 @@ function drawTrip(state) {
   }
   state.onMapClick = (event) => pick(state.data.active, event.lngLat);
 
-  setSource(map, "trip", [line([ends.start, ends.end])]);
+  const arc = curve(ends.start, ends.end);
+  driveTaxi(state, arc);
   if (!map.getLayer("trip")) {
     map.addLayer({
       id: "trip",
       type: "line",
       source: "trip",
-      layout: { "line-cap": "round" },
-      paint: { "line-width": 3, "line-dasharray": [0.5, 2] },
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-width": 4 },
     });
   }
   map.setPaintProperty("trip", "line-color", state.theme === "dark" ? "#f7c325" : "#14161a");
@@ -197,9 +230,53 @@ function drawTrip(state) {
   // Tampilan hanya digeser bila salah satu titik berada di luar layar.
   const view = map.getBounds();
   if (!state.fitted || !view.contains(ends.start) || !view.contains(ends.end)) {
-    fit(state, [ends.start, ends.end]);
+    fit(state, [ends.start, ends.end, arc[arc.length >> 1]]);
     state.fitted = true;
   }
+}
+
+// Sengaja melengkung: ini gambaran asal dan tujuan, bukan jalan yang dilalui.
+function curve(from, to) {
+  const squeeze = Math.cos((from[1] * Math.PI) / 180);
+  const [dx, dy] = [(to[0] - from[0]) * squeeze, to[1] - from[1]];
+  const peak = [(from[0] + to[0]) / 2 - (dy * 0.24) / squeeze, (from[1] + to[1]) / 2 + dx * 0.24];
+  return Array.from({ length: 65 }, (_, i) => {
+    const t = i / 64;
+    return [0, 1].map((k) => (1 - t) ** 2 * from[k] + 2 * t * (1 - t) * peak[k] + t * t * to[k]);
+  });
+}
+
+function heading([lon1, lat1], [lon2, lat2]) {
+  return (Math.atan2((lon2 - lon1) * Math.cos((lat1 * Math.PI) / 180), lat2 - lat1) * 180) / Math.PI;
+}
+
+/* Taksi berjalan dari titik jemput ke tujuan, garisnya ikut terbentuk di belakangnya. */
+function driveTaxi(state, arc) {
+  const { map } = state;
+  setSource(map, "trip", [line(calm() ? arc : arc.slice(0, 2))]);
+  if (calm()) return;
+  const node = element("div", "taksi");
+  node.innerHTML = TAXI;
+  const taxi = new state.library.Marker({ element: node, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat(arc[0]).addTo(map);
+  state.markers.push(taxi);
+  const begin = performance.now() + 500;
+  const tick = (now) => {
+    const lap = Math.max(0, now - begin) / 5200;
+    const part = Math.min(1, (lap % 1) * 1.25);
+    const eased = part * part * (3 - 2 * part);
+    const at = eased * 64;
+    const i = Math.min(63, Math.floor(at));
+    const spot = [0, 1].map((k) => arc[i][k] + (arc[i + 1][k] - arc[i][k]) * (at - i));
+    taxi.setLngLat(spot).setRotation(heading(arc[i], arc[i + 1]) - 90);
+    if (lap < 1) setSource(map, "trip", [line([...arc.slice(0, i + 1), spot])]);
+    else if (!state.arcDone) {
+      state.arcDone = true;
+      setSource(map, "trip", [line(arc)]);
+    }
+    state.intro = requestAnimationFrame(tick);
+  };
+  state.arcDone = false;
+  state.intro = requestAnimationFrame(tick);
 }
 
 /* ---------- Mode rute: seluruh armada ---------- */
@@ -212,18 +289,19 @@ function drawRoutes(state) {
   const pathOf = (route) => [data.depot.at, ...route.visits.map((visit) => visit.at), data.depot.at];
 
   state.tracks = data.routes.map((route) => straightTrack(pathOf(route)));
+  state.shown = calm() ? 1 : 0;
   state.paint = () => setSource(map, "routes", data.routes.map((route, i) =>
-    line(state.tracks[i].coords, { color: colorOf(route) })));
+    line(firstPart(state.tracks[i], state.shown), { color: colorOf(route) })));
   state.paint();
   if (!map.getLayer("routes")) {
     const layout = { "line-cap": "round", "line-join": "round" };
-    map.addLayer({ id: "routes-edge", type: "line", source: "routes", layout, paint: { "line-width": 6 } });
+    map.addLayer({ id: "routes-edge", type: "line", source: "routes", layout, paint: { "line-width": thick(6, 15) } });
     map.addLayer({
       id: "routes",
       type: "line",
       source: "routes",
       layout,
-      paint: { "line-width": 3.2, "line-color": ["get", "color"] },
+      paint: { "line-width": thick(3.2, 9), "line-color": ["get", "color"] },
     });
   }
   map.setPaintProperty("routes-edge", "line-color", state.theme === "dark" ? "#101216" : "#ffffff");
@@ -232,6 +310,7 @@ function drawRoutes(state) {
   data.routes.forEach((route) => route.visits.forEach((visit, i) => {
     const node = element("button", `titik${dark(route)}`, i + 1);
     node.style.setProperty("--warna", colorOf(route));
+    node.style.animationDelay = `${Math.round((visit.arrival / data.finish) * REVEAL_MS)}ms`;
     node.setAttribute("aria-label", `${visit.name}, kendaraan ${route.vehicle + 1}, tiba ${visit.clock}`);
     addMarker(state, node, lngLat(visit.at), popup(library, visit.name, `Kendaraan ${route.vehicle + 1}, tiba ${visit.clock}`));
     state.stops.push({ node, arrival: visit.arrival });
@@ -252,8 +331,100 @@ function drawRoutes(state) {
   });
 
   fit(state, [...data.routes.flatMap(pathOf), ...data.skipped.map((stop) => stop.at), data.depot.at].map(lngLat));
+  buildTimeline(state, colorOf);
   setTime(state, 0);
   if (data.followRoads) followRoads(state, pathOf);
+  if (!calm()) revealRoutes(state);
+}
+
+function firstPart(track, part) {
+  if (part >= 1) return track.coords;
+  const reach = track.travelled[track.travelled.length - 1] * part;
+  return [...track.coords.filter((_, i) => track.travelled[i] < reach), pointAt(track, reach)];
+}
+
+// Rute menggambar dirinya sendiri, lalu perjalanannya langsung diputar.
+function revealRoutes(state) {
+  const begin = performance.now() + 300;
+  const tick = (now) => {
+    const part = Math.min(1, Math.max(0, (now - begin) / REVEAL_MS));
+    state.shown = 1 - (1 - part) ** 2;
+    state.paint();
+    if (part < 1) state.intro = requestAnimationFrame(tick);
+    else if (state.time === 0 && !state.touched) setPlaying(state, true);
+  };
+  state.intro = requestAnimationFrame(tick);
+}
+
+/* ---------- Linimasa ---------- */
+
+function buildTimeline(state, colorOf) {
+  const { data } = state;
+  const percent = (seconds) => `${(100 * seconds) / data.finish}%`;
+  state.names = data.routes.map((route, i) => {
+    const name = element("button", "", `Kendaraan ${route.vehicle + 1}`);
+    name.style.setProperty("--warna", colorOf(route));
+    name.setAttribute("aria-pressed", "false");
+    name.title = "Ikuti kendaraan ini di peta";
+    name.onclick = () => follow(state, state.following === i ? null : i);
+    return name;
+  });
+  const rows = data.routes.map((route) => {
+    const row = element("div", "baris");
+    row.style.setProperty("--warna", colorOf(route));
+    let leave = 0;
+    for (const { arrival, departure } of [...route.visits, { arrival: route.duration, departure: route.duration }]) {
+      const drive = element("i", "");
+      Object.assign(drive.style, { left: percent(leave), width: percent(arrival - leave) });
+      row.append(drive);
+      leave = departure;
+    }
+    return row;
+  });
+  const hours = element("div", "jam");
+  const gap = data.finish > 6 * 3600 ? 2 : 1;
+  for (let hour = 0; hour * 3600 <= data.finish; hour += gap) {
+    const mark = element("span", "", `${String((data.startMinutes / 60 + hour) % 24).padStart(2, "0")}.00`);
+    mark.style.left = percent(hour * 3600);
+    hours.append(mark);
+  }
+  state.head = element("b", "jarum");
+  state.line.querySelector(".nama").replaceChildren(...state.names);
+  state.line.querySelector(".jalur").replaceChildren(...rows, state.head, state.slider);
+  state.line.querySelector(".jalur").after(hours);
+  state.line.querySelectorAll(".jam").forEach((node) => node !== hours && node.remove());
+}
+
+/* ---------- Mengikuti satu kendaraan ---------- */
+
+function follow(state, index) {
+  state.touched = true;
+  state.following = index;
+  state.names.forEach((name, i) => name.setAttribute("aria-pressed", i === index));
+  if (index === null) {
+    state.map.fitBounds(state.home, { padding: 56, maxZoom: 14.5, pitch: 0, bearing: 0, duration: calm() ? 0 : 1600 });
+    return;
+  }
+  const { lng, lat } = state.map.getCenter();
+  state.view = { lng, lat, zoom: state.map.getZoom(), pitch: state.map.getPitch(), bearing: state.map.getBearing() };
+  if (state.time >= state.data.finish) setTime(state, 0);
+  setPlaying(state, true);
+}
+
+function moveCamera(state, elapsed) {
+  const { data, view, following } = state;
+  const [route, track] = [data.routes[following], state.tracks[following]];
+  const here = vehiclePosition(route, track, state.time);
+  const ahead = vehiclePosition(route, track, state.time + 45);
+  const part = calm() ? 1 : 1 - Math.exp(-elapsed / 420);
+  if (meters(here, ahead) > 25) state.heading = heading(here, ahead);
+  const turn = (((state.heading ?? 0) - view.bearing + 540) % 360) - 180;
+  view.lng += (here[0] - view.lng) * Math.min(1, part * 2.2);
+  view.lat += (here[1] - view.lat) * Math.min(1, part * 2.2);
+  view.zoom += (STREET.zoom - view.zoom) * part;
+  view.pitch += (STREET.pitch - view.pitch) * part;
+  view.bearing += turn * part * 0.55;
+  state.map.jumpTo({ center: [view.lng, view.lat], zoom: view.zoom, pitch: view.pitch, bearing: view.bearing });
 }
 
 // Garis lurus tampil lebih dulu, lalu diganti jalur jalan satu per satu. Layanannya
@@ -290,6 +461,7 @@ function setTime(state, time) {
   const minutes = (data.startMinutes + Math.round(state.time / 60)) % 1440;
   const text = `${String(Math.floor(minutes / 60)).padStart(2, "0")}.${String(minutes % 60).padStart(2, "0")}`;
   state.slider.value = state.time;
+  state.head.style.left = `${(100 * state.time) / data.finish}%`;
   state.slider.setAttribute("aria-valuetext", `Pukul ${text}`);
   state.clock.textContent = text;
 }
@@ -302,7 +474,10 @@ function setPlaying(state, playing) {
   if (state.time >= state.data.finish) setTime(state, 0);
   let last = performance.now();
   const tick = (now) => {
-    setTime(state, state.time + ((now - last) / 1000) * (state.data.finish / PLAY_SECONDS));
+    const elapsed = Math.min(now - last, 100);
+    const seconds = state.following === null ? PLAY_SECONDS : FOLLOW_SECONDS;
+    setTime(state, state.time + (elapsed / 1000) * (state.data.finish / seconds));
+    if (state.following !== null) moveCamera(state, elapsed);
     last = now;
     if (state.time >= state.data.finish) setPlaying(state, false);
     else state.frame = requestAnimationFrame(tick);
@@ -316,12 +491,16 @@ function buildControls(state, bar) {
   Object.assign(state.slider, { type: "range", min: 0, step: 1, value: 0 });
   state.slider.setAttribute("aria-label", "Waktu perjalanan armada");
   state.clock = element("output", "");
-  state.button.onclick = () => setPlaying(state, !state.playing);
+  state.button.onclick = () => {
+    state.touched = true;
+    setPlaying(state, !state.playing);
+  };
   state.slider.oninput = () => {
+    state.touched = true;
     setPlaying(state, false);
     setTime(state, Number(state.slider.value));
   };
-  bar.replaceChildren(state.button, state.slider, state.clock);
+  bar.replaceChildren(state.button, element("p", "", "Klik nama kendaraan untuk mengikutinya di antara gedung."), state.clock);
 }
 
 /* ---------- Siklus hidup komponen ---------- */
@@ -329,7 +508,9 @@ function buildControls(state, bar) {
 function draw(state) {
   clearScene(state);
   state.onMapClick = undefined;
-  state.bar.hidden = state.data.mode !== "routes" || !state.data.finish;
+  state.bar.hidden = state.line.hidden = state.data.mode !== "routes" || !state.data.finish;
+  state.touched = false;
+  addBuildings(state);
   if (state.data.mode === "trip") return drawTrip(state);
   state.slider.max = state.data.finish;
   state.button.textContent = "Putar";
@@ -338,7 +519,7 @@ function draw(state) {
 
 async function createState(root, component) {
   const canvas = root.querySelector(".kanvas");
-  const state = { markers: [], component, bar: root.querySelector(".kendali"), time: 0 };
+  const state = { markers: [], component, bar: root.querySelector(".kendali"), line: root.querySelector(".linimasa"), time: 0, following: null };
   instances.set(component.parentElement, state);
   buildControls(state, state.bar);
   try {
@@ -348,7 +529,10 @@ async function createState(root, component) {
       container: canvas,
       style: STYLES[state.theme],
       center: [-73.97, 40.75],
-      zoom: 11,
+      zoom: calm() ? 11 : 10.2,
+      pitch: calm() ? 0 : 50,
+      bearing: calm() ? 0 : -24,
+      maxPitch: 70,
       maxBounds: CITY,
       dragRotate: false,
       pitchWithRotate: false,
