@@ -239,3 +239,60 @@ def test_tidak_melebar_di_hp(page, url, path):
           .map((node) => node.className)"""
     )
     assert overflow == []
+
+
+# HP, tablet tegak, HP miring, dan laptop kecil.
+SIZES = [(360, 740), (768, 1024), (844, 390), (1024, 768)]
+
+
+def test_angka_dan_peta_muat_di_semua_ukuran(page, url):
+    page.goto(f"{url}/rute")
+    expect(page.locator(".titik")).to_have_count(50)
+    for width, height in SIZES:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_timeout(400)
+        clipped = page.locator(".angka strong").evaluate_all(
+            """(all) => all.filter((value) => {
+              const edge = value.parentElement.getBoundingClientRect().right;
+              return [...value.children].some((part) => part.getBoundingClientRect().right > edge);
+            }).map((value) => value.getAttribute("aria-label"))"""
+        )
+        assert clipped == [], width
+        assert page.evaluate(
+            "document.querySelector('[data-testid=stMain]').scrollWidth <= innerWidth"
+        ), width
+        # Setelah layar berubah, semua titik tetap berada di dalam peta.
+        frame = page.locator(".kanvas").bounding_box()
+        for box in page.locator(".titik").evaluate_all(
+            "(all) => all.map((dot) => dot.getBoundingClientRect().x)"
+        ):
+            assert frame["x"] - 1 <= box <= frame["x"] + frame["width"], width
+
+
+def test_menu_lengkap_di_tablet(page, url):
+    page.set_viewport_size({"width": 768, "height": 1024})
+    page.goto(f"{url}/cara-kerja")
+    expect(page.locator(".akurasi")).to_be_visible()
+    for title in ["Beranda", "Rute armada", "Durasi perjalanan", "Cara kerja"]:
+        expect(page.get_by_test_id("stTopNav").get_by_text(title, exact=True)).to_be_visible()
+    menu = page.get_by_test_id("stMainMenu").bounding_box()
+    assert menu["x"] + menu["width"] <= 768
+
+
+def test_menu_dan_hasil_di_hp(page, url):
+    page.set_viewport_size({"width": 375, "height": 760})
+    page.goto(f"{url}/cara-kerja")
+    page.get_by_test_id("stExpandSidebarButton").click()
+    page.get_by_test_id("stSidebar").get_by_text("Rute armada", exact=True).click()
+    expect(page.get_by_test_id("stSidebar")).to_have_attribute("data-collapsed", "true")
+    expect(page.locator(".titik")).to_have_count(50)
+
+    # Hasil ada di bawah pengaturan, jadi layar dibawa ke sana setelah tombolnya ditekan.
+    page.get_by_role("button", name="Susun rute", exact=True).click()
+    page.wait_for_function(
+        """() => {
+          const hosts = [...document.querySelectorAll("*")].filter((node) => node.shadowRoot);
+          const card = hosts.map((node) => node.shadowRoot.querySelector(".angka")).find(Boolean);
+          return card && card.getBoundingClientRect().top < 200;
+        }"""
+    )
