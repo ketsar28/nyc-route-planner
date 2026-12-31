@@ -44,7 +44,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="NYC Route Planner API",
-    version="2.4.0",
+    version="2.5.0",
     description="Prediksi durasi perjalanan dan penyusunan rute armada di New York City.",
     lifespan=lifespan,
 )

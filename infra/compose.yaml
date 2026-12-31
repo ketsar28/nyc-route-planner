@@ -3,7 +3,7 @@
 name: nyc-route-planner
 services:
   web:
-    image: ghcr.io/ketsar28/nyc-route-planner:${RUTE_TAG:?isi RUTE_TAG di .env, misalnya 2.4.0}
+    image: ghcr.io/ketsar28/nyc-route-planner:${RUTE_TAG:?isi RUTE_TAG di .env, misalnya 2.5.0}
     command:
       - streamlit
       - run
