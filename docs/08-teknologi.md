@@ -92,7 +92,9 @@ Model disimpan sebagai UBJSON, bukan pickle, karena pickle bisa menjalankan kode
 |---|---|---|
 | Streamlit Community Cloud | Menjalankan aplikasi web, terbarui setiap push ke `main` | `requirements.txt` |
 | Docker dan Docker Compose | Menjalankan aplikasi web dan API di komputer atau server sendiri | `Dockerfile`, `compose.yaml` |
-| GitHub Actions | Tes otomatis pada setiap push | `.github/workflows/uji.yml` |
+| GitHub Actions | Tes otomatis dan rilis halaman pengenalan pada setiap push | `.github/workflows/` |
+| GitHub Pages | Halaman pengenalan untuk mesin pencari | `situs/`, `scripts/buat_situs.py` |
+| schema.org, Open Graph, sitemap | Keterangan untuk mesin pencari dan kartu saat tautannya dibagikan | `situs/templat.html`, `scripts/buat_situs.py` |
 
 ## Tahap penelitian
 

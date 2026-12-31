@@ -10,7 +10,7 @@ Diperbarui 31 Desember 2026.
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Model | Dilatih ulang 31 Desember 2026, akurasinya diukur pada 216 ribu perjalanan |
-| Tes | 157 tes utama dan 27 tes browser lolos |
+| Tes | 161 tes utama dan 27 tes browser lolos |
 
 ## Versi 2.2
 
@@ -21,6 +21,7 @@ Diperbarui 31 Desember 2026.
 - **Jam buka dan tutup, muatan, dan kapasitas** kendaraan, beserta alasan bila ada titik yang dilewati.
 - **Cari alamat** di Durasi perjalanan dan Titik saya, termasuk kolom `alamat` di berkas.
 - **Excel** untuk masuk dan keluar, dan **lembar sopir** PDF dengan kode QR.
+- **Halaman pengenalan** dua bahasa untuk mesin pencari, siap dirilis ke GitHub Pages.
 - **Perkiraan biaya** dari upah per jam dan biaya per km.
 
 ## Versi 2.1
@@ -41,6 +42,7 @@ Diperbarui 31 Desember 2026.
 ## Menunggu pemilik
 
 - **Hugging Face:** salinan aplikasi di sana tidak berjalan. Perbaiki atau hapus.
+- **GitHub Pages:** nyalakan supaya halaman pengenalan bisa dirilis, lalu daftarkan ke Search Console. Langkahnya di [07 · Panduan operasional](../07-panduan-operasional.md#halaman-pengenalan-dan-mesin-pencari).
 - **Tes performa:** ditunda sampai ada persetujuan.
 - **Lisensi kode:** belum dipilih.
 

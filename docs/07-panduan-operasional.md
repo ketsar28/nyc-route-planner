@@ -5,6 +5,7 @@
 | Bagian | Alamat |
 |---|---|
 | Aplikasi | https://nyc-route-planner.streamlit.app |
+| Halaman pengenalan | https://ketsar28.github.io/nyc-route-planner/ setelah GitHub Pages dinyalakan |
 | Kode | https://github.com/ketsar28/nyc-route-planner |
 | Pengelolaan aplikasi | https://share.streamlit.io |
 
@@ -35,6 +36,25 @@ git push origin main
 5. Tekan **Deploy**. Tidak ada secret yang perlu diisi.
 
 Versi Python tidak bisa diganti setelah aplikasi dibuat. Untuk menggantinya, hapus aplikasinya lalu buat lagi dengan alamat yang sama.
+
+## Halaman pengenalan dan mesin pencari
+
+Dinyalakan sekali saja oleh pemilik repo:
+
+1. Di GitHub, buka **Settings > Pages**, lalu pilih **Source: GitHub Actions**.
+2. Buka **Actions > Situs > Run workflow**. Setelah selesai, halamannya ada di https://ketsar28.github.io/nyc-route-planner/.
+3. Di halaman depan repo, tekan roda gigi di samping **About**. Isi deskripsi, alamat aplikasi, dan topik, misalnya `route-optimization`, `streamlit`, `xgboost`, `or-tools`, `new-york-city`.
+4. Buka [Google Search Console](https://search.google.com/search-console), tambahkan alamat halaman pengenalan sebagai **URL prefix**, dan pilih verifikasi dengan berkas HTML. Taruh berkasnya di `situs/publik/` lalu push.
+5. Setelah terverifikasi, kirim `sitemap.xml` di menu **Sitemaps**.
+
+Setelah itu halamannya dirilis ulang otomatis setiap kali isinya berubah. Untuk melihatnya di komputer sendiri:
+
+```bash
+python scripts/buat_situs.py
+python -m http.server 8080 --directory situs/hasil
+```
+
+Bila model diganti, perbarui juga gambar di `docs/gambar/` dan `situs/publik/`.
 
 ## Menjalankan dengan Docker
 

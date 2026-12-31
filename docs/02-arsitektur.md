@@ -86,6 +86,19 @@ Warna dan huruf dasar diatur di `.streamlit/config.toml`. `gaya.css` hanya untuk
 - Saat mengikuti kendaraan, nama jalan dan penanda kendaraan lain disembunyikan. Ketajaman peta turun sendiri di perangkat yang lambat.
 - Prediksi dan rute disimpan di cache, jadi permintaan yang sama tidak dihitung ulang.
 
+## Halaman pengenalan
+
+Streamlit mengirim halaman kosong ke mesin pencari, dan isinya baru muncul setelah JavaScript berjalan. Karena itu ada halaman statis terpisah di `situs/` yang berisi teks biasa dan mengarah ke aplikasi.
+
+| Berkas | Isi |
+|---|---|
+| `situs/teks.json` | Semua tulisan dalam bahasa Indonesia dan Inggris |
+| `situs/templat.html`, `gaya.css`, `gerak.js` | Susunan, gaya, dan animasi rute |
+| `situs/publik/` | Gambar untuk dibagikan, dan berkas verifikasi mesin pencari |
+| `scripts/buat_situs.py` | Menggabungkan semuanya ke `situs/hasil/`, beserta `sitemap.xml` |
+
+Rute dan angka akurasinya diambil dari `static/beranda.json` dan `artifacts/akurasi_model.json`, jadi ikut berubah saat model diganti. Folder `situs/hasil/` tidak disimpan di repo.
+
 ## Data animasi
 
 `scripts/buat_data_beranda.py` membuat `kota.bin`, `beranda.json`, `pencarian.json`, dan `sampul.webp` di `static/`. Jalankan lagi setelah model atau cara penyusunan rute berubah. Bentuk jalannya diambil dari OSRM, jadi skrip ini butuh internet.

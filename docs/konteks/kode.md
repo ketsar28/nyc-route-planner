@@ -11,6 +11,7 @@ Gambaran besar dan alasan di balik susunannya ada di [02 · Arsitektur](../02-ar
 | Warna dan huruf | `.streamlit/config.toml`, lalu `ui/gaya.css` |
 | Warna kendaraan | `VEHICLE_COLORS` di `ui/peta.py`, dan `VEHICLES` di `ui/komponen/dasar.js` untuk Beranda dan Cara kerja |
 | Kota 3D, cerita, adu cepat | `ui/komponen/beranda.js`. Sudut kamera tiap bab ada di `SHOTS` |
+| Halaman pengenalan untuk mesin pencari | `situs/teks.json`, `situs/templat.html`, `situs/gaya.css` |
 | Tulisan di Beranda | `ui/komponen/beranda.html` |
 | Kepala halaman dan menu | `.kepala` di `ui/gaya.css`, gambarnya `static/jalur.svg` |
 | Peta, penanda, pemutar, linimasa | `ui/komponen/peta.js` dan `peta.css`, data dikirim dari `ui/peta.py` |

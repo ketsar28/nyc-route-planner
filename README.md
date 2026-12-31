@@ -79,9 +79,10 @@ Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, dan pen
 | `api/` | REST API |
 | `artifacts/` | Model beserta akurasinya, zona, titik contoh, dan huruf untuk PDF |
 | `static/` | Huruf, logo, data animasi, dan pustaka peta |
+| `situs/` | Halaman pengenalan untuk mesin pencari, dalam bahasa Indonesia dan Inggris |
 | `tests/` | Unit test, API test, tes halaman, dan tes browser |
 | `riset/` | Notebook, laporan, dan artefak asli dari tahap penelitian |
-| `scripts/` | Pelatihan model dan pembuatan data animasi |
+| `scripts/` | Pelatihan model, pembuatan data animasi, dan pembuatan halaman pengenalan |
 
 ## Dokumentasi
 

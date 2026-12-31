@@ -15,7 +15,7 @@ Tes browser membutuhkan Google Chrome, tanpa koneksi internet. Peta dasar digant
 
 | Folder | Jumlah | Yang dipastikan |
 |---|---|---|
-| `tests/unit/` dan `tests/api/` | 143 | Jarak, prediksi, pembacaan CSV dan Excel, alamat, aturan rute, pencarian, ekspor, serta jawaban dan penolakan API |
+| `tests/unit/` dan `tests/api/` | 147 | Jarak, prediksi, pembacaan CSV dan Excel, alamat, aturan rute, pencarian, ekspor, halaman pengenalan, serta jawaban dan penolakan API |
 | `tests/ui/` | 14 | Setiap halaman terbuka tanpa kesalahan dan pengaturannya bekerja |
 | `tests/browser/` | 27 | Menu, cerita dan adu cepat di Beranda, peta, pemutar, mode ikuti, tiga cara unggah, Excel, pencarian alamat, unduhan, tautan pengaturan, serta tampilan di HP, tablet, dan HP miring |
 
