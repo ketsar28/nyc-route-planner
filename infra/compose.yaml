@@ -15,7 +15,7 @@ services:
       - --browser.serverAddress=${RUTE_DOMAIN:?isi RUTE_DOMAIN di .env}
       - --server.corsAllowedOrigins=https://${RUTE_DOMAIN}
     ports:
-      - "127.0.0.1:3300:8501" # hanya bisa dibuka lewat nginx
+      - "127.0.0.1:3400:8501" # hanya bisa dibuka lewat nginx
     environment:
       OMP_NUM_THREADS: "2"
     cpus: 1.5
