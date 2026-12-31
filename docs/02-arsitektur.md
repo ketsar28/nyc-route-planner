@@ -51,7 +51,7 @@ Kode di folder ini tidak boleh mengimpor Streamlit atau FastAPI.
 | `komponen/dasar.js` | Fungsi bersama untuk animasi dan pembersihan komponen |
 | `komponen/__init__.py` | Mendaftarkan komponen dari berkas HTML, CSS, dan JS senama |
 | `jadwal.py` | Tabel jadwal yang ringan |
-| `tata_letak.py`, `gaya.css` | Judul halaman, kaki halaman, dan gaya |
+| `tata_letak.py`, `gaya.css` | Judul halaman, kaki halaman dengan tahun hak cipta yang berganti sendiri, dan gaya |
 
 Warna dan huruf dasar diatur di `.streamlit/config.toml`. `gaya.css` hanya untuk hal yang tidak bisa diatur dari sana.
 

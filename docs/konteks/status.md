@@ -1,6 +1,6 @@
 # Status proyek
 
-Diperbarui 31 Desember 2026.
+Diperbarui 1 Januari 2027.
 
 ## Yang sedang jalan
 
@@ -11,10 +11,11 @@ Diperbarui 31 Desember 2026.
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Model | Dilatih ulang 31 Desember 2026, akurasinya diukur pada 216 ribu perjalanan |
-| Tes | 174 tes utama dan 47 tes browser lolos |
+| Tes | 176 tes utama dan 47 tes browser lolos |
 
 ## Versi 2.6
 
+- **Tahun hak cipta** di kaki halaman berganti sendiri setiap tahun (2.6.1). `LICENSE` cukup memuat tahun pertama terbit, jadi tidak perlu diubah.
 - **Animasi di HP** setara dengan laptop. Sebelumnya rute, linimasa, dan angka hasil selesai bergerak sebelum pengguna menggulir sampai ke sana.
 - **Sentuhan** menggantikan mouse: kota di Beranda dan grafik jam bisa digeser dengan jari.
 - **Beranda di layar tegak:** seluruh rute muat di layar, dan adu cepat berdampingan.

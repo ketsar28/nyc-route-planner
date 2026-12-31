@@ -1,6 +1,7 @@
 """Menjalankan setiap halaman tanpa peramban dan memeriksa isinya."""
 
 import json
+from datetime import UTC, datetime
 
 import pandas as pd
 import pytest
@@ -34,6 +35,23 @@ def duration(app):
 
 def metrics(app):
     return {item["label"]: item["nilai"] for item in component_data(app, "summary")["isi"]}
+
+
+@pytest.mark.parametrize(
+    "moment, year",
+    [
+        (datetime(2027, 12, 31, 16, 59, tzinfo=UTC), 2027),
+        (datetime(2027, 12, 31, 17, 0, tzinfo=UTC), 2028),
+    ],
+)
+def test_tahun_di_kaki_halaman_berganti_sendiri(monkeypatch, moment, year):
+    class Clock:
+        now = staticmethod(moment.astimezone)
+
+    monkeypatch.setattr("ui.tata_letak.datetime", Clock)
+    blocks = [item.proto.body for item in open_page().get("html")]
+    foot = [body for body in blocks if 'class="kaki"' in body]
+    assert len(foot) == 1 and f"© {year} Muhammad Ketsar" in foot[0]
 
 
 @pytest.mark.parametrize("path", [None, "app_pages/cara_kerja.py"])
