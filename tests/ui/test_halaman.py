@@ -1,5 +1,7 @@
 """Menjalankan setiap halaman tanpa peramban dan memeriksa isinya."""
 
+import json
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -17,12 +19,20 @@ def open_page(path=None, **params):
     return app
 
 
-def html_text(app):
-    return " ".join(element.proto.body for element in app.get("html"))
+def component_data(app, key):
+    """Data yang dikirim ke komponen peramban dengan kunci tertentu."""
+    for element in app.get("bidi_component"):
+        if f"-{key}-" in element.proto.id or element.proto.id.endswith(f"-{key}"):
+            return json.loads(element.proto.json)
+    raise AssertionError(f"Komponen {key} tidak ada")
+
+
+def duration(app):
+    return component_data(app, "result")["isi"][0]["nilai"]
 
 
 def metrics(app):
-    return {metric.label: metric.value for metric in app.metric}
+    return {item["label"]: item["nilai"] for item in component_data(app, "summary")["isi"]}
 
 
 @pytest.mark.parametrize("path", [None, "app_pages/cara_kerja.py"])
@@ -33,14 +43,15 @@ def test_halaman_informasi_terbuka(path):
 def test_durasi_awal_langsung_terisi():
     app = open_page("app_pages/durasi.py")
     assert app.selectbox(key="start").value == "Times Square"
-    assert "1 jam 5 menit" in html_text(app)
+    assert duration(app) == "1 jam 5 menit"
+    assert component_data(app, "hours")["dipilih"] == 17
 
 
 def test_mengganti_jam_mengubah_durasi():
     app = open_page("app_pages/durasi.py")
     app.slider(key="trip_hour").set_value(3).run()
     assert not app.exception
-    assert "30 menit" in html_text(app)
+    assert duration(app) == "30 menit"
 
 
 def test_tukar_titik():

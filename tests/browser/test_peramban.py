@@ -103,18 +103,67 @@ def test_menu_membuka_semua_halaman(page, url):
         expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible()
 
 
+def test_beranda_bercerita_saat_digulir(page, url):
+    page.goto(url)
+    expect(page.locator(".cerita.hidup")).to_be_attached()
+    page.get_by_text("Titik dibagi, lalu diurutkan").scroll_into_view_if_needed()
+    expect(page.locator(".bab .terlihat").first).to_be_visible()
+    page.get_by_role("button", name="6 kendaraan").click()
+    expect(page.locator(".putusan")).to_contain_text("Dengan 6 kendaraan")
+    expect(page.locator(".putusan.tampil")).to_be_attached()
+    page.get_by_role("link", name="Susun rute saya").click()
+    expect(page.get_by_role("heading", name="Susun rute armada", level=1)).to_be_visible()
+
+
+def test_beranda_tanpa_animasi(page, url):
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(url)
+    expect(page.locator(".putusan")).to_contain_text("lebih cepat")
+    hidden = page.locator(".muncul").evaluate_all(
+        "nodes => nodes.filter((node) => getComputedStyle(node).opacity !== '1').length"
+    )
+    assert hidden == 0
+
+
 def test_pemutar_menggerakkan_kendaraan(page, url):
     page.goto(f"{url}/rute")
     clock = page.locator(".kendali output")
-    expect(clock).to_have_text("09.00")
     expect(page.locator(".titik")).to_have_count(50)
-    page.get_by_role("button", name="Putar").click()
-    expect(page.locator(".kendaraan").first).to_be_visible()
-    expect(clock).not_to_have_text("09.00")
+    # Perjalanan diputar sendiri setelah rutenya selesai digambar.
     page.get_by_role("button", name="Jeda").click()
+    expect(page.locator(".kendaraan").first).to_be_visible()
     paused = clock.text_content()
     page.wait_for_timeout(600)
     expect(clock).to_have_text(paused)
+    page.get_by_role("button", name="Putar").click()
+    expect(clock).not_to_have_text(paused)
+
+
+def test_mengikuti_satu_kendaraan(page, url):
+    page.goto(f"{url}/rute")
+    vehicle = page.get_by_role("button", name="Kendaraan 2", exact=True)
+    vehicle.click()
+    expect(vehicle).to_have_attribute("aria-pressed", "true")
+    expect(page.get_by_role("button", name="Jeda")).to_be_visible()
+    vehicle.click()
+    expect(vehicle).to_have_attribute("aria-pressed", "false")
+
+
+def test_klik_batang_memilih_jam(page, url):
+    page.goto(f"{url}/durasi")
+    result = page.locator(".angka strong")
+    expect(result).to_have_attribute("aria-label", "1 jam 5 menit")
+    page.get_by_role("button", name="Berangkat pukul 03.00").click()
+    expect(result).to_have_attribute("aria-label", "30 menit")
+
+
+def test_rekaman_pencarian_bisa_digeser(page, url):
+    page.goto(f"{url}/cara-kerja")
+    slider = page.get_by_role("slider", name="Langkah pencarian")
+    slider.fill("0")
+    expect(page.locator(".hemat")).to_contain_text("Susunan awal")
+    slider.press("End")
+    expect(page.locator(".hemat")).to_contain_text("lebih cepat daripada susunan awal")
 
 
 def test_titik_di_peta_menampilkan_jam_tiba(page, url):
@@ -132,9 +181,9 @@ def test_rute_tetap_tampil_tanpa_peta_dasar(page, url):
 def test_klik_peta_memindahkan_tujuan(page, url):
     page.goto(f"{url}/durasi")
     expect(page.locator(".ujung")).to_have_count(2)
-    before = page.locator(".hasil strong").text_content()
+    before = page.locator(".angka strong").get_attribute("aria-label")
     page.locator(".maplibregl-canvas").click(position={"x": 250, "y": 300})
-    expect(page.locator(".hasil strong")).not_to_have_text(before)
+    expect(page.locator(".angka strong")).not_to_have_attribute("aria-label", before)
     expect(page.get_by_role("combobox", name="Tujuan")).to_have_value("Titik di peta")
     # Klik berikutnya memindahkan titik yang satunya.
     expect(page.get_by_role("radio", name="Jemput")).to_be_checked()
@@ -160,7 +209,7 @@ def test_tiga_cara_memasukkan_titik(page, url, way):
         drop_or_paste(page, "paste", CSV)
     expect(page.get_by_text("Ganti daftar")).to_be_visible()
     page.get_by_role("button", name="Susun rute").click()
-    expect(page.get_by_text("2 dari 2", exact=True)).to_be_visible()
+    expect(page.get_by_label("2 dari 2", exact=True)).to_be_visible()
 
     page.get_by_role("button", name="Hapus daftar").click()
     expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible()
