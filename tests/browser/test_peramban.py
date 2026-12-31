@@ -76,6 +76,11 @@ def page(chrome):
     context.route("**/geosearch.planninglabs.nyc/**", lambda route: route.fulfill(json=ADDRESSES))
     errors = []
     tab.on("pageerror", lambda error: errors.append(str(error)))
+    # Galat di dalam komponen ditangkap Streamlit dan hanya ditulis di konsol.
+    tab.on(
+        "console",
+        lambda note: errors.append(note.text) if "BidiComponent Error" in note.text else None,
+    )
     yield tab
     context.close()
     assert not errors
@@ -114,10 +119,8 @@ def test_menu_membuka_semua_halaman(page, url):
         expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible()
 
 
-def scheme(page):
-    return page.locator('[data-testid="stApp"]').evaluate(
-        "app => getComputedStyle(app).colorScheme"
-    )
+def expect_scheme(page, theme):
+    expect(page.get_by_test_id("stApp")).to_have_css("color-scheme", theme)
 
 
 @pytest.mark.parametrize(("start", "other"), [("light", "dark"), ("dark", "light")])
@@ -130,13 +133,13 @@ def test_tombol_tema_berlaku_di_semua_halaman(page, url, start, other):
     names = {"dark": "Mode gelap", "light": "Mode terang"}
     page.get_by_role("button", name=names[other]).click()
     expect(page.get_by_role("button", name=names[start])).to_be_visible()
-    assert scheme(page) == other
+    expect_scheme(page, other)
     # Isian tidak hilang, dan pilihannya diingat saat halaman lain dibuka langsung.
     expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible()
     expect(page.get_by_test_id("stMainMenuPopover")).to_have_count(0)
     page.goto(f"{url}/durasi")
     expect(page.get_by_role("button", name=names[start])).to_be_visible()
-    assert scheme(page) == other
+    expect_scheme(page, other)
 
 
 @pytest.mark.parametrize("path", ["", "rute?stops=10&fleet=2", "durasi", "cara-kerja"])
@@ -144,14 +147,13 @@ def test_tombol_tema_bisa_diklik_berkali_kali(page, url, path):
     page.emulate_media(color_scheme="light")
     page.goto(f"{url}/{path}")
     button = page.locator(".tema")
-    app = page.get_by_test_id("stApp")
     for wanted in ["dark", "light", "dark", "light"]:
         button.click()
-        expect(app).to_have_css("color-scheme", wanted)
+        expect_scheme(page, wanted)
     # Klik beruntun tanpa menunggu: jumlahnya ganjil, jadi berakhir di tema gelap.
     for _ in range(5):
         button.click()
-    expect(app).to_have_css("color-scheme", "dark")
+    expect_scheme(page, "dark")
     expect(button).to_have_attribute("aria-label", "Mode terang")
     expect(page.locator(".tirai-tema")).to_have_count(0)
 
