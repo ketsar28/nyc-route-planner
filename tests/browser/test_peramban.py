@@ -114,6 +114,64 @@ def test_menu_membuka_semua_halaman(page, url):
         expect(page.get_by_role("heading", name=heading, level=1)).to_be_visible()
 
 
+def scheme(page):
+    return page.locator('[data-testid="stApp"]').evaluate(
+        "app => getComputedStyle(app).colorScheme"
+    )
+
+
+@pytest.mark.parametrize(("start", "other"), [("light", "dark"), ("dark", "light")])
+def test_tombol_tema_berlaku_di_semua_halaman(page, url, start, other):
+    page.emulate_media(color_scheme=start)
+    page.goto(f"{url}/rute?stops=10&fleet=2")
+    expect(page.locator(".jadwal")).to_be_visible()
+    page.get_by_role("radio", name="Titik saya").click()
+    expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible()
+    names = {"dark": "Mode gelap", "light": "Mode terang"}
+    page.get_by_role("button", name=names[other]).click()
+    expect(page.get_by_role("button", name=names[start])).to_be_visible()
+    assert scheme(page) == other
+    # Isian tidak hilang, dan pilihannya diingat saat halaman lain dibuka langsung.
+    expect(page.get_by_text("Masukkan daftar titik", exact=True)).to_be_visible()
+    expect(page.get_by_test_id("stMainMenuPopover")).to_have_count(0)
+    page.goto(f"{url}/durasi")
+    expect(page.get_by_role("button", name=names[start])).to_be_visible()
+    assert scheme(page) == other
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_kepala_tabel_terbaca_di_kedua_tema(page, url, theme):
+    page.emulate_media(color_scheme=theme)
+    page.goto(f"{url}/rute?stops=10&fleet=2")
+    head = page.locator(".jadwal th").first
+    expect(head).to_be_visible()
+    contrast = head.evaluate(
+        """(node) => {
+          const light = (color) => {
+            const parts = color.match(/[\\d.]+/g).slice(0, 3).map((value) => value / 255)
+              .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+            return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2];
+          };
+          const style = getComputedStyle(node);
+          const pair = [light(style.color), light(style.backgroundColor)].sort((a, b) => b - a);
+          return (pair[0] + 0.05) / (pair[1] + 0.05);
+        }"""
+    )
+    assert contrast > 7
+
+
+@pytest.mark.parametrize("width", [320, 390, 768, 1024])
+def test_tombol_tema_tidak_menutupi_menu(page, url, width):
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto(f"{url}/cara-kerja")
+    left = page.get_by_role("button", name="Mode gelap").bounding_box()["x"]
+    edges = page.locator(
+        '[data-testid="stTopNavLink"], [data-testid="stExpandSidebarButton"]'
+    ).evaluate_all("(all) => all.map((node) => node.getBoundingClientRect().right)")
+    assert edges
+    assert max(edges) <= left
+
+
 def test_beranda_bercerita_saat_digulir(page, url):
     page.goto(url)
     expect(page.locator(".cerita.hidup")).to_be_attached()
@@ -336,7 +394,10 @@ def test_menu_lengkap_di_tablet(page, url):
 def test_menu_dan_hasil_di_hp(page, url):
     page.set_viewport_size({"width": 375, "height": 760})
     page.goto(f"{url}/cara-kerja")
+    theme = page.get_by_role("button", name="Mode gelap")
+    expect(theme).to_be_visible()
     page.get_by_test_id("stExpandSidebarButton").click()
+    expect(theme).to_be_hidden()
     page.get_by_test_id("stSidebar").get_by_text("Rute armada", exact=True).click()
     expect(page.get_by_test_id("stSidebar")).to_have_attribute("data-collapsed", "true")
     expect(page.locator(".titik")).to_have_count(50)
