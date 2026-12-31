@@ -22,7 +22,7 @@ const CAMERA = `
 
 const CITY = [`${CAMERA}
   attribute vec3 aAt; attribute float aSeed;
-  uniform float uRise, uFlat, uTime, uPixel, uDim; varying float vLight;
+  uniform float uRise, uFlat, uTime, uPixel, uDim, uFog; varying float vLight;
   void main() {
     float up = clamp(uRise * 1.7 - aSeed * .7, 0., 1.);
     vec3 p = vec3(aAt.xy, aAt.z * uFlat * up * (2. - up));
@@ -30,7 +30,7 @@ const CITY = [`${CAMERA}
     float near = uPixel / max(gl_Position.w, .1);
     gl_PointSize = clamp(near * .05, 1.3, 12.);
     float blink = .82 + .18 * sin(uTime * (.6 + aSeed) + aSeed * 40.);
-    vLight = uDim * up * blink * (.42 + .58 * aSeed) * smoothstep(34., 9., gl_Position.w);
+    vLight = uDim * up * blink * (.42 + .58 * aSeed) * smoothstep(34., 9., gl_Position.w * uFog);
   }`, `
   precision mediump float; varying float vLight; uniform float uDay;
   void main() {
@@ -174,10 +174,21 @@ const SHOTS = [
   { x: -0.2, y: -0.2, turn: 0.86, tilt: 1.02, far: 12.5, flat: 0.4, dim: 0.6 },
 ];
 
-function shotAt(progress) {
-  const from = Math.min(Math.floor(progress), SHOTS.length - 2);
+function shotAt(shots, progress) {
+  const from = Math.min(Math.floor(progress), shots.length - 2);
   const part = ease(clamp(progress - from));
-  return Object.fromEntries(Object.keys(SHOTS[0]).map((key) => [key, mix(SHOTS[from][key], SHOTS[from + 1][key], part)]));
+  return Object.fromEntries(Object.keys(shots[0]).map((key) => [key, mix(shots[from][key], shots[from + 1][key], part)]));
+}
+
+const ZOOM = 1.9;
+
+// Di layar tegak, kamera mundur dan berputar sampai seluruh rute muat di ruang kosong di atas kartu.
+// `room` adalah bagian tinggi layar yang kosong. Angka 21,5 dan 18,5 adalah lebar dan tinggi rutenya (km).
+function uprightShots(aspect, room) {
+  const far = Math.max((21.5 * ZOOM) / 2 / aspect, (18.5 * ZOOM) / 2 / room);
+  const whole = (turn) => ({ x: 6.8, y: -3, turn, tilt: 0.24, far });
+  const own = [{ far: 14.1 }, whole(0.2), whole(0.12), whole(0.08), { x: 0.9, far: 20.5 }];
+  return SHOTS.map((shot, i) => ({ ...shot, ...own[i] }));
 }
 
 // Sama dengan batas layar tegak di beranda.css.
@@ -194,22 +205,22 @@ function drawScene(scene, canvas, state, now) {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   const s = state.progress;
-  const shot = shotAt(s);
   const wide = !upright(width, height);
-  const zoom = 1.9;
+  const shot = shotAt(wide ? SHOTS : state.shots, s);
   const sway = calm.matches ? 0 : 1;
   const camera = {
     uTarget: [shot.x, shot.y],
     uView: [
-      shot.turn + sway * (Math.sin(now / 9000) * 0.05 + state.pointer[0] * 0.07),
-      shot.tilt + sway * state.pointer[1] * 0.035,
-      shot.far * (wide ? 1 : mix(1.5, 1.62, clamp(s))),
-      zoom,
+      shot.turn + state.spin + sway * (Math.sin(now / 9000) * 0.05 + state.pointer[0] * 0.07 * state.lean),
+      shot.tilt + sway * state.pointer[1] * 0.035 * state.lean,
+      shot.far,
+      ZOOM,
     ],
-    uShift: wide ? [mix(0.42, 0.3, clamp(s)), mix(-0.3, 0.02, clamp(s))] : [mix(0, -0.1, clamp(s)), mix(state.low, 0.3, clamp(s))],
+    uShift: wide ? [mix(0.42, 0.3, clamp(s)), mix(-0.3, 0.02, clamp(s))] : [0, mix(state.low, state.high, clamp(s))],
     uAspect: width / height,
     uDay: state.day,
-    uPixel: height * ratio * zoom * 0.5,
+    uPixel: height * ratio * ZOOM * 0.5,
+    uFog: wide ? 1 : shotAt(SHOTS, s).far / shot.far, // kota tidak ikut memudar saat kameranya mundur
   };
   // Lingkaran waktu armada. Pada bab "dibagi", waktunya mengikuti gulir.
   const loop = calm.matches ? scene.finish : ((now - state.since) / 1000 / LOOP_SECONDS % 1.06) * scene.finish;
@@ -248,8 +259,10 @@ function drawRace(panel, data, plan, time) {
   const { ratio, width, height } = fitCanvas(canvas);
   if (!width) return;
   const pen = canvas.getContext("2d");
-  // Peta diputar supaya Manhattan tegak, lalu dipaskan ke panel.
-  const [cos, sin] = [Math.cos(0.5), Math.sin(0.5)];
+  // Peta diputar supaya Manhattan tegak, lalu dipaskan ke panel. Panel di HP sempit dan tinggi,
+  // jadi rutenya direbahkan ke arah bandara supaya tampil hampir dua kali lebih besar.
+  const angle = width < height * 0.8 ? -1.22 : 0.5;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
   const turn = ([x, y]) => [x * cos - y * sin, -(x * sin + y * cos)];
   const all = [data.depot, ...data.titik].map(turn);
   const [xs, ys] = [all.map((p) => p[0]), all.map((p) => p[1])];
@@ -313,6 +326,7 @@ function setupRace(root, data, signal) {
   let plans;
   let time = 0;
   let last = 0;
+  let started = false;
 
   const choose = (fleet) => {
     race.querySelectorAll("[data-armada]").forEach((button) => {
@@ -346,8 +360,9 @@ function setupRace(root, data, signal) {
   race.querySelector(".pilihan").onclick = ({ target }) => target.dataset.armada && choose(target.dataset.armada);
   race.querySelector(".ulangi").onclick = restart;
   choose(FLEET);
+  onFirstView(race.querySelector(".papan"), () => { started = true; });
   animateWhileVisible(race.querySelector(".papan"), (now) => {
-    if (last && !calm.matches) {
+    if (started && last && !calm.matches) {
       time = Math.min(time + (Math.min(now - last, 100) / 1000 / RACE_SECONDS) * plans.manual.selesai, plans.manual.selesai);
     }
     last = now;
@@ -363,7 +378,7 @@ function setupStory(root, scroller, scene, data, signal) {
   const story = root.querySelector(".cerita");
   const canvas = story.querySelector("canvas");
   const clock = story.querySelector(".jam-hidup");
-  const state = { progress: 0, rise: calm.matches ? 1 : 0, pointer: [0, 0], since: performance.now(), sharp: 1.75, low: -0.42, day: isDay(root) ? 1 : 0 };
+  const state = { progress: 0, rise: calm.matches ? 1 : 0, pointer: [0, 0], since: performance.now(), sharp: 1.75, low: -0.42, high: 0.3, shots: SHOTS, spin: 0, lean: 1, day: isDay(root) ? 1 : 0 };
   const aim = [0, 0];
   let last = 0;
   let slow = 0;
@@ -377,14 +392,42 @@ function setupStory(root, scroller, scene, data, signal) {
     aim[0] = (event.clientX / innerWidth) * 2 - 1;
     aim[1] = (event.clientY / innerHeight) * 2 - 1;
   }, { signal });
+
+  // Di HP, kota diputar dengan menggeser jari ke samping, lalu kembali sendiri setelah dilepas.
+  // Gulir ke atas dan ke bawah tetap milik peramban, lihat `touch-action` di beranda.css.
+  let grip = null;
+  let spinTo = 0;
+  story.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" && event.isPrimary) grip = { x: event.clientX, from: spinTo };
+  }, { signal });
+  story.addEventListener("pointermove", (event) => {
+    if (grip && event.isPrimary) spinTo = grip.from + ((event.clientX - grip.x) / innerWidth) * 2.6;
+  }, { signal });
+  for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => { grip = null; }, { signal });
+
+  // Memiringkan HP menggantikan gerakan mouse. Posisi memegangnya dianggap sebagai titik tengah.
+  let rest = null;
+  if (byTouch.matches) addEventListener("deviceorientation", ({ beta, gamma }) => {
+    if (beta === null || gamma === null) return;
+    const held = [gamma, beta];
+    rest = (rest ?? held).map((value, i) => mix(value, held[i], 0.01));
+    held.forEach((value, i) => { aim[i] = clamp((value - rest[i]) / 18, -1, 1); });
+    state.lean = 3;
+  }, { signal });
   canvas.addEventListener("webglcontextlost", () => story.classList.add("tanpa-3d"), { signal });
 
   // Di layar tegak, kota diletakkan di tengah ruang kosong di bawah tombol.
   const buttons = story.querySelector(".pembuka .tombol");
+  const cards = [...story.querySelectorAll(".bab > div")];
   const place = () => {
     const tall = canvas.clientHeight || 1;
     const top = (buttons.offsetTop + buttons.offsetHeight) / tall;
     state.low = Math.max(-0.66, 1 - (top + 0.96));
+    // Ruang kosong di antara menu atas dan kartu tertinggi.
+    const bar = 60 / tall;
+    const room = Math.max(0.3, 1 - bar - (Math.max(...cards.map((card) => card.offsetHeight)) + 32) / tall);
+    state.high = 1 - 2 * (bar + room / 2);
+    state.shots = uprightShots(canvas.clientWidth / tall, room);
   };
   const watcher = new ResizeObserver(place);
   watcher.observe(canvas);
@@ -405,6 +448,8 @@ function setupStory(root, scroller, scene, data, signal) {
     state.day = mix(state.day, isDay(root) ? 1 : 0, calm.matches ? 1 : 1 - Math.exp(-gap / 90));
     if (before < 3 && state.progress >= 3) state.since = now;
     state.rise = Math.min(1, state.rise + gap / 2600);
+    if (!grip) spinTo *= Math.exp(-gap / 1500);
+    state.spin = calm.matches ? spinTo : mix(state.spin, spinTo, 1 - Math.exp(-gap / 110));
     state.pointer = state.pointer.map((value, i) => mix(value, aim[i], follow * 0.4));
     drawScene(scene, canvas, state, now);
     clock.textContent = clockText(data.jam, state.time);

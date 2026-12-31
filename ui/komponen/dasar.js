@@ -2,6 +2,7 @@
 
 const VEHICLES = ["#338ced", "#e76624", "#00a888", "#e24d8b", "#d28e05", "#9887ef"];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const byTouch = matchMedia("(hover: none) and (pointer: coarse)"); // HP dan tablet
 
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const mix = (a, b, part) => a + (b - a) * part;

@@ -7,7 +7,7 @@ button, a { font-family: inherit; }
 :focus-visible { outline: 3px solid var(--st-link-color); outline-offset: 3px; }
 
 /* ---------- Cerita: panggung diam, tulisan menggulir di atasnya ---------- */
-.cerita { position: relative; background: var(--langit); color: var(--tinta); }
+.cerita { position: relative; touch-action: pan-y pinch-zoom; background: var(--langit); color: var(--tinta); }
 .latar { position: absolute; inset: 0; }
 .panggung { position: sticky; top: 0; height: var(--layar, 100vh); overflow: hidden; }
 .panggung canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s; }
@@ -29,7 +29,8 @@ button, a { font-family: inherit; }
 .jam-hidup { display: block; margin-bottom: 0.6rem; color: var(--emas); font-size: clamp(4rem, 3rem + 5vw, 7rem); font-weight: 760; font-variant-numeric: tabular-nums; letter-spacing: -0.05em; line-height: 0.9; }
 
 .tombol { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.8rem; }
-.tombol a { display: inline-flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 0 1.5rem; border: 1px solid light-dark(rgb(20 22 26 / 0.35), rgb(255 255 255 / 0.38)); border-radius: 10px; background: light-dark(rgb(255 255 255 / 0.75), rgb(11 13 17 / 0.6)); color: var(--tinta); font-weight: 650; text-decoration: none; transition: transform 0.2s, background 0.2s; }
+.tombol a { display: inline-flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 0 1.5rem; border: 1px solid light-dark(rgb(20 22 26 / 0.35), rgb(255 255 255 / 0.38)); border-radius: 10px; background: light-dark(rgb(255 255 255 / 0.75), rgb(11 13 17 / 0.6)); color: var(--tinta); font-weight: 650; text-decoration: none; transition: transform 0.2s, background 0.2s, scale 0.15s; -webkit-tap-highlight-color: transparent; }
+:is(.tombol a, .pilihan button, .ulangi):active { scale: 0.95; }
 .tombol a:hover { transform: translateY(-2px); background: light-dark(#fff, rgb(255 255 255 / 0.14)); }
 .tombol a.utama { border-color: var(--taksi); background: var(--taksi); color: #14161a; }
 .tombol a.utama:hover { background: #ffd34a; }
@@ -51,7 +52,7 @@ button, a { font-family: inherit; }
 .kepala-adu > div:first-child { flex: 1 1 24rem; max-width: 40rem; }
 .kepala-adu p { margin-top: 0.9rem; opacity: 0.8; }
 .pilihan { display: flex; padding: 4px; border-radius: 12px; background: var(--st-secondary-background-color); }
-.pilihan button { min-height: 44px; padding: 0 1.05rem; border: 0; border-radius: 9px; background: none; color: inherit; font-size: 0.95rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.pilihan button { min-height: 44px; padding: 0 1.05rem; border: 0; border-radius: 9px; background: none; color: inherit; font-size: 0.95rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 0.2s, color 0.2s, scale 0.15s; -webkit-tap-highlight-color: transparent; }
 .pilihan button[aria-pressed="true"] { background: var(--taksi); color: #14161a; }
 .papan { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
 .papan figure { overflow: hidden; border-radius: 18px; background: var(--langit); color: var(--tinta); }
@@ -65,7 +66,7 @@ figcaption output { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.9rem); font-weigh
 .hasil-adu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; min-height: 3.5rem; margin-top: 1.2rem; }
 .putusan { flex: 1 1 20rem; font-size: 1.25rem; font-weight: 620; opacity: 0; transform: translateY(10px); transition: opacity 0.5s, transform 0.5s; }
 .putusan.tampil { opacity: 1; transform: none; }
-.ulangi { min-height: 44px; padding: 0 1.2rem; border: 1px solid var(--st-border-color); border-radius: 10px; background: none; color: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.ulangi { min-height: 44px; padding: 0 1.2rem; border: 1px solid var(--st-border-color); border-radius: 10px; background: none; color: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: scale 0.15s; -webkit-tap-highlight-color: transparent; }
 .ulangi:hover { background: var(--st-secondary-background-color); }
 
 /* ---------- Ajakan ---------- */
@@ -82,6 +83,13 @@ figcaption output { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.9rem); font-weigh
 .terlihat .taksi { animation: melaju 9s 0.5s linear infinite; }
 @keyframes melaju { 0% { transform: translateX(-140px); } 45% { transform: translateX(46vw); } 55% { transform: translateX(50vw); } 100% { transform: translateX(calc(100vw + 40px)); } }
 
+/* Petunjuk yang berbeda untuk mouse dan layar sentuh. */
+.beranda .sentuh { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .beranda .mouse { display: none; }
+  .beranda span.sentuh { display: inline; }
+}
+
 /* Layar tegak: tulisan di atas, kota di bawahnya. Batasnya sama dengan `upright` di beranda.js. */
 @media (max-width: 860px) and (max-aspect-ratio: 13/10) {
   .panggung::after { display: none; }
@@ -91,11 +99,16 @@ figcaption output { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.9rem); font-weigh
   .pembuka .tombol { gap: 0.6rem; margin-top: 1.3rem; }
   .pembuka .tombol a { min-height: 48px; padding: 0 clamp(0.75rem, 3.4vw, 1.3rem); font-size: 0.95rem; }
   .pembuka small { margin: auto -0.7rem 0; padding: 0.5rem 0.7rem; border-radius: 10px; background: light-dark(rgb(238 242 247 / 0.82), rgb(11 13 17 / 0.66)); }
+  .pembuka small + small { margin-top: 0; padding-top: 0; }
   .bab { align-items: flex-end; }
   .bab > div { padding: 1.2rem 1.3rem; border-radius: 16px; background: light-dark(rgb(255 255 255 / 0.88), rgb(11 13 17 / 0.82)); }
 }
+@media (hover: none) and (pointer: coarse) and (max-aspect-ratio: 13/10) {
+  .pembuka small.sentuh { display: block; font-weight: 600; }
+}
 @media (max-width: 860px) and (max-aspect-ratio: 13/10) and (max-height: 700px) {
-  .pembuka small { display: none; }
+  .pembuka small:not(.sentuh) { display: none; }
+  .pembuka small.sentuh { margin-top: auto; padding-top: 0.5rem; }
 }
 /* HP dengan posisi miring */
 @media (max-height: 500px) {
@@ -116,8 +129,11 @@ figcaption output { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.9rem); font-weigh
   .pembuka .tombol a { padding: 0 0.7rem; font-size: 0.86rem; }
 }
 @media (max-width: 640px) {
-  .papan { grid-template-columns: 1fr; }
-  .papan canvas { height: 270px; }
+  /* Tetap berdampingan, supaya kedua cara terlihat berpacu bersamaan. */
+  .papan { gap: 0.6rem; }
+  .papan figure { border-radius: 14px; }
+  .papan canvas { height: clamp(260px, 84vw, 380px); }
+  figcaption { flex-direction: column; gap: 0.15rem; padding: 0.9rem 0.75rem 0; font-size: clamp(0.76rem, 3.9vw, 0.95rem); white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   .siap .pembuka > *, .terlihat .taksi { animation: none; }
