@@ -76,6 +76,7 @@ Yang paling sering keliru: **node = nomor titik + 1**, karena node 0 adalah depo
 | Warna `var(--st-...)` tidak berlaku | Variabel itu hanya ada di dalam komponen. Di `ui/gaya.css` pakai `light-dark(terang, gelap)`, contohnya `--permukaan` |
 | Tombol tema tidak bekerja setelah Streamlit diperbarui | Tombol ini memakai pengatur tema di pohon React milik Streamlit. Periksa `themeContext` di `ui/komponen/bilah.js`. Bila tidak ditemukan, halaman dimuat ulang dengan tema yang dipilih |
 | Satu klik diproses dua kali | Streamlit memanggil fungsi utama komponen lagi saat data atau tema berubah, tanpa membersihkan yang lama. Akhiri fungsinya dengan `return renew(parentElement, pembersih)` dari `dasar.js` |
+| Animasi ada di laptop tetapi tidak terlihat di HP | Gerakannya mulai saat halaman dimuat, padahal bagiannya masih di bawah layar. Mulai dengan `onFirstView`, atau `whenSeen` di `peta.js` |
 | Tab berhenti saat tema diganti di Beranda | Jangan memakai View Transitions. Bersama adegan 3D, transisi itu lambat dan bisa mematikan tab |
 | Menu tablet dilipat menjadi "2 more" | Streamlit menyisakan 200 piksel di kanan menu. Diatur di `ui/gaya.css` untuk lebar 768 sampai 860 |
 | Koordinat tertukar | MapLibre dan OSRM memakai `[lon, lat]`, sedangkan `planner/` memakai `[lat, lon]` |

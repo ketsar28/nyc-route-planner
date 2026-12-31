@@ -6,12 +6,19 @@ Diperbarui 31 Desember 2026.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://rute.ketsarali.my.id, versi 2.5 di server sendiri |
+| Aplikasi | https://rute.ketsarali.my.id, versi 2.6 di server sendiri |
 | Cadangan | https://nyc-route-planner.streamlit.app |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Model | Dilatih ulang 31 Desember 2026, akurasinya diukur pada 216 ribu perjalanan |
-| Tes | 174 tes utama dan 44 tes browser lolos |
+| Tes | 174 tes utama dan 47 tes browser lolos |
+
+## Versi 2.6
+
+- **Animasi di HP** setara dengan laptop. Sebelumnya rute, linimasa, dan angka hasil selesai bergerak sebelum pengguna menggulir sampai ke sana.
+- **Sentuhan** menggantikan mouse: kota di Beranda dan grafik jam bisa digeser dengan jari.
+- **Beranda di layar tegak:** seluruh rute muat di layar, dan adu cepat berdampingan.
+- Petunjuk di layar sentuh memakai "ketuk" dan "pilih berkas", bukan "klik" dan "seret".
 
 ## Versi 2.5
 

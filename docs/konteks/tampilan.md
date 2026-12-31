@@ -49,6 +49,8 @@ Ubah warna dasar di `.streamlit/config.toml`. Bila **Permukaan kedua** berubah, 
 
 - Gerakan berasal dari datanya: rute, waktu, dan titik yang sebenarnya. Jangan menambah hiasan yang tidak ada artinya.
 - Setiap bagian baru ikut bergerak saat pertama kali terlihat lewat `ui/komponen/gerak.js`. Isinya tidak boleh disembunyikan lebih dulu.
+- Gerakan pembuka baru dimulai saat bagiannya terlihat, bukan saat halaman dimuat. Di HP hampir semua hasil berada di bawah layar pertama. Pakai `onFirstView` dari `dasar.js`.
+- Semua yang memakai mouse atau hover harus punya padanan sentuh, tanpa mengganggu gulir: beri `touch-action: pan-y pinch-zoom`. Petunjuknya dibedakan dengan kelas `mouse` dan `sentuh`.
 - Halaman harus tetap cepat. Animasi hanya berjalan saat terlihat.
 - Berhenti bila pengguna mematikan animasi di perangkatnya, dan isinya tetap lengkap.
 - Kepala setiap halaman gelap dengan garis jalur kereta yang menggambar dirinya.

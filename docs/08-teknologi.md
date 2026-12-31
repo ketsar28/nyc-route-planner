@@ -49,6 +49,7 @@ Komponen beranimasi ditulis langsung dengan JavaScript, tanpa React, tanpa npm, 
 | Shadow DOM | Gaya komponen tidak bercampur dengan gaya halaman | `ui/komponen/` |
 | CSS Grid dan container query | Susunan yang menyesuaikan lebar layar | `ui/gaya.css`, `ui/komponen/*.css` |
 | IntersectionObserver dan ResizeObserver | Animasi berhenti saat tidak terlihat, dan ukuran mengikuti layar | `ui/komponen/dasar.js`, `ui/komponen/beranda.js` |
+| Pointer Events dan DeviceOrientation | Memutar kota dan menggeser grafik dengan jari, dan menggerakkan kota saat HP Android dimiringkan | `ui/komponen/beranda.js`, `ui/komponen/grafik.js` |
 | Huruf Archivo | Seluruh tulisan dan PDF, disimpan sendiri supaya tidak memanggil server lain | `static/archivo.woff2`, `artifacts/huruf/` |
 
 ## Layanan luar

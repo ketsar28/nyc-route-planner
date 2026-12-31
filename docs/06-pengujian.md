@@ -17,7 +17,7 @@ Tes browser membutuhkan Google Chrome, tanpa koneksi internet. Peta dasar digant
 |---|---|---|
 | `tests/unit/` dan `tests/api/` | 160 | Jarak, prediksi, isi berkas yang memberatkan atau berbahaya, batas pencarian bersamaan, pembacaan CSV dan Excel, alamat, aturan rute, pencarian, ekspor, halaman pengenalan, serta jawaban dan penolakan API |
 | `tests/ui/` | 14 | Setiap halaman terbuka tanpa kesalahan dan pengaturannya bekerja |
-| `tests/browser/` | 44 | Menu, nama titik berbahaya, tombol tema yang diklik berkali-kali di setiap halaman, Beranda siang dan malam, bagian halaman yang tampil utuh setelah digulir, keterbacaan tabel di kedua tema, cerita dan adu cepat di Beranda, peta, pemutar, mode ikuti, tiga cara unggah, Excel, pencarian alamat, unduhan, tautan pengaturan, serta tampilan di HP, tablet, dan HP miring |
+| `tests/browser/` | 47 | Menu, nama titik berbahaya, tombol tema yang diklik berkali-kali di setiap halaman, Beranda siang dan malam, bagian halaman yang tampil utuh setelah digulir, keterbacaan tabel di kedua tema, cerita dan adu cepat di Beranda, peta, pemutar, mode ikuti, tiga cara unggah, Excel, pencarian alamat, unduhan, tautan pengaturan, gerakan dan sentuhan di HP, serta tampilan di HP, tablet, dan HP miring |
 
 Seluruhnya lolos pada 31 Desember 2026. Tes selain browser dijalankan di Python 3.11 dan 3.13, tes browser di Python 3.13.
 
@@ -41,4 +41,4 @@ Belum dibuat, sengaja ditunda. Yang perlu diukur nanti: lama membuka halaman per
 3. Unggah `contoh-titik.csv`, ubah satu baris, lalu susun rutenya.
 4. Unduh lembar sopir, pindai kode QR-nya dengan HP, dan buka jadwal Excel.
 5. Cari satu alamat di Durasi perjalanan.
-6. Ulangi langkah 1 di HP.
+6. Ulangi langkah 1 di HP. Putar kota di Beranda dengan jari, dan pastikan rutenya menggambar dirinya saat petanya terlihat.
