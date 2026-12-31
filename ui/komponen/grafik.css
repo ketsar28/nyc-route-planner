@@ -1,0 +1,31 @@
+:host { display: block; }
+.grafik { font-family: var(--st-font); color: var(--st-text-color); }
+output { font-variant-numeric: tabular-nums; }
+
+[data-jenis="jam"] { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); height: 250px; }
+button { position: relative; display: grid; grid-template-rows: 1fr 24px; padding: 0 12%; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+button i { align-self: end; height: calc(100% - 30px); border-radius: 5px 5px 0 0; background: var(--st-text-color); opacity: 0.22; transform: scaleY(var(--tinggi, 0)); transform-origin: 50% 100%; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s, background 0.2s; }
+button span { font-size: 13px; line-height: 24px; text-align: center; opacity: 0.75; }
+button output { position: absolute; left: 50%; bottom: calc(24px + (100% - 54px) * var(--tinggi, 0)); padding-bottom: 5px; font-size: 15px; font-weight: 700; transform: translateX(-50%); opacity: 0; transition: opacity 0.2s, bottom 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+button:hover i { opacity: 0.5; }
+[data-jenis="jam"]:not(:hover) [aria-pressed="true"] output, button:hover output, button:focus-visible output { opacity: 1; }
+[aria-pressed="true"] i { background: #eab308; opacity: 1; }
+button:focus-visible { outline: 3px solid var(--st-link-color); border-radius: 5px; }
+
+[data-jenis="faktor"] { display: grid; gap: 4px; }
+[data-jenis="faktor"] > div { display: grid; grid-template-columns: 8.4rem 1fr; gap: 14px; align-items: center; min-height: 38px; }
+[data-jenis="faktor"] > div > span { font-size: 15px; }
+.lintasan { position: relative; height: 22px; margin-right: 4.2rem; }
+.dua-arah .lintasan { margin-left: 3.4rem; }
+.lintasan::before { content: ""; position: absolute; left: var(--nol); top: -8px; bottom: -8px; width: 1px; background: var(--st-border-color); }
+.lintasan i { position: absolute; left: var(--nol); width: 100%; height: 100%; border-radius: 0 5px 5px 0; background: #e2662a; clip-path: inset(0 calc(100% - 100% * var(--panjang, 0)) 0 0 round 0 5px 5px 0); transition: clip-path 0.8s var(--tunda) cubic-bezier(0.2, 0.7, 0.2, 1); }
+.turun .lintasan i { left: auto; right: calc(100% - var(--nol)); background: #2f86dd; clip-path: inset(0 0 0 calc(100% - 100% * var(--panjang, 0)) round 5px 0 0 5px); }
+.grafik.satu-warna i { background: #eab308; }
+.lintasan output { position: absolute; left: calc(var(--ujung, 0%) + 8px); font-size: 15px; font-weight: 650; line-height: 22px; white-space: nowrap; transition: left 0.8s var(--tunda) cubic-bezier(0.2, 0.7, 0.2, 1); }
+.turun .lintasan output { left: auto; right: calc(100% - var(--nol) + 100% * var(--panjang) + 8px); }
+@media (max-width: 480px) {
+  [data-jenis="faktor"] > div { grid-template-columns: 6.4rem 1fr; gap: 6px; }
+  [data-jenis="faktor"] > div > span { font-size: 14px; }
+  button { padding: 0 6%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

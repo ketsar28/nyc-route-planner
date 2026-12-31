@@ -10,7 +10,7 @@ from planner.places import DAY_NAMES, ZONE_NAMES
 from planner.service import RoutePlan
 from planner.stops import MAX_STOPS, clean_stops, parse_stops, sample_stops
 from ui.data import pool, predictor, route_plan
-from ui.grafik import fleet_chart
+from ui.grafik import number_cards
 from ui.peta import route_map
 from ui.tata_letak import page_header
 from ui.unggah import upload_box
@@ -95,40 +95,35 @@ def show_result(result: RoutePlan, request: dict) -> None:
     start_minutes, count = request["hour"] * 60, len(stops)
     table = itinerary(plan, stops, request["depot_name"], start_minutes)
 
-    def delta(saving: float) -> str | None:
+    def saved(saving: float) -> str:
         if not result.comparable or abs(saving) < 0.5:
-            return None
-        return f"{-saving:+.0f}% dari cara manual"
+            return ""
+        return f"{abs(saving):.0f}% lebih {'cepat' if saving > 0 else 'lama'} dari cara manual"
 
-    with st.grid(4, min_column_width=165):
-        st.metric(
-            "Armada selesai dalam",
-            duration_text(plan.finish_seconds),
-            delta(result.finish_saving),
-            delta_color="inverse",
-            border=True,
-            height="stretch",
-        )
-        st.metric(
-            "Total waktu di jalan",
-            duration_text(plan.drive_seconds),
-            delta(result.drive_saving),
-            delta_color="inverse",
-            border=True,
-            height="stretch",
-        )
-        st.metric(
-            "Kendaraan terpakai",
-            f"{len(plan.routes)} dari {request['settings'].vehicles}",
-            border=True,
-            height="stretch",
-        )
-        st.metric(
-            "Titik terlayani",
-            f"{count - len(plan.skipped)} dari {count}",
-            border=True,
-            height="stretch",
-        )
+    number_cards(
+        [
+            {
+                "label": "Armada selesai dalam",
+                "nilai": duration_text(plan.finish_seconds),
+                "catatan": saved(result.finish_saving),
+                "baik": True,
+            },
+            {
+                "label": "Total waktu di jalan",
+                "nilai": duration_text(plan.drive_seconds),
+                "catatan": saved(result.drive_saving),
+            },
+            {
+                "label": "Kendaraan terpakai",
+                "nilai": f"{len(plan.routes)} dari {request['settings'].vehicles}",
+            },
+            {
+                "label": "Titik terlayani",
+                "nilai": f"{count - len(plan.skipped)} dari {count}",
+            },
+        ],
+        key="summary",
+    )
 
     if plan.skipped:
         names = ", ".join(stops.iloc[node - 1]["name"] for node in plan.skipped[:6])
@@ -158,14 +153,6 @@ def show_result(result: RoutePlan, request: dict) -> None:
     )
 
     st.space("small")
-    st.subheader("Linimasa armada", anchor=False)
-    st.caption("Batang adalah waktu di jalan. Celah di antaranya adalah waktu bongkar.")
-    dark = st.context.theme.type == "dark"
-    st.altair_chart(
-        fleet_chart(plan, stops["name"].tolist(), start_minutes, dark),
-        alt="Jadwal tiap kendaraan dari berangkat sampai kembali ke depot",
-    )
-
     st.subheader("Jadwal per kendaraan", anchor=False)
     vehicles = {route.vehicle + 1: route for route in plan.routes}
     with st.container(horizontal=True, vertical_alignment="bottom"):

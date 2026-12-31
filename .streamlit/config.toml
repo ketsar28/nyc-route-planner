@@ -33,7 +33,6 @@ secondaryBackgroundColor = "#f3f4f6"
 textColor = "#14161a"
 linkColor = "#1757ac"
 borderColor = "#dcdfe4"
-chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 
 [theme.dark]
 primaryColor = "#f7c325"
@@ -42,4 +41,3 @@ secondaryBackgroundColor = "#1b1e24"
 textColor = "#eceef2"
 linkColor = "#84b9f3"
 borderColor = "#31353d"
-chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]

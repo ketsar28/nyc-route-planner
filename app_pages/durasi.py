@@ -7,7 +7,7 @@ from planner.geo import distance_and_bearing
 from planner.places import DAY_NAMES, PLACES
 from planner.predictor import check_trip, likely_range
 from ui.data import predictor
-from ui.grafik import factor_chart, hourly_chart
+from ui.grafik import big_number, factor_chart, hourly_chart
 from ui.peta import trip_map
 from ui.tata_letak import page_header
 
@@ -27,6 +27,10 @@ def set_from_map() -> None:
     state[f"{which}_point"] = (float(picked["latitude"]), float(picked["longitude"]))
     state[which] = ON_MAP
     state.active_end = "end" if which == "start" else "start"
+
+
+def set_hour() -> None:
+    state.trip_hour = int(state.hours.jam)
 
 
 def swap() -> None:
@@ -93,10 +97,11 @@ low, high = likely_range(seconds)
 fastest, slowest = int(hourly.argmin()), int(hourly.argmax())
 
 with controls:
-    st.html(
-        f"""<p class="hasil" aria-live="polite"><strong>{duration_text(seconds)}</strong>
-        <span>Perkiraan wajar antara {duration_text(low)} dan {duration_text(high)}.
-        Jarak garis lurus {distance_text} km.</span></p>"""
+    big_number(
+        duration_text(seconds),
+        f"Perkiraan wajar antara {duration_text(low)} dan {duration_text(high)}. "
+        f"Jarak garis lurus {distance_text} km.",
+        key="result",
     )
 
 st.space("small")
@@ -105,14 +110,21 @@ with by_hour:
     st.subheader(f"Berangkat pukul {fastest:02d}.00 paling cepat", anchor=False)
     st.caption(
         f"Pada hari {day}, perjalanan terlama adalah pukul {slowest:02d}.00, "
-        f"yaitu {duration_text(hourly[slowest])}. Tercepat {duration_text(hourly[fastest])}."
+        f"yaitu {duration_text(hourly[slowest])}. Tercepat {duration_text(hourly[fastest])}. "
+        "Klik batang untuk memilih jamnya."
     )
-    st.altair_chart(
-        hourly_chart(hourly, hour),
-        alt=f"Durasi tiap jam, tercepat pukul {fastest}.00 dan terlama pukul {slowest}.00",
+    hourly_chart(
+        hourly,
+        hour,
+        f"Durasi tiap jam, tercepat pukul {fastest}.00 dan terlama pukul {slowest}.00",
+        set_hour,
+        key="hours",
     )
 with by_factor:
     st.subheader("Yang memengaruhi durasi ini", anchor=False)
     st.caption("Dibandingkan dengan perjalanan taksi rata-rata di New York.")
-    factors = predictor().explain(start, end, hour, day_index)
-    st.altair_chart(factor_chart(factors), alt="Pengaruh tiap faktor terhadap durasi, dalam persen")
+    factor_chart(
+        predictor().explain(start, end, hour, day_index),
+        "Pengaruh tiap faktor terhadap durasi, dalam persen",
+        key="factors",
+    )
