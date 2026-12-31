@@ -83,7 +83,8 @@
 
 /* Tiga angka akurasi. Di HP menjadi daftar, label di kiri dan angka di kanan. */
 .akurasi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; }
-.akurasi > div { margin: 0; padding: 0.9rem 1.1rem; border: 1px solid rgb(127 134 145 / 0.3); border-radius: 10px; }
+.akurasi > div { transition: border-color 0.2s; margin: 0; padding: 0.9rem 1.1rem; border: 1px solid rgb(127 134 145 / 0.3); border-radius: 10px; }
+.akurasi > div:hover { border-color: var(--taksi); }
 .akurasi dt { margin: 0; padding: 0; font-size: 0.9rem; font-weight: 500; opacity: 0.8; }
 .akurasi dd { margin: 0.2rem 0 0; font-size: 1.4rem; font-weight: 680; letter-spacing: -0.02em; }
 
@@ -123,12 +124,19 @@
 [data-testid="stBaseButton-primary"]:hover:not(:disabled) { transform: translateY(-1px); }
 [data-testid="stBaseButton-primary"]:active:not(:disabled) { transform: scale(0.98); }
 
-/* Menu titik tiga diganti tombol tema dari ui/komponen/bilah.js, yang tetap memakainya di balik layar. */
-.st-key-bilah { position: absolute; width: 0; height: 0; }
+/* Menu titik tiga diganti tombol tema dari ui/komponen/bilah.js. */
+.st-key-bilah, .st-key-gerak { position: absolute; width: 0; height: 0; }
 [data-testid="stMainMenu"] { visibility: hidden; }
 /* Tombol Fork dan GitHub dari Streamlit Cloud menempati tempat yang sama. Tautan kodenya ada di kaki halaman. */
 [data-testid="stToolbarActions"] { display: none; }
-.ganti-tema [data-testid="stMainMenuPopover"] { opacity: 0; }
+
+/* Pergantian tema: warna lama menyusut ke tombolnya. Klik tetap diterima. */
+.tirai-tema { position: fixed; z-index: 1000000; inset: 0; pointer-events: none; }
+
+/* Garis di bawah nama halaman tumbuh saat disentuh. */
+[data-testid="stTopNavLink"] { position: relative; }
+[data-testid="stTopNavLink"]::after { content: ""; position: absolute; inset: auto 8px 3px; height: 2px; border-radius: 2px; background: var(--taksi); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+[data-testid="stTopNavLink"]:is(:hover, :focus-visible, [aria-current="page"])::after { transform: none; }
 
 /* Di HP, tombol menu bawaan hanya berupa panah. Diganti tulisan supaya jelas. */
 [data-testid="stExpandSidebarButton"] { width: auto; min-height: 40px; padding: 0 0.9rem; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 9px; }

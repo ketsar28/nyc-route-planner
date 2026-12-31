@@ -23,6 +23,10 @@ button:focus-visible { outline: 3px solid var(--st-link-color); border-radius: 5
 .grafik.satu-warna i { background: #eab308; }
 .lintasan output { position: absolute; left: calc(var(--ujung, 0%) + 8px); font-size: 15px; font-weight: 650; line-height: 22px; white-space: nowrap; transition: left 0.8s var(--tunda) cubic-bezier(0.2, 0.7, 0.2, 1); }
 .turun .lintasan output { left: auto; right: calc(100% - var(--nol) + 100% * var(--panjang) + 8px); }
+.grafik:not(.tumbuh) button i { transform: scaleY(0); }
+.grafik:not(.tumbuh) .lintasan i { clip-path: inset(0 100% 0 0); }
+.grafik:not(.tumbuh) .turun .lintasan i { clip-path: inset(0 0 0 100%); }
+.grafik:not(.tumbuh) .lintasan output { left: var(--nol); opacity: 0; }
 @media (max-width: 480px) {
   /* Nama faktor di atas batangnya, supaya batangnya punya ruang. */
   [data-jenis="faktor"] { gap: 10px; }

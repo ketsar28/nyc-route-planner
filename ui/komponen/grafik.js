@@ -64,4 +64,9 @@ export default function (component) {
   root.setAttribute("aria-label", data.keterangan);
   root.classList.toggle("satu-warna", Boolean(data.satuWarna));
   (data.jenis === "jam" ? drawHours : drawFactors)(root, data, component);
+  // Batangnya baru tumbuh saat grafiknya terlihat.
+  if (root.dataset.siap) return;
+  root.dataset.siap = "ya";
+  if (calm.matches) root.classList.add("tumbuh");
+  else onFirstView(root, () => root.classList.add("tumbuh"));
 }
