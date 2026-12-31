@@ -126,6 +126,8 @@
 /* Menu titik tiga diganti tombol tema dari ui/komponen/bilah.js, yang tetap memakainya di balik layar. */
 .st-key-bilah { position: absolute; width: 0; height: 0; }
 [data-testid="stMainMenu"] { visibility: hidden; }
+/* Tombol Fork dan GitHub dari Streamlit Cloud menempati tempat yang sama. Tautan kodenya ada di kaki halaman. */
+[data-testid="stToolbarActions"] { display: none; }
 .ganti-tema [data-testid="stMainMenuPopover"] { opacity: 0; }
 
 /* Di HP, tombol menu bawaan hanya berupa panah. Diganti tulisan supaya jelas. */
