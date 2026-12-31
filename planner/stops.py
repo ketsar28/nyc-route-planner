@@ -2,19 +2,33 @@
 
 import io
 import re
+import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 import pandas as pd
 
+from planner.addresses import Address
 from planner.errors import PlannerError
 from planner.geo import in_service_area
 from planner.predictor import ARTIFACTS
 
 MIN_STOPS, MAX_STOPS = 2, 100
+MAX_UNPACKED = 20_000_000  # byte, isi berkas Excel setelah dibuka
 
-NAME_COLUMNS = ("nama", "name", "pelanggan", "customer", "alamat", "address", "label")
-LAT_COLUMNS = ("latitude", "lat", "lintang")
-LON_COLUMNS = ("longitude", "lon", "lng", "long", "bujur")
+# Nama kolom yang dikenali, dalam bahasa Indonesia dan Inggris.
+COLUMNS = {
+    "name": ("nama", "name", "pelanggan", "customer", "alamat", "address", "label"),
+    "latitude": ("latitude", "lat", "lintang"),
+    "longitude": ("longitude", "lon", "lng", "long", "bujur"),
+    "load": ("muatan", "load", "jumlah", "berat"),
+    "opens": ("buka", "opens", "mulai", "jam buka"),
+    "closes": ("tutup", "closes", "sampai", "jam tutup"),
+}
+ADDRESS_COLUMNS = ("alamat", "address")
+
+# Fungsi yang mengubah daftar alamat menjadi koordinat, misalnya planner.addresses.find_all.
+Locate = Callable[[list[str]], list[Address | None]]
 
 
 def load_pool(path: Path = ARTIFACTS / "customer_pool.parquet") -> pd.DataFrame:
@@ -35,8 +49,12 @@ def _find(columns: dict[str, str], options: tuple[str, ...]) -> str | None:
 
 
 def _read_table(text: str) -> pd.DataFrame:
+    header, *lines = text.splitlines()
+    separator = next((mark for mark in "\t;," if mark in header), None)
+    if separator is None:  # satu kolom saja, misalnya daftar alamat yang mengandung koma
+        return pd.DataFrame({header: [line.strip().strip('"') for line in lines if line.strip()]})
     try:
-        return pd.read_csv(io.StringIO(text), sep=None, engine="python", dtype=str)
+        return pd.read_csv(io.StringIO(text), sep=separator, dtype=str)
     except (pd.errors.ParserError, pd.errors.EmptyDataError, ValueError) as error:
         raise PlannerError("Isi berkas tidak terbaca sebagai tabel CSV.") from error
 
@@ -52,35 +70,97 @@ def _read_plain_pairs(text: str) -> pd.DataFrame | None:
     return pd.DataFrame(rows, columns=["name", "latitude", "longitude"])
 
 
-def parse_stops(text: str) -> pd.DataFrame:
-    """Membaca CSV atau teks tempelan menjadi kolom name, latitude, longitude."""
+def parse_stops(text: str, locate: Locate | None = None) -> pd.DataFrame:
+    """Membaca CSV atau teks tempelan menjadi daftar titik yang rapi."""
     text = text.lstrip("\ufeff").strip()
     if not text:
         raise PlannerError("Berkasnya kosong.")
-
     table = _read_plain_pairs(text)
-    if table is None:
-        raw = _read_table(text)
-        columns = {str(name).strip().lower(): name for name in raw.columns}
-        lat, lon = _find(columns, LAT_COLUMNS), _find(columns, LON_COLUMNS)
-        if lat is None or lon is None:
-            raise PlannerError("Kolom latitude dan longitude tidak ditemukan.")
-        name = _find(columns, NAME_COLUMNS)
-        table = pd.DataFrame(
-            {
-                "name": raw[name] if name is not None else "",
-                "latitude": raw[lat],
-                "longitude": raw[lon],
-            }
+    return clean_stops(_pick_columns(_read_table(text), locate) if table is None else table)
+
+
+def parse_workbook(content: bytes, locate: Locate | None = None) -> pd.DataFrame:
+    """Membaca lembar pertama berkas Excel (.xlsx)."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(content)) as archive:
+            # Berkas Excel adalah arsip terkompresi, jadi ukuran aslinya diperiksa dulu.
+            if sum(item.file_size for item in archive.infolist()) > MAX_UNPACKED:
+                raise PlannerError("Isi berkas Excel terlalu besar.")
+        raw = pd.read_excel(
+            io.BytesIO(content), dtype=object, nrows=MAX_STOPS + 1, engine="openpyxl"
         )
-    return clean_stops(table)
+    except zipfile.BadZipFile as error:
+        raise PlannerError(
+            "Berkas Excel tidak bisa dibuka. Pastikan formatnya .xlsx dan tanpa kata sandi."
+        ) from error
+    except (KeyError, ValueError, OSError) as error:
+        raise PlannerError("Isi berkas Excel tidak terbaca sebagai tabel.") from error
+    text = raw.map(lambda value: None if pd.isna(value) else str(value).strip())
+    return clean_stops(_pick_columns(text, locate))
+
+
+def _pick_columns(raw: pd.DataFrame, locate: Locate | None) -> pd.DataFrame:
+    columns = {str(name).strip().lower(): name for name in raw.columns}
+    found = {field: _find(columns, names) for field, names in COLUMNS.items()}
+    address = _find(columns, ADDRESS_COLUMNS) if locate else None
+    if address is None and (found["latitude"] is None or found["longitude"] is None):
+        raise PlannerError("Kolom latitude dan longitude tidak ditemukan.")
+    table = pd.DataFrame(
+        {field: raw[name] if name is not None else None for field, name in found.items()},
+        index=raw.index,
+        dtype=object,
+    )
+    if address is not None:
+        _fill_from_addresses(table, raw[address], locate)
+    return table
+
+
+def _fill_from_addresses(table: pd.DataFrame, addresses: pd.Series, locate: Locate) -> None:
+    """Mengisi koordinat yang kosong dari alamatnya."""
+    empty = table["latitude"].isna() & table["longitude"].isna()
+    wanted = addresses[empty].dropna().astype(str).str.strip()
+    wanted = wanted[wanted != ""]
+    if len(wanted) > MAX_STOPS:
+        raise PlannerError(f"Alamatnya terlalu banyak. Batasnya {MAX_STOPS} titik.")
+    results = dict(zip(wanted.index, locate(wanted.tolist()), strict=True))
+    missing = [wanted[i] for i, result in results.items() if result is None]
+    if missing:
+        more = f", dan {len(missing) - 3} lainnya" if len(missing) > 3 else ""
+        raise PlannerError(
+            f"Alamat tidak ditemukan di New York City: {'; '.join(missing[:3])}{more}. "
+            "Tambahkan nama borough, atau isi koordinatnya."
+        )
+    for i, result in results.items():
+        table.loc[i, ["latitude", "longitude"]] = result.latitude, result.longitude
+
+
+def _number(value) -> float:
+    """Angka dari sel, termasuk koma desimal seperti "40,7580"."""
+    text = "" if value is None or value is pd.NA else str(value).strip()
+    if re.fullmatch(r"[-+]?\d+,\d+", text):
+        text = text.replace(",", ".")
+    return pd.to_numeric(text or None, errors="coerce")
+
+
+def minutes_of(value) -> int | None:
+    """Jam seperti "13.30", "13:30", atau "13" menjadi menit sejak tengah malam."""
+    if value is None or value is pd.NA or value != value or not str(value).strip():
+        return None
+    match = re.fullmatch(r"(\d{1,2})(?:[.:](\d{1,2}))?(?::\d{2})?", str(value).strip())
+    if match:
+        # Excel menyimpan 13.30 sebagai angka 13.3, jadi satu angka dibaca sebagai puluhan.
+        hour, minute = int(match[1]), int((match[2] or "0").ljust(2, "0"))
+        if hour * 60 + minute <= 24 * 60 and minute < 60:
+            return hour * 60 + minute
+    raise ValueError(value)
 
 
 def clean_stops(table: pd.DataFrame) -> pd.DataFrame:
     """Merapikan daftar titik dan menolak isi yang tidak bisa dipakai."""
-    table = table[["name", "latitude", "longitude"]].copy()
-    for column in ("latitude", "longitude"):
-        table[column] = pd.to_numeric(table[column], errors="coerce")
+    table = table.reindex(columns=list(COLUMNS)).astype(object)
+    for column in ("latitude", "longitude", "load"):
+        table[f"{column}_text"] = table[column].notna() & (table[column].astype(str) != "")
+        table[column] = pd.to_numeric(table[column].map(_number), errors="coerce")
     table = table[~(table["latitude"].isna() & table["longitude"].isna())].reset_index(drop=True)
 
     broken = table.index[table[["latitude", "longitude"]].isna().any(axis=1)]
@@ -94,12 +174,41 @@ def clean_stops(table: pd.DataFrame) -> pd.DataFrame:
             f"Jumlah titik harus {MIN_STOPS} sampai {MAX_STOPS}. Daftar ini berisi {len(table)}."
         )
 
+    load = table["load"]
+    bad = table.index[(load.isna() & table["load_text"]) | (load < 0) | (load % 1 > 0)]
+    if len(bad):
+        raise PlannerError(f"Muatan di baris {_rows(bad)} harus bilangan bulat, minimal 0.")
+    _clean_windows(table)
+
     names = table["name"].fillna("").astype(str).str.strip().str.slice(0, 80)
     fallback = pd.Series([f"Titik {i}" for i in range(1, len(table) + 1)])
     table["name"] = names.where(names != "", fallback)
-    return table
+    return table[list(COLUMNS)]
 
 
-def _rows(index: pd.Index) -> str:
+def _clean_windows(table: pd.DataFrame) -> None:
+    """Menyeragamkan jam menjadi "13.30" dan menolak jam yang tidak masuk akal."""
+    for column in ("opens", "closes"):
+        texts, bad = [], []
+        for i, value in table[column].items():
+            try:
+                minutes = minutes_of(value)
+            except ValueError:
+                bad.append(i)
+                minutes = None
+            texts.append(None if minutes is None else f"{minutes // 60:02d}.{minutes % 60:02d}")
+        if bad:
+            raise PlannerError(f"Jam di baris {_rows(bad)} tidak terbaca. Contoh: 13.30.")
+        table[column] = pd.Series(texts, dtype=object)
+    wrong = [
+        i
+        for i, (opens, closes) in enumerate(zip(table["opens"], table["closes"], strict=True))
+        if opens is not None and closes is not None and closes <= opens
+    ]
+    if wrong:
+        raise PlannerError(f"Jam tutup di baris {_rows(wrong)} harus setelah jam bukanya.")
+
+
+def _rows(index) -> str:
     shown = ", ".join(str(i + 1) for i in index[:5])
     return f"{shown}, dan lainnya" if len(index) > 5 else shown

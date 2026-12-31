@@ -1,8 +1,11 @@
+import io
+
+import pandas as pd
 import pytest
 
 from planner.errors import PlannerError
 from planner.geo import in_service_area
-from planner.stops import parse_stops, sample_stops
+from planner.stops import minutes_of, parse_stops, parse_workbook, sample_stops
 
 
 def test_contoh_acak_bisa_diulang(pool):
@@ -52,3 +55,66 @@ def test_koordinat_saja_mendapat_nama_otomatis():
 def test_isi_yang_salah_dijelaskan(text, message):
     with pytest.raises(PlannerError, match=message):
         parse_stops(text)
+
+
+def workbook(rows):
+    buffer = io.BytesIO()
+    pd.DataFrame(rows).to_excel(buffer, index=False)
+    return buffer.getvalue()
+
+
+def test_membaca_muatan_dan_jam():
+    stops = parse_stops(
+        "nama,latitude,longitude,muatan,buka,tutup\n"
+        "A,40.75,-73.98,12,8:00,13.30\nB,40.72,-74.00,,,\n"
+    )
+    assert stops["load"].tolist()[0] == 12
+    assert pd.isna(stops["load"][1])
+    assert stops["opens"].tolist() == ["08.00", None]
+    assert stops["closes"].tolist() == ["13.30", None]
+
+
+@pytest.mark.parametrize(
+    ("text", "minutes"),
+    [("13", 780), ("13.3", 810), ("13.05", 785), ("08:15:00", 495), ("24:00", 1440), ("", None)],
+)
+def test_membaca_jam(text, minutes):
+    assert minutes_of(text) == minutes
+
+
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        (",muatan\nA,40.75,-73.98,2\nB,40.72,-74.0,banyak", "Muatan di baris 2"),
+        (",muatan\nA,40.75,-73.98,-1\nB,40.72,-74.0,1", "Muatan di baris 1"),
+        (",buka\nA,40.75,-73.98,9\nB,40.72,-74.0,25.00", "Jam di baris 2"),
+        (",buka,tutup\nA,40.75,-73.98,13,9\nB,40.72,-74.0,,", "Jam tutup di baris 1"),
+    ],
+)
+def test_muatan_dan_jam_yang_salah_ditolak(extra, message):
+    with pytest.raises(PlannerError, match=message):
+        parse_stops("nama,latitude,longitude" + extra)
+
+
+def test_membaca_excel_dengan_koma_desimal():
+    stops = parse_workbook(
+        workbook(
+            [
+                {"Nama": "A", "Lintang": "40,75", "Bujur": "-73,98", "Buka": 13.3},
+                {"Nama": "B", "Lintang": 40.72, "Bujur": -74.0, "Buka": None},
+            ]
+        )
+    )
+    assert stops["latitude"].tolist() == [40.75, 40.72]
+    assert stops["opens"].tolist() == ["13.30", None]
+
+
+@pytest.mark.parametrize("content", [b"", b"bukan excel", b"PK\x03\x04rusak"])
+def test_excel_rusak_ditolak(content):
+    with pytest.raises(PlannerError, match="Excel"):
+        parse_workbook(content)
+
+
+def test_excel_kosong_ditolak():
+    with pytest.raises(PlannerError, match="latitude"):
+        parse_workbook(workbook([]))
