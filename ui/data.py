@@ -21,7 +21,8 @@ def pool() -> pd.DataFrame:
 
 # Semua masukan ikut menjadi kunci cache, termasuk isi daftar titik. Aplikasi lama
 # mengabaikan daftar titik, sehingga rute lama tampil lagi untuk titik yang berbeda.
-@st.cache_data(show_spinner=False, max_entries=60)
+# Hasilnya dibuang setelah satu jam, jadi daftar titik pengguna tidak tinggal lama di memori.
+@st.cache_data(show_spinner=False, max_entries=60, ttl=3600)
 def route_plan(
     depot: tuple[float, float], stops: pd.DataFrame, hour: int, day: int, settings: Settings
 ) -> RoutePlan:

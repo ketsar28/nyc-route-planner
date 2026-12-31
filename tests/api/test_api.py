@@ -1,10 +1,12 @@
 import copy
 import json
+from threading import BoundedSemaphore
 
 import pytest
 from fastapi.testclient import TestClient
 
 from api.main import app
+from planner import service
 from planner.places import PLACES
 
 
@@ -143,3 +145,17 @@ def test_rute_menepati_jam_dan_muatan(client):
     assert body["skipped"] == []
     assert late["arrival_seconds"] + late["wait_seconds"] >= (11 - 9) * 3600
     assert max(len(route["visits"]) for route in body["routes"]) <= 3
+
+
+def test_server_penuh_menjawab_503(client, monkeypatch):
+    monkeypatch.setattr(service, "_searches", BoundedSemaphore(1))
+    monkeypatch.setattr(service, "MAX_WAIT", 0.01)
+    with service._search_slot():
+        response = client.post("/v1/routes", json=ROUTE)
+    assert response.status_code == 503
+    assert response.headers["Retry-After"] == "30"
+
+
+def test_kapasitas_raksasa_ditolak(client):
+    response = client.post("/v1/routes", json={**ROUTE, "capacities": [10**30, 1]})
+    assert response.status_code == 422

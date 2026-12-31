@@ -1,12 +1,14 @@
 """Alur lengkap dari titik menjadi rencana. Dipakai aplikasi web dan REST API."""
 
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from math import ceil
+from threading import BoundedSemaphore
 
 import numpy as np
 import pandas as pd
 
-from planner.errors import PlannerError
+from planner.errors import BusyError, PlannerError
 from planner.geo import in_service_area
 from planner.optimizer import (
     DEPOT,
@@ -89,6 +91,24 @@ def _skip_reason(node: int, matrix: np.ndarray, settings: Settings, orders: Orde
     return "tidak muat dalam aturan ini"
 
 
+# Pencarian rute memakai satu inti prosesor penuh. Tanpa batas, beberapa pengunjung
+# sekaligus bisa membuat seluruh server tidak menjawab.
+MAX_SEARCHES = 2
+MAX_WAIT = 25  # detik
+_searches = BoundedSemaphore(MAX_SEARCHES)
+
+
+@contextmanager
+def _search_slot():
+    if not _searches.acquire(timeout=MAX_WAIT):
+        raise BusyError("Sedang banyak yang menyusun rute. Coba lagi sebentar lagi.")
+    try:
+        yield
+    finally:
+        _searches.release()
+
+
+@_search_slot()
 def plan_routes(
     predictor: DurationPredictor,
     depot: tuple[float, float],

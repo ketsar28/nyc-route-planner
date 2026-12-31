@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from planner.geo import LAT_MAX, LAT_MIN, LON_MAX, LON_MIN
 from planner.optimizer import MAX_VEHICLES
-from planner.stops import MAX_STOPS, MIN_STOPS, minutes_of
+from planner.stops import MAX_LOAD, MAX_STOPS, MIN_STOPS, minutes_of
 
 Hour = Annotated[int, Field(ge=0, le=23, description="Jam berangkat, 0 sampai 23")]
 Day = Annotated[int, Field(ge=0, le=6, description="0 = Senin, 6 = Minggu")]
@@ -29,7 +29,7 @@ Clock = Annotated[
 
 class Stop(Point):
     name: Annotated[str, Field(max_length=80)] = ""
-    load: Annotated[int, Field(ge=0, le=1_000_000, description="Muatan yang diantar")] = 1
+    load: Annotated[int, Field(ge=0, le=MAX_LOAD, description="Muatan yang diantar")] = 1
     opens: Clock | None = Field(None, description="Jam paling awal boleh dilayani")
     closes: Clock | None = Field(None, description="Jam paling akhir mulai dilayani")
 
@@ -67,7 +67,7 @@ class RouteRequest(Strict):
     shift_hours: Annotated[float, Field(ge=1, le=16)] = 8
     max_stops: Annotated[int, Field(ge=1, le=MAX_STOPS)] | None = None
     capacities: Annotated[
-        list[Annotated[int, Field(ge=1)]],
+        list[Annotated[int, Field(ge=1, le=MAX_LOAD)]],
         Field(max_length=MAX_VEHICLES, description="Muatan tiap kendaraan, kosong = tanpa batas"),
     ] = []
     goal: Literal["seimbang", "hemat"] = "seimbang"

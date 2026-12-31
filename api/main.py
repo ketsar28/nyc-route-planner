@@ -23,7 +23,7 @@ from api.schemas import (
     RouteResponse,
     VisitOut,
 )
-from planner.errors import PlannerError
+from planner.errors import BusyError, PlannerError
 from planner.geo import distance_and_bearing
 from planner.optimizer import Settings
 from planner.places import PLACES, ZONE_NAMES
@@ -44,10 +44,17 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="NYC Route Planner API",
-    version="2.2.0",
+    version="2.3.0",
     description="Prediksi durasi perjalanan dan penyusunan rute armada di New York City.",
     lifespan=lifespan,
 )
+
+
+@app.exception_handler(BusyError)
+async def busy(_: Request, error: BusyError) -> JSONResponse:
+    return JSONResponse(
+        status_code=503, content={"detail": str(error)}, headers={"Retry-After": "30"}
+    )
 
 
 @app.exception_handler(PlannerError)
