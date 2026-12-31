@@ -81,7 +81,7 @@ Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, dan pen
 | `static/` | Huruf, logo, data animasi, dan pustaka peta |
 | `situs/` | Halaman pengenalan untuk mesin pencari, dalam bahasa Indonesia dan Inggris |
 | `tests/` | Unit test, API test, tes halaman, dan tes browser |
-| `riset/` | Notebook, laporan, dan artefak asli dari tahap penelitian |
+| `riset/` | Notebook dan laporan dari tahap penelitian |
 | `scripts/` | Pelatihan model, pembuatan data animasi, dan pembuatan halaman pengenalan |
 
 ## Dokumentasi
@@ -100,5 +100,7 @@ Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, dan pen
 | [Rencana fitur](docs/konteks/rencana/README.md) | Ingin tahu yang masih kurang dan apa berikutnya |
 
 ## Sumber dan lisensi
+
+Kode ini boleh dipakai, diubah, dan dibagikan dengan [lisensi MIT](LICENSE), selama nama pembuatnya tetap dicantumkan.
 
 Data perjalanan: catatan taksi kuning New York City, paruh pertama 2016. Alamat: NYC GeoSearch. Peta: OpenStreetMap dan CARTO. Bentuk jalan: OSRM. Pustaka peta: MapLibre GL ([lisensi](static/maplibre-gl.LICENSE.txt)).

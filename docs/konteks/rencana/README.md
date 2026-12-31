@@ -26,7 +26,6 @@ Urutan yang disarankan: Dua bahasa, lalu Ubah rute manual. Simpan rencana dan be
 
 | Pekerjaan | Catatan |
 |---|---|
-| Pilih lisensi kode | Repo belum punya berkas `LICENSE`. Tanpa itu, orang lain secara hukum tidak boleh memakai ulang kodenya. Pilihannya milik pemilik |
 | Kunci versi paket | `requirements.txt` memakai rentang versi, jadi pemasangan ulang bisa mendapat versi berbeda |
 | Pembaruan paket otomatis | Aktifkan Dependabot untuk pip dan GitHub Actions |
 | Pantau aplikasi | Streamlit Cloud menidurkan aplikasi yang lama tidak dibuka. Pemeriksaan terjadwal bisa memberi tahu bila aplikasi bermasalah |
