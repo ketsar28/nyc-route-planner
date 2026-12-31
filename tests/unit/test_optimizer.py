@@ -20,7 +20,7 @@ MATRIX = (np.abs(POINTS[:, None, 1] - POINTS[None, :, 1]) * 60).astype(int)
 
 
 def solve(orders=FREE, **changes):
-    settings = Settings(**{"vehicles": 2, "search_seconds": 0.2, **changes})
+    settings = Settings(**{"vehicles": 2, "search_seconds": 0.5, **changes})
     return optimize(MATRIX, settings, orders=orders)
 
 
