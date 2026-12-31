@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
+from PIL import Image, ImageChops
 from playwright.sync_api import expect, sync_playwright
 
 pytestmark = pytest.mark.browser
@@ -503,3 +504,85 @@ def test_menu_dan_hasil_di_hp(page, url):
           return card && card.getBoundingClientRect().top < 200;
         }"""
     )
+
+
+@pytest.fixture
+def phone(chrome):
+    """HP sungguhan bagi halaman: layar sentuh, tanpa mouse."""
+    context = chrome.new_context(
+        viewport={"width": 390, "height": 760}, has_touch=True, is_mobile=True
+    )
+    tab = context.new_page()
+    tab.set_default_timeout(WAIT)
+    context.route("**/basemaps.cartocdn.com/**", lambda route: route.fulfill(json=BLANK_MAP))
+    context.route("**/router.project-osrm.org/**", lambda route: route.abort())
+    errors = []
+    tab.on("pageerror", lambda error: errors.append(str(error)))
+    yield tab
+    context.close()
+    assert not errors
+
+
+def swipe(tab, target, start, end):
+    """Menggeser jari di atas sebuah elemen. Letaknya bagian dari lebar elemen, 0 sampai 1."""
+    box = target.bounding_box()
+    y = box["y"] + box["height"] * 0.6
+    touch = tab.context.new_cdp_session(tab)
+    for step in range(9):
+        x = box["x"] + box["width"] * (start + (end - start) * step / 8)
+        kind = "touchMove" if step else "touchStart"
+        touch.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y}]})
+    return lambda: touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
+def test_rute_di_hp_baru_bergerak_saat_terlihat(phone, url):
+    phone.goto(f"{url}/rute?stops=10&fleet=2")
+    expect(phone.locator(".titik")).to_have_count(10)
+    clock, figure = phone.locator(".kendali output"), phone.locator(".angka strong").first
+    phone.wait_for_timeout(2500)  # lebih lama daripada gerakan pembukanya
+    expect(clock).to_have_text("09.00")
+    expect(phone.locator(".peta.menunggu")).to_be_attached()
+    expect(figure.locator(".digit")).to_have_count(0)
+    phone.locator(".angka").scroll_into_view_if_needed()
+    expect(figure.locator(".digit").first).to_be_visible()
+    phone.locator(".kanvas").scroll_into_view_if_needed()
+    expect(phone.locator(".peta.menunggu")).to_have_count(0)
+    expect(clock).not_to_have_text("09.00")
+    expect(phone.get_by_text("Ketuk nama kendaraan")).to_be_visible()
+
+
+def test_menggeser_jari_di_grafik_memilih_jam(phone, url):
+    phone.goto(f"{url}/durasi")
+    chart = phone.locator('.grafik[data-jenis="jam"]')
+    chart.scroll_into_view_if_needed()
+    release = swipe(phone, chart, 0.7, 3.5 / 24)
+    expect(chart.locator(".disentuh output")).to_have_css("opacity", "1")
+    release()
+    chosen = chart.locator('[aria-pressed="true"]')
+    expect(chosen).to_have_attribute("aria-label", "Berangkat pukul 03.00, 29 menit")
+    expect(chart.locator(".disentuh")).to_have_count(0)
+
+
+def test_beranda_di_hp(phone, url):
+    phone.goto(url)
+    expect(phone.locator(".cerita.hidup")).to_be_attached()
+    expect(phone.get_by_text("Geser ke samping untuk memutar kotanya.")).to_be_visible()
+    expect(phone.get_by_text("Seret berkas CSV-nya")).to_be_hidden()
+    # Jari yang bergerak ke samping memutar kota, bukan menggulir halaman.
+    canvas = phone.locator(".panggung canvas")
+    phone.wait_for_timeout(3000)
+    before = canvas.screenshot()
+    release = swipe(phone, canvas, 0.2, 0.8)
+    phone.wait_for_timeout(500)
+    after = canvas.screenshot()
+    release()
+    shots = [Image.open(io.BytesIO(shot)).convert("L") for shot in (before, after)]
+    changed = sum(ImageChops.difference(*shots).histogram()[40:])
+    assert changed > 0.05 * shots[0].width * shots[0].height
+    # Kedua cara berpacu berdampingan dan terlihat bersamaan.
+    boards = phone.locator(".papan figure")
+    boards.first.scroll_into_view_if_needed()
+    left, right = boards.nth(0).bounding_box(), boards.nth(1).bounding_box()
+    assert left["y"] == right["y"]
+    assert left["x"] + left["width"] <= right["x"]
+    assert left["height"] < 760 - 60
