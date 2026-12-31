@@ -139,6 +139,40 @@ def test_tombol_tema_berlaku_di_semua_halaman(page, url, start, other):
     assert scheme(page) == other
 
 
+@pytest.mark.parametrize("path", ["", "rute?stops=10&fleet=2", "durasi", "cara-kerja"])
+def test_tombol_tema_bisa_diklik_berkali_kali(page, url, path):
+    page.emulate_media(color_scheme="light")
+    page.goto(f"{url}/{path}")
+    button = page.locator(".tema")
+    app = page.get_by_test_id("stApp")
+    for wanted in ["dark", "light", "dark", "light"]:
+        button.click()
+        expect(app).to_have_css("color-scheme", wanted)
+    # Klik beruntun tanpa menunggu: jumlahnya ganjil, jadi berakhir di tema gelap.
+    for _ in range(5):
+        button.click()
+    expect(app).to_have_css("color-scheme", "dark")
+    expect(button).to_have_attribute("aria-label", "Mode terang")
+    expect(page.locator(".tirai-tema")).to_have_count(0)
+
+
+@pytest.mark.parametrize("motion", ["no-preference", "reduce"])
+def test_setiap_bagian_terlihat_utuh_setelah_digulir(page, url, motion):
+    page.emulate_media(reduced_motion=motion)
+    page.goto(f"{url}/cara-kerja")
+    for text in ["Memperkirakan durasi", "Seberapa akurat", "Memakai lewat API"]:
+        part = page.get_by_role("heading", name=text)
+        part.scroll_into_view_if_needed()
+        expect(part).to_have_css("opacity", "1")
+    expect(page.locator(".akurasi dd").first).to_have_text("2,8 menit")
+    parts = '[data-testid="stMain"] :is(h2, h3, li, .akurasi > div)'
+    page.wait_for_function(
+        """(parts) => [...document.querySelectorAll(parts)]
+          .every((node) => getComputedStyle(node).opacity === "1")""",
+        arg=parts,
+    )
+
+
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_kepala_tabel_terbaca_di_kedua_tema(page, url, theme):
     page.emulate_media(color_scheme=theme)
