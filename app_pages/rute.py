@@ -11,6 +11,7 @@ from planner.service import RoutePlan
 from planner.stops import MAX_STOPS, clean_stops, parse_stops, sample_stops
 from ui.data import pool, predictor, route_plan
 from ui.grafik import number_cards
+from ui.jadwal import schedule_table
 from ui.peta import route_map
 from ui.tata_letak import page_header
 from ui.unggah import upload_box
@@ -173,18 +174,19 @@ def show_result(result: RoutePlan, request: dict) -> None:
         f"{len(route.visits)} titik, {duration_text(route.duration)} sampai kembali ke depot, "
         f"{duration_text(route.drive_seconds)} di antaranya di jalan."
     )
-    st.dataframe(
-        table[table["Kendaraan"] == route.vehicle + 1].drop(columns=["Kendaraan"]),
-        hide_index=True,
-        column_config={
-            "Urutan": st.column_config.NumberColumn(width=62),
-            "Titik": st.column_config.TextColumn(width=112),
-            "Tiba": st.column_config.TextColumn(width=58),
-            "Selesai": st.column_config.TextColumn(width=68),
-            "Latitude": st.column_config.NumberColumn(format="%.5f"),
-            "Longitude": st.column_config.NumberColumn(format="%.5f"),
-        },
-        alt=f"Jadwal kendaraan {route.vehicle + 1}",
+    rows = table[table["Kendaraan"] == route.vehicle + 1]
+    schedule_table(
+        pd.DataFrame(
+            {
+                "No": rows["Urutan"],
+                "Titik": rows["Titik"],
+                "Tiba": rows["Tiba"],
+                "Selesai": rows["Selesai"],
+                "Di jalan": rows["Menit di jalan"].astype(str) + " mnt",
+            }
+        ),
+        f"Jadwal kendaraan {route.vehicle + 1}",
+        minor=("Selesai",),
     )
     links = maps_links(route, result.points)
     with st.container(horizontal=True):

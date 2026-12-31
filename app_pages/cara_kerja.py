@@ -91,12 +91,10 @@ Perhitungan yang sama tersedia sebagai REST API yang bisa dijalankan sendiri. Ca
 [dokumentasi API]({REPO}/blob/main/docs/05-api.md).
 """
 )
-st.code(
-    """curl -X POST http://localhost:8000/v1/duration \\
+st.html(
+    """<pre class="kode">curl -X POST http://localhost:8000/v1/duration \\
   -H "Content-Type: application/json" \\
   -d '{"start": {"latitude": 40.758, "longitude": -73.9855},
        "end": {"latitude": 40.6413, "longitude": -73.7781},
-       "hour": 17, "day": 0}'""",
-    language="bash",
-    wrap_lines=True,
+       "hour": 17, "day": 0}'</pre>"""
 )
