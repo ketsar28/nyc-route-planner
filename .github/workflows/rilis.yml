@@ -37,4 +37,10 @@ jobs:
       - name: Masuk ke tempat penyimpanan image
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Simpan image
-        run: docker push "$IMAGE:$VERSI"
+        run: |
+          for percobaan in 1 2 3; do
+            if docker push "$IMAGE:$VERSI" > push.log 2>&1; then exit 0; fi
+            echo "::warning::Percobaan $percobaan: $(tail -1 push.log)"
+            sleep 15
+          done
+          exit 1
