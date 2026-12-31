@@ -2,7 +2,15 @@ import numpy as np
 import pytest
 
 from planner.errors import PlannerError
-from planner.optimizer import Settings, build_route, manual_plan, optimize
+from planner.optimizer import (
+    FREE,
+    Orders,
+    Settings,
+    build_route,
+    follows_rules,
+    manual_plan,
+    optimize,
+)
 from planner.service import plan_routes
 from planner.stops import sample_stops
 
@@ -11,8 +19,9 @@ POINTS = np.array([[0, 0], [0, 1], [0, 2], [0, -1], [0, -2]], dtype=float)
 MATRIX = (np.abs(POINTS[:, None, 1] - POINTS[None, :, 1]) * 60).astype(int)
 
 
-def solve(**changes):
-    return optimize(MATRIX, Settings(**{"vehicles": 2, "search_seconds": 0.2, **changes}))
+def solve(orders=FREE, **changes):
+    settings = Settings(**{"vehicles": 2, "search_seconds": 0.2, **changes})
+    return optimize(MATRIX, settings, orders=orders)
 
 
 def visited(plan):
@@ -101,7 +110,7 @@ def test_lebih_baik_dari_cara_manual(predictor, pool, count, vehicles):
         predictor, tuple(predictor.zone_centers[10]), sample_stops(pool, count, 42), 9, 1, settings
     )
     assert visited(result.plan) == list(range(1, count + 1))
-    assert result.finish_saving > 5
+    assert result.finish_saving > 15
     assert result.drive_saving > 0
 
 
@@ -118,3 +127,72 @@ def test_mengganti_depot_mengganti_rute(predictor, pool):
 def test_depot_di_luar_kota_ditolak(predictor, pool):
     with pytest.raises(PlannerError, match="Depot"):
         plan_routes(predictor, (0, 0), sample_stops(pool, 3, 1), 9, 1, Settings(1))
+
+
+def test_kendaraan_menunggu_sampai_titik_buka():
+    orders = Orders(windows=(None, (600, 900), None, None))
+    plan = solve(orders=orders)
+    visit = next(v for route in plan.routes for v in route.visits if v.node == 2)
+    assert visit.arrival + visit.wait_seconds >= 600
+    assert visit.departure == visit.arrival + visit.wait_seconds
+    assert not plan.skipped
+
+
+def test_jam_tutup_mengubah_urutan():
+    """Titik 2 lebih jauh, tetapi harus didatangi lebih dulu daripada titik di sisi lain."""
+    orders = Orders(windows=(None, None, None, (0, 130)))
+    plan = solve(vehicles=1, orders=orders)
+    order = plan.routes[0].nodes[1:-1]
+    assert not plan.skipped
+    assert order.index(4) < order.index(2)
+
+
+def test_titik_yang_tidak_terkejar_dilewati():
+    plan = solve(orders=Orders(windows=(None, (0, 60), (-120, -60), None)))
+    assert plan.skipped == [2, 3]
+
+
+def test_muatan_tidak_melebihi_kapasitas():
+    orders = Orders(loads=(3, 3, 3, 3))
+    plan = solve(capacities=(9, 3), orders=orders)
+    settings = Settings(2, capacities=(9, 3))
+    assert not plan.skipped
+    assert follows_rules(plan, settings, orders)
+    assert sorted(len(route.visits) for route in plan.routes) == [1, 3]
+
+
+def test_waktu_tempuh_mengikuti_jam_saat_ruas_dilalui():
+    hourly = np.stack([MATRIX, MATRIX * 3])
+    route = build_route(0, [2, 1], hourly, 3600)
+    assert [visit.drive_seconds for visit in route.visits] == [120, 180]
+    assert route.duration == 120 + 3600 + 180 + 3600 + 180
+
+
+def test_jadwal_tetap_menepati_jam_tutup_saat_jalan_macet(predictor, pool):
+    """Perhitungan ulang per jam tidak boleh membuat janji jam terlewat."""
+    stops = sample_stops(pool, 25, 3).assign(load=1, opens=None, closes=None)
+    stops.loc[:7, "opens"], stops.loc[:7, "closes"] = "10.00", "12.00"
+    settings = Settings(3, service_seconds=300, capacities=(10, 10, 10), search_seconds=0.5)
+    result = plan_routes(predictor, tuple(predictor.zone_centers[10]), stops, 8, 1, settings)
+    orders = Orders((1,) * 25, tuple((7200, 14400) if i < 8 else None for i in range(25)))
+    assert not result.plan.skipped
+    assert follows_rules(result.plan, settings, orders)
+
+
+def test_alasan_titik_dilewati(predictor, pool):
+    stops = sample_stops(pool, 4, 1).assign(load=[50, 1, 1, 1], opens=None, closes=None)
+    stops.loc[1, "closes"] = "08.00"
+    stops.loc[2, "opens"] = "23.00"
+    settings = Settings(2, capacities=(10, 10), search_seconds=0.2)
+    result = plan_routes(predictor, tuple(predictor.zone_centers[10]), stops, 9, 1, settings)
+    assert result.skip_reasons == {
+        1: "muatannya melebihi kapasitas semua kendaraan",
+        2: "jamnya sudah lewat saat armada berangkat",
+        3: "baru buka setelah jam kerja selesai",
+    }
+    assert not result.comparable
+
+
+def test_kapasitas_harus_sebanyak_kendaraan():
+    with pytest.raises(PlannerError, match="kapasitas"):
+        solve(capacities=(5,))
