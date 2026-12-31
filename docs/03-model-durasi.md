@@ -88,4 +88,4 @@ Grafik di halaman Durasi perjalanan memakai nilai SHAP bawaan XGBoost. Model bek
 
 Fitur dibuat oleh `trip_features` di `planner/predictor.py`, baik saat melatih maupun saat aplikasi berjalan. Ubah di sana, bukan di skrip pelatihan.
 
-Berkas di `riset/` adalah catatan penelitian awal dan model pertamanya. Aplikasi tidak lagi memakainya.
+Notebook dan laporan di `riset/` adalah catatan penelitian awal. Aplikasi tidak memakainya, dan model pertamanya sudah dihapus karena digantikan model ini.

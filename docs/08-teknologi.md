@@ -98,7 +98,7 @@ Model disimpan sebagai UBJSON, bukan pickle, karena pickle bisa menjalankan kode
 
 ## Tahap penelitian
 
-Hanya dipakai di folder `riset/`, tidak dipasang bersama aplikasi: scikit-learn (K-Means dan pembagian data), LightGBM sebagai pembanding, SHAP untuk membaca pengaruh faktor, Matplotlib dan Seaborn untuk grafik, serta Jupyter Notebook.
+Hanya dipakai di notebook dalam folder `riset/`, tidak dipasang bersama aplikasi: scikit-learn (K-Means dan pembagian data), LightGBM sebagai pembanding, SHAP untuk membaca pengaruh faktor, Matplotlib dan Seaborn untuk grafik, serta Jupyter Notebook.
 
 ## Memperbarui dokumen ini
 
