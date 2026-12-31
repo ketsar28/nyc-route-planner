@@ -164,6 +164,9 @@ function shotAt(progress) {
   return Object.fromEntries(Object.keys(SHOTS[0]).map((key) => [key, mix(SHOTS[from][key], SHOTS[from + 1][key], part)]));
 }
 
+// Sama dengan batas layar tegak di beranda.css.
+const upright = (width, height) => width <= 860 && width / height <= 1.3;
+
 function drawScene(scene, canvas, state, now) {
   const { gl } = scene;
   const { ratio, width, height } = fitCanvas(canvas, state.sharp);
@@ -176,7 +179,7 @@ function drawScene(scene, canvas, state, now) {
 
   const s = state.progress;
   const shot = shotAt(s);
-  const wide = width > 860;
+  const wide = !upright(width, height);
   const zoom = 1.9;
   const sway = calm.matches ? 0 : 1;
   const camera = {
@@ -184,10 +187,10 @@ function drawScene(scene, canvas, state, now) {
     uView: [
       shot.turn + sway * (Math.sin(now / 9000) * 0.05 + state.pointer[0] * 0.07),
       shot.tilt + sway * state.pointer[1] * 0.035,
-      shot.far * (wide ? 1 : 1.5),
+      shot.far * (wide ? 1 : mix(1.5, 1.62, clamp(s))),
       zoom,
     ],
-    uShift: wide ? [mix(0.42, 0.3, clamp(s)), mix(-0.3, 0.02, clamp(s))] : [0, mix(-0.42, 0.3, clamp(s))],
+    uShift: wide ? [mix(0.42, 0.3, clamp(s)), mix(-0.3, 0.02, clamp(s))] : [mix(0, -0.1, clamp(s)), mix(state.low, 0.3, clamp(s))],
     uAspect: width / height,
     uPixel: height * ratio * zoom * 0.5,
   };
@@ -340,7 +343,7 @@ function setupStory(root, scroller, scene, data, signal) {
   const story = root.querySelector(".cerita");
   const canvas = story.querySelector("canvas");
   const clock = story.querySelector(".jam-hidup");
-  const state = { progress: 0, rise: calm.matches ? 1 : 0, pointer: [0, 0], since: performance.now(), sharp: 1.75 };
+  const state = { progress: 0, rise: calm.matches ? 1 : 0, pointer: [0, 0], since: performance.now(), sharp: 1.75, low: -0.42 };
   const aim = [0, 0];
   let last = 0;
   let slow = 0;
@@ -355,6 +358,19 @@ function setupStory(root, scroller, scene, data, signal) {
     aim[1] = (event.clientY / innerHeight) * 2 - 1;
   }, { signal });
   canvas.addEventListener("webglcontextlost", () => story.classList.add("tanpa-3d"), { signal });
+
+  // Di layar tegak, kota diletakkan di tengah ruang kosong di bawah tombol.
+  const buttons = story.querySelector(".pembuka .tombol");
+  const place = () => {
+    const tall = canvas.clientHeight || 1;
+    const top = (buttons.offsetTop + buttons.offsetHeight) / tall;
+    state.low = Math.max(-0.66, 1 - (top + 0.96));
+  };
+  const watcher = new ResizeObserver(place);
+  watcher.observe(canvas);
+  watcher.observe(buttons.parentElement);
+  signal.addEventListener("abort", () => watcher.disconnect());
+  place();
 
   state.progress = target();
   animateWhileVisible(canvas, (now) => {

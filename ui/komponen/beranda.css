@@ -80,19 +80,42 @@ figcaption output { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.9rem); font-weigh
 .terlihat .taksi { animation: melaju 9s 0.5s linear infinite; }
 @keyframes melaju { 0% { transform: translateX(-140px); } 45% { transform: translateX(46vw); } 55% { transform: translateX(50vw); } 100% { transform: translateX(calc(100vw + 40px)); } }
 
-@media (max-width: 860px) {
+/* Layar tegak: tulisan di atas, kota di bawahnya. Batasnya sama dengan `upright` di beranda.js. */
+@media (max-width: 860px) and (max-aspect-ratio: 13/10) {
   .panggung::after { display: none; }
-  .cerita .pembuka { justify-content: flex-start; padding-top: calc(60px + clamp(1rem, 4vh, 3rem)); }
+  .cerita .pembuka { justify-content: flex-start; padding-top: calc(60px + clamp(0.8rem, 3.5vh, 3rem)); }
+  .pembuka h1 { font-size: clamp(2.1rem, 0.9rem + 6.4vw, 4.4rem); }
   .pembuka p { font-size: 1.02rem; margin-top: 1rem; }
-  .pembuka .tombol { margin-top: 1.3rem; }
-  .pembuka .tombol a { min-height: 48px; padding: 0 1rem; font-size: 0.95rem; }
+  .pembuka .tombol { gap: 0.6rem; margin-top: 1.3rem; }
+  .pembuka .tombol a { min-height: 48px; padding: 0 clamp(0.75rem, 3.4vw, 1.3rem); font-size: 0.95rem; }
   .pembuka small { margin-top: auto; }
   .bab { align-items: flex-end; }
   .bab > div { padding: 1.2rem 1.3rem; border-radius: 16px; background: rgb(11 13 17 / 0.82); }
-  .papan { grid-template-columns: 1fr; }
-  .papan canvas { height: 270px; }
+}
+@media (max-width: 860px) and (max-aspect-ratio: 13/10) and (max-height: 700px) {
+  .pembuka small { display: none; }
+}
+/* HP dengan posisi miring */
+@media (max-height: 500px) {
+  .cerita .pembuka { padding-block: 68px 12px; }
+  .pembuka h1 { font-size: clamp(1.8rem, 9.5vh, 2.6rem); }
+  .pembuka p { max-width: 26em; margin-top: 0.7rem; font-size: 0.95rem; line-height: 1.45; }
+  .pembuka .tombol { margin-top: 1rem; }
+  .pembuka .tombol a { min-height: 44px; padding: 0 1.1rem; font-size: 0.95rem; }
+  .pembuka small { display: none; }
+  .bab > div { max-width: 21rem; }
+  .jam-hidup { font-size: 3.6rem; }
+}
+@media (max-width: 860px) {
   .pilihan { width: 100%; }
   .pilihan button { flex: 1; padding: 0 0.3rem; font-size: 0.88rem; }
+}
+@media (max-width: 350px) {
+  .pembuka .tombol a { padding: 0 0.7rem; font-size: 0.86rem; }
+}
+@media (max-width: 640px) {
+  .papan { grid-template-columns: 1fr; }
+  .papan canvas { height: 270px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .siap .pembuka > *, .terlihat .taksi { animation: none; }
