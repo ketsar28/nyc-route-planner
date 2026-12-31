@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from ui.bilah import top_bar
 from ui.tata_letak import footer, load_style
 
 st.set_page_config(page_title="NYC Route Planner", page_icon="static/logo.svg", layout="wide")
@@ -18,5 +19,6 @@ page = st.navigation(
 )
 
 load_style()
+top_bar()
 page.run()
 footer()
