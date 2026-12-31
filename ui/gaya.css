@@ -42,9 +42,8 @@
 .kepala::before {
   content: "";
   position: absolute;
-  inset: -50px 0 0 auto;
-  width: min(100%, 760px);
-  background: url("app/static/jalur.svg") 100% 50% / auto 240px no-repeat;
+  inset: -50px 0 0 31rem;
+  background: url("app/static/jalur.svg") 0 50% / auto 240px no-repeat;
 }
 .kepala > * { position: relative; }
 .kepala h1 {
@@ -52,7 +51,7 @@
   max-width: 9em;
   padding: 0;
   color: #fff;
-  font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.4rem);
+  font-size: clamp(1.95rem, 1.3rem + 2.6vw, 3.4rem);
   font-weight: 740;
   letter-spacing: -0.035em;
   line-height: 1.04;
@@ -81,6 +80,12 @@
 .hasil strong { display: block; font-size: clamp(2.8rem, 2rem + 3vw, 4.2rem); font-weight: 720; letter-spacing: -0.04em; line-height: 1; }
 .hasil span { display: block; margin-top: 0.6rem; line-height: 1.5; opacity: 0.8; }
 
+/* Tiga angka akurasi. Di HP menjadi daftar, label di kiri dan angka di kanan. */
+.akurasi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; }
+.akurasi > div { margin: 0; padding: 0.9rem 1.1rem; border: 1px solid rgb(127 134 145 / 0.3); border-radius: 10px; }
+.akurasi dt { margin: 0; padding: 0; font-size: 0.9rem; font-weight: 500; opacity: 0.8; }
+.akurasi dd { margin: 0.2rem 0 0; font-size: 1.4rem; font-weight: 680; letter-spacing: -0.02em; }
+
 .kaki {
   display: flex;
   flex-wrap: wrap;
@@ -99,13 +104,51 @@
 [data-testid="stBaseButton-primary"]:hover:not(:disabled) { transform: translateY(-1px); }
 [data-testid="stBaseButton-primary"]:active:not(:disabled) { transform: scale(0.98); }
 
+.st-key-menu_hp { display: none; }
+
+/* Di HP, tombol menu bawaan hanya berupa panah. Diganti tulisan supaya jelas. */
+[data-testid="stExpandSidebarButton"] { width: auto; min-height: 40px; padding: 0 0.9rem; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 9px; }
+[data-testid="stExpandSidebarButton"] > * { display: none; }
+[data-testid="stExpandSidebarButton"]::after { content: "Menu"; font-size: 0.95rem; font-weight: 600; }
+[data-testid="stSidebar"] { background: #0b0d11; color: #fff; }
+[data-testid="stSidebar"] :is(a, a *, button, button *) { color: #fff; }
+[data-testid="stSidebarNavLink"] { min-height: 46px; font-size: 1.05rem; }
+[data-testid="stSidebarNavLink"][aria-current="page"] { background: rgb(255 255 255 / 0.14); }
+
+/* Tablet dan HP: pengaturan rute pindah ke atas hasilnya, dua kolom supaya tidak panjang. */
+@media (max-width: 1000px) {
+  .st-key-tata_rute > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"],
+  .st-key-tata_cara > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] { flex-direction: column; gap: 2rem; }
+  .st-key-tata_rute > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+  .st-key-tata_cara > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { width: 100%; min-width: 0; flex: none; }
+  .st-key-atur_rute { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 1rem clamp(0.9rem, 3vw, 2rem); }
+  .st-key-atur_rute > * { grid-column: 1 / -1; width: 100%; min-width: 0; }
+  .st-key-atur_rute > :is(.st-key-stops, .st-key-seed, .st-key-depot_sample, .st-key-depot_own, .st-key-fleet, .st-key-route_day, .st-key-route_hour) { grid-column: auto; }
+}
 @media (max-width: 900px) {
-  .kepala { min-height: 210px; }
-  .kepala::before { background-position: calc(100% + 330px) 50%; }
+  .st-key-tata_grafik > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] { flex-direction: column; gap: 2rem; }
+  .st-key-tata_grafik > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { width: 100%; min-width: 0; flex: none; }
+}
+/* Tablet tegak: keempat menu tetap terlihat, tidak dilipat. */
+@media (min-width: 768px) and (max-width: 860px) {
+  [data-testid="stTopNav"] { min-width: 410px; padding-inline: 4px; }
+  [data-testid="stToolbar"] > div > div:last-child { flex: 1 1 0; min-width: 0; }
+}
+@media (max-width: 1100px) {
+  .kepala::before { left: 28rem; }
 }
 @media (max-width: 640px) {
-  .kepala { justify-content: flex-end; min-height: 305px; padding-bottom: 1.6rem; }
-  .kepala::before { inset: -14px 0 auto auto; height: 112px; background-position: 100% 42%; background-size: auto 170px; }
+  .kepala { justify-content: flex-start; min-height: 0; padding-bottom: 1.6rem; }
+  .kepala::before { position: static; flex: none; width: 100%; height: 78px; margin: -14px 0 1.3rem; background-position: 100% 42%; background-size: auto 150px; }
+  .kepala p { font-size: 1rem; }
+  .kaki { margin-top: 1.5rem; }
+  .akurasi { grid-template-columns: 1fr; gap: 0; }
+  .akurasi > div { display: flex; align-items: baseline; justify-content: space-between; padding: 0.75rem 0; border-width: 0 0 1px; border-radius: 0; }
+  .akurasi dd { margin: 0; }
+}
+/* HP dengan posisi miring */
+@media (max-height: 500px) and (min-width: 641px) {
+  .kepala { min-height: 120px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kepala h1, .kepala p { animation: none; }

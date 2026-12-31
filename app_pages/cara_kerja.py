@@ -20,7 +20,8 @@ st.markdown(
 _SEARCH(key="search")
 
 st.space("medium")
-left, right = st.columns([3, 2], gap="large")
+with st.container(key="tata_cara"):
+    left, right = st.columns([3, 2], gap="large")
 
 with left:
     st.header("Memperkirakan durasi", anchor=False)
@@ -56,10 +57,13 @@ with right:
     )
 
 st.header("Seberapa akurat", anchor=False)
-with st.grid(3, min_column_width=220):
-    st.metric("Galat rata-rata", "2,9 menit", border=True)
-    st.metric("RMSLE", "0,31", border=True)
-    st.metric("R² pada durasi", "0,79", border=True)
+st.html(
+    """<dl class="akurasi">
+    <div><dt>Galat rata-rata</dt><dd>2,9 menit</dd></div>
+    <div><dt>RMSLE</dt><dd>0,31</dd></div>
+    <div><dt>R² pada durasi</dt><dd>0,79</dd></div>
+    </dl>"""
+)
 st.markdown(
     f"""
 Angka ini berasal dari percobaan di [notebook riset]({REPO}/blob/main/riset/nyc_analysis.ipynb),
@@ -94,4 +98,5 @@ st.code(
        "end": {"latitude": 40.6413, "longitude": -73.7781},
        "hour": 17, "day": 0}'""",
     language="bash",
+    wrap_lines=True,
 )

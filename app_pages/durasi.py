@@ -105,7 +105,8 @@ with controls:
     )
 
 st.space("small")
-by_hour, by_factor = st.columns(2, gap="large")
+with st.container(key="tata_grafik"):
+    by_hour, by_factor = st.columns(2, gap="large")
 with by_hour:
     st.subheader(f"Berangkat pukul {fastest:02d}.00 paling cepat", anchor=False)
     st.caption(

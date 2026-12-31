@@ -37,6 +37,7 @@ state = st.session_state
 state.setdefault("own_stops", None)
 state.setdefault("own_version", 0)
 state.setdefault("own_error", None)
+state.setdefault("submits", 0)
 
 
 def load_own_stops() -> None:
@@ -123,6 +124,7 @@ def show_result(result: RoutePlan, request: dict) -> None:
             },
         ],
         key="summary",
+        jump=state.submits if submitted else 0,
     )
 
     if plan.skipped:
@@ -175,6 +177,10 @@ def show_result(result: RoutePlan, request: dict) -> None:
         table[table["Kendaraan"] == route.vehicle + 1].drop(columns=["Kendaraan"]),
         hide_index=True,
         column_config={
+            "Urutan": st.column_config.NumberColumn(width=62),
+            "Titik": st.column_config.TextColumn(width=112),
+            "Tiba": st.column_config.TextColumn(width=58),
+            "Selesai": st.column_config.TextColumn(width=68),
             "Latitude": st.column_config.NumberColumn(format="%.5f"),
             "Longitude": st.column_config.NumberColumn(format="%.5f"),
         },
@@ -192,9 +198,10 @@ page_header(
     "Titik dibagi ke setiap kendaraan dan diurutkan supaya pengantaran cepat selesai.",
 )
 
-controls, output = st.columns([1, 2.9], gap="large")
+with st.container(key="tata_rute"):
+    controls, output = st.columns([1, 2.9], gap="large")
 
-with controls:
+with controls, st.container(key="atur_rute"):
     source = st.segmented_control(
         "Titik pengantaran",
         [SAMPLE, OWN],
@@ -295,6 +302,7 @@ def same(first: dict, second: dict) -> bool:
 # Kunjungan pertama langsung menampilkan contoh, supaya halaman tidak kosong.
 if submitted or ("planned" not in state and request is not None and source == SAMPLE):
     state.planned = request
+    state.submits += bool(submitted)
 
 with output:
     planned = state.get("planned")
