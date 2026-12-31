@@ -38,33 +38,32 @@ async function apply(name) {
 let goal = null; // tema yang sedang dituju, supaya klik beruntun tetap bergantian
 let cover = null;
 
-// Warna lama menutup layar selama tema berganti, lalu menyusut ke arah tombolnya. Transisi
-// bawaan peramban (View Transitions) tidak dipakai: di beranda yang berisi adegan 3D ia
-// lambat dan bisa membuat tab berhenti.
-async function switchTheme(button) {
+// Seperti fajar dan senja: terang naik dari bawah, gelap turun dari atas. Temanya berganti saat
+// layar tertutup, jadi isinya tidak berkedip. Transisi bawaan peramban (View Transitions) tidak
+// dipakai: bersama adegan 3D di beranda ia lambat dan bisa membuat tab berhenti.
+async function switchTheme() {
   const name = (goal ?? (isDark() ? "Dark" : "Light")) === "Dark" ? "Light" : "Dark";
   goal = name;
   cover?.remove();
-  cover = null;
-  if (calm.matches) return apply(name);
-
-  const { left, top, width, height } = button.getBoundingClientRect();
-  const [x, y] = [left + width / 2, top + height / 2];
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   const layer = document.createElement("div");
-  layer.className = "tirai-tema";
-  layer.setAttribute("aria-hidden", "true");
-  layer.style.background = getComputedStyle(app()).backgroundColor;
-  document.body.append(layer);
   cover = layer;
-  try {
+  if (!calm.matches) {
+    layer.className = `tirai-tema ${name === "Dark" ? "senja" : "fajar"}`;
+    layer.setAttribute("aria-hidden", "true");
+    document.body.append(layer);
+    const [from, to] = name === "Dark" ? ["-170vh", "100vh"] : ["100vh", "-170vh"];
+    const move = (start, end, duration, easing) => {
+      const translate = [`0 ${start}`, `0 ${end}`];
+      const moved = layer.animate({ translate }, { duration, easing, fill: "forwards" }).finished.catch(() => {});
+      return Promise.race([moved, new Promise((done) => setTimeout(done, duration + 200))]);
+    };
+    await move(from, "-35vh", 320, "cubic-bezier(0.45, 0, 0.75, 0.7)");
+    if (cover !== layer) return; // sudah diklik lagi
     await apply(name);
-  } finally {
-    layer.animate(
-      { clipPath: [`circle(${radius}px at ${x}px ${y}px)`, `circle(0 at ${x}px ${y}px)`] },
-      { duration: 560, easing: "cubic-bezier(0.5, 0, 0.2, 1)", fill: "forwards" },
-    ).finished.catch(() => {}).then(() => layer.remove());
-  }
+    await nextFrame();
+    move("-35vh", to, 520, "cubic-bezier(0.2, 0.45, 0.3, 1)").then(() => layer.remove());
+  } else await apply(name);
+  if (cover === layer) goal = null;
 }
 
 // Dicoba lagi sampai benar-benar tertutup, karena HP yang lambat bisa melewatkan klik pertama.
@@ -89,10 +88,8 @@ export default function ({ parentElement: root }) {
   };
   label(isDark());
   button.addEventListener("click", () => {
-    const done = switchTheme(button);
-    const asked = goal;
-    label(asked === "Dark");
-    done.finally(() => { if (goal === asked) goal = null; });
+    switchTheme();
+    label(goal === "Dark");
   }, { signal });
   // Tema juga bisa berubah dari pengaturan perangkat.
   const watcher = new MutationObserver(() => { if (!goal) label(isDark()); });

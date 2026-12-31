@@ -130,8 +130,10 @@
 /* Tombol Fork dan GitHub dari Streamlit Cloud menempati tempat yang sama. Tautan kodenya ada di kaki halaman. */
 [data-testid="stToolbarActions"] { display: none; }
 
-/* Pergantian tema: warna lama menyusut ke tombolnya. Klik tetap diterima. */
-.tirai-tema { position: fixed; z-index: 1000000; inset: 0; pointer-events: none; }
+/* Pergantian tema: warna baru melintas sambil menutup layar, tepi depannya bersinar. Klik tetap diterima. */
+.tirai-tema { position: fixed; z-index: 1000001; inset: 0 0 auto; height: 170vh; translate: 0 100vh; pointer-events: none; }
+.tirai-tema.fajar { background: linear-gradient(rgb(247 195 37 / 0), rgb(255 214 110 / 0.75) 9%, #fff 20%, #fff 80%, rgb(255 255 255 / 0)); }
+.tirai-tema.senja { translate: 0 -170vh; background: linear-gradient(rgb(16 18 22 / 0), #101216 20%, #101216 80%, rgb(58 52 98 / 0.75) 91%, rgb(58 52 98 / 0)); }
 
 /* Garis di bawah nama halaman tumbuh saat disentuh. */
 [data-testid="stTopNavLink"] { position: relative; }
