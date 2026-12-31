@@ -13,7 +13,7 @@ COPY requirements.txt requirements-api.txt ./
 RUN pip install --no-cache-dir -r requirements.txt -r requirements-api.txt
 
 COPY . .
-RUN useradd --create-home app
+RUN useradd --create-home --uid 1000 app
 USER app
 
 EXPOSE 8501
