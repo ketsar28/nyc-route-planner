@@ -9,7 +9,7 @@ const ROAD_SERVICE = "https://router.project-osrm.org/route/v1/driving/";
 const PLAY_SECONDS = 30;
 const FOLLOW_SECONDS = 260; // lebih pelan saat kamera berada di tingkat jalan
 const REVEAL_MS = 1500;
-const STREET = { zoom: 16.1, pitch: 63 };
+const STREET = { zoom: 16.3, pitch: 55 };
 const LIGHT_SLOT = 3; // kuning butuh angka gelap
 
 const TAXI = `<svg viewBox="0 0 120 56" width="46" aria-hidden="true"><path fill="#000" d="M18 2h12v52H18zM84 2h12v52H84z"/><path fill="#f7c325" stroke="#14161a" stroke-width="2" d="M14 7h82c14 0 21 9 21 21s-7 21-21 21H14C6 49 3 42 3 28S6 7 14 7z"/><path fill="#22262e" d="M74 12c9 0 13 6 13 16s-4 16-13 16l-6-5V17zM25 14l9 4v20l-9 4c-4-2-5-7-5-14s1-12 5-14z"/><path fill="#fff" d="M44 20h12v16H44z"/></svg>`;
@@ -146,6 +146,7 @@ function addMarker(state, node, at, popupContent) {
 function clearScene(state) {
   cancelAnimationFrame(state.frame);
   cancelAnimationFrame(state.intro);
+  if (state.following !== null) lighten(state, null);
   state.following = null;
   state.playing = false;
   state.abort?.abort();
@@ -315,13 +316,13 @@ function drawRoutes(state) {
   map.setPaintProperty("routes-edge", "line-color", state.theme === "dark" ? "#101216" : "#ffffff");
 
   state.stops = [];
-  data.routes.forEach((route) => route.visits.forEach((visit, i) => {
+  data.routes.forEach((route, index) => route.visits.forEach((visit, i) => {
     const node = element("button", `titik${dark(route)}`, i + 1);
     node.style.setProperty("--warna", colorOf(route));
     node.style.animationDelay = `${Math.round((visit.arrival / data.finish) * REVEAL_MS)}ms`;
     node.setAttribute("aria-label", `${visit.name}, kendaraan ${route.vehicle + 1}, tiba ${visit.clock}`);
-    addMarker(state, node, lngLat(visit.at), popup(library, visit.name, `Kendaraan ${route.vehicle + 1}, tiba ${visit.clock}`));
-    state.stops.push({ node, arrival: visit.arrival });
+    const marker = addMarker(state, node, lngLat(visit.at), popup(library, visit.name, `Kendaraan ${route.vehicle + 1}, tiba ${visit.clock}`));
+    state.stops.push({ node, marker, route: index, arrival: visit.arrival });
   }));
   data.skipped.forEach((stop) => {
     const node = element("button", "titik dilewati", "!");
@@ -405,10 +406,41 @@ function buildTimeline(state, colorOf) {
 
 /* ---------- Mengikuti satu kendaraan ---------- */
 
+// Saat kamera berputar, menata ulang nama jalan dan puluhan penanda adalah bagian terberat.
+// Keduanya disembunyikan selama mengikuti kendaraan, kecuali titik milik kendaraan itu.
+function lighten(state, index) {
+  const { map } = state;
+  const labels = state.labels ?? (map.getStyle()?.layers ?? [])
+    .filter((layer) => layer.type === "symbol" && layer.layout?.visibility !== "none").map((layer) => layer.id);
+  labels.filter((id) => map.getLayer(id)).forEach((id) => map.setLayoutProperty(id, "visibility", index === null ? "visible" : "none"));
+  state.labels = index === null ? null : labels;
+  state.stops.forEach((stop) => {
+    const wanted = index === null || stop.route === index;
+    if (wanted === !stop.away) return;
+    stop.away = !wanted;
+    stop.node.style.animationDelay = "0ms";
+    if (wanted) stop.marker.addTo(map);
+    else stop.marker.remove();
+  });
+  state.slow = 0;
+  state.sharp = Math.min(devicePixelRatio, 2);
+  map.setPixelRatio(state.sharp);
+}
+
+// Perangkat yang lambat mendapat gambar yang sedikit kurang tajam supaya tetap halus.
+function easeLoad(state, gap) {
+  state.slow = gap > 40 ? state.slow + 1 : Math.max(0, state.slow - 1);
+  if (state.slow < 20 || state.sharp <= 0.7) return;
+  state.sharp *= 0.75;
+  state.slow = 0;
+  state.map.setPixelRatio(state.sharp);
+}
+
 function follow(state, index) {
   state.touched = true;
   state.following = index;
   state.names.forEach((name, i) => name.setAttribute("aria-pressed", i === index));
+  lighten(state, index);
   if (index === null) {
     state.map.fitBounds(state.home, whole(state, calm() ? 0 : 1600));
     return;
@@ -483,6 +515,7 @@ function setPlaying(state, playing) {
   let last = performance.now();
   const tick = (now) => {
     const elapsed = Math.min(now - last, 100);
+    if (state.following !== null) easeLoad(state, now - last);
     const seconds = state.following === null ? PLAY_SECONDS : FOLLOW_SECONDS;
     setTime(state, state.time + (elapsed / 1000) * (state.data.finish / seconds));
     if (state.following !== null) moveCamera(state, elapsed);
@@ -545,6 +578,7 @@ async function createState(root, component) {
       dragRotate: false,
       pitchWithRotate: false,
       cooperativeGestures: true,
+      fadeDuration: 0,
       attributionControl: { compact: true },
       locale: {
         "CooperativeGesturesHandler.WindowsHelpText": "Tahan Ctrl sambil menggulir untuk memperbesar peta",
