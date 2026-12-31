@@ -10,9 +10,12 @@ _NUMBERS = component("angka")
 _BARS = component("grafik")
 
 
-def number_cards(items: list[dict], key: str) -> None:
-    """Kartu angka. Tiap isi: label, nilai, catatan, dan baik (ditonjolkan bila True)."""
-    _NUMBERS(key=key, data={"gaya": "kartu", "isi": items})
+def number_cards(items: list[dict], key: str, jump: int = 0) -> None:
+    """Kartu angka. Tiap isi: label, nilai, catatan, dan baik (ditonjolkan bila True).
+
+    Nilai `jump` yang baru menggulir layar ke kartu ini bila letaknya masih di bawah layar.
+    """
+    _NUMBERS(key=key, data={"gaya": "kartu", "isi": items, "lompat": jump})
 
 
 def big_number(value: str, note: str, key: str) -> None:

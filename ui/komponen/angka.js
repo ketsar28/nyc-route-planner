@@ -31,9 +31,13 @@ function spin(holder, text) {
   });
 }
 
+let jumped = 0;
+
 export default function ({ data, parentElement }) {
   const root = parentElement.querySelector(".angka");
   root.dataset.gaya = data.gaya;
+  // Ukuran huruf mengikuti angka terpanjang, supaya tidak ada yang terpotong di layar sempit.
+  root.style.setProperty("--terpanjang", Math.max(...data.isi.map((item) => item.nilai.length)));
   while (root.children.length > data.isi.length) root.lastChild.remove();
   data.isi.forEach((item, i) => {
     let box = root.children[i];
@@ -46,6 +50,13 @@ export default function ({ data, parentElement }) {
     box.querySelector(".label").textContent = item.label ?? "";
     box.querySelector("small").textContent = item.catatan ?? "";
     box.classList.toggle("baik", Boolean(item.baik));
+    box.style.setProperty("--panjang", item.nilai.length);
     spin(box.querySelector("strong"), item.nilai);
   });
+  // Di HP hasilnya ada di bawah pengaturan, jadi layar dibawa ke sana setelah tombolnya ditekan.
+  if (data.lompat && data.lompat !== jumped && root.getBoundingClientRect().top > innerHeight * 0.35) {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    root.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }
+  if (data.lompat) jumped = data.lompat;
 }
