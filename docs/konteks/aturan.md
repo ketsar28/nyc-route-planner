@@ -3,7 +3,8 @@
 ## Git
 
 - Satu commit untuk satu hal, dengan pesan singkat berbahasa Indonesia.
-- Penulis commit adalah pemilik repo, tanpa baris penulis bersama.
+- Penulis commit adalah pemilik repo, tanpa baris penulis bersama atau tanda "dibuat dengan".
+- Jangan menulis nama alat bantu pemrograman atau pembuatnya di kode, komentar, nama berkas, dokumentasi, maupun commit. Jangan membuat berkas aturan khusus satu alat. Aturan proyek cukup di folder ini.
 - Perbarui `README.md` bila fitur berubah.
 - Push ke `main` langsung merilis aplikasi, jadi jalankan semua tes lebih dulu.
 
@@ -26,3 +27,15 @@
 - Semua masukan ikut menjadi kunci cache.
 - Jangan memakai pickle di aplikasi.
 - Isi `riset/` adalah arsip penelitian dan tidak dipakai aplikasi.
+- Tes tidak memanggil layanan luar.
+
+## Data pengguna
+
+- Daftar titik bisa berisi nama dan alamat pelanggan. Jangan menyimpannya atau mencatatnya di log.
+- Mengirim titik milik pengguna ke layanan luar harus dengan pilihan yang jelas, dan mati sejak awal.
+
+## Cara bekerja
+
+- Jalankan tes sebelum menyatakan selesai, dan sebutkan apa yang belum diuji.
+- Tes performa menunggu persetujuan pemilik.
+- Tanyakan dulu untuk hal yang menghapus data, memakan biaya, atau membutuhkan akun pemilik. Selebihnya pilih yang wajar dan kerjakan.

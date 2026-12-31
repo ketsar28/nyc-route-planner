@@ -1,14 +1,48 @@
 # Konteks proyek NYC Route Planner
 
-Mulai dari sini bila baru pertama kali membuka proyek ini.
+Mulai dari sini bila baru pertama kali membuka proyek ini, atau melanjutkannya di percakapan baru dengan asisten pemrograman apa pun.
 
-Aplikasi ini menyusun rute armada di New York City dan memperkirakan durasi perjalanan dari catatan taksi. Dibuat dengan Streamlit, XGBoost, dan Google OR-Tools. Tidak ada database, login, maupun kunci rahasia.
+**Kalimat pembuka untuk percakapan baru:**
 
-| Berkas | Isi | Dibaca saat |
-|---|---|---|
-| [aturan.md](aturan.md) | Hal yang harus dijaga | Selalu |
-| [status.md](status.md) | Keadaan sekarang dan pekerjaan berikutnya | Selalu |
-| [02 · Arsitektur](../02-arsitektur.md) | Letak kode dan alasan di baliknya | Sebelum mengubah kode |
-| [07 · Panduan operasional](../07-panduan-operasional.md) | Rilis dan gangguan | Saat merilis |
+> Baca `docs/konteks/README.md`, `aturan.md`, dan `status.md`, lalu berkas lain yang disarankan tabel di README itu untuk pekerjaan ini. Ikuti aturannya. Setelah itu kerjakan: ...
 
-Perbarui `status.md` setiap selesai satu pekerjaan. Jangan menulis kata sandi atau data pribadi di sini.
+Kalimat siap salin lainnya ada di [contoh-permintaan.md](contoh-permintaan.md).
+
+## Proyek ini dalam satu paragraf
+
+Aplikasi web yang menyusun rute pengantaran untuk armada di New York City dan memperkirakan lama perjalanan antara dua tempat. Waktu tempuh berasal dari model XGBoost yang belajar dari catatan taksi 2016, dan rutenya disusun dengan Google OR-Tools. Tampilannya memakai Streamlit, tersedia juga REST API dengan FastAPI. Tidak ada database, login, maupun kunci rahasia. Alamatnya https://nyc-route-planner.streamlit.app, dan setiap push ke `main` langsung merilisnya.
+
+## Isi folder ini
+
+| Berkas | Isi |
+|---|---|
+| [aturan.md](aturan.md) | Hal yang harus dijaga |
+| [status.md](status.md) | Keadaan sekarang dan yang menunggu pemilik |
+| [kode.md](kode.md) | Letak kode, bentuk data, dan jebakan |
+| [pengetahuan.md](pengetahuan.md) | Istilah, data, angka, dan layanan luar |
+| [keahlian.md](keahlian.md) | Keahlian per jenis pekerjaan dan rujukan resminya |
+| [resep.md](resep.md) | Langkah untuk pekerjaan yang berulang |
+| [tampilan.md](tampilan.md) | Warna, susunan, dan gaya bahasa |
+| [rencana/](rencana/README.md) | Yang masih kurang, satu berkas per fitur |
+| [contoh-permintaan.md](contoh-permintaan.md) | Kalimat siap salin untuk memulai pekerjaan |
+
+## Yang dibaca menurut pekerjaan
+
+`aturan.md` dan `status.md` selalu dibaca. Tambahannya:
+
+| Pekerjaan | Baca juga |
+|---|---|
+| Fitur baru | Berkasnya di `rencana/`, `kode.md`, `resep.md` |
+| Aturan rute | `pengetahuan.md`, [04 · Penyusunan rute](../04-penyusunan-rute.md) |
+| Model atau data | `pengetahuan.md`, [03 · Model durasi](../03-model-durasi.md) |
+| Tampilan | `tampilan.md`, `kode.md` |
+| API | [05 · REST API](../05-api.md), `resep.md` |
+| Bug | `kode.md`, bagian jebakan |
+| Rilis atau gangguan | [07 · Panduan operasional](../07-panduan-operasional.md) |
+
+## Menjaga folder ini tetap benar
+
+- Perbarui `status.md` setiap selesai satu pekerjaan.
+- Keputusan baru dari pemilik ditulis di `aturan.md`, jebakan baru di `kode.md`.
+- Bila isi folder ini berbeda dengan kode, kode yang benar. Perbaiki dokumennya.
+- Jangan menulis kata sandi, token, atau data pribadi. Folder ini terbuka untuk umum.

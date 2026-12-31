@@ -75,7 +75,8 @@ Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, penutup
 | [05 · REST API](docs/05-api.md) | Akan menghubungkan sistem lain |
 | [06 · Pengujian](docs/06-pengujian.md) | Akan menjalankan atau menambah tes |
 | [07 · Panduan operasional](docs/07-panduan-operasional.md) | Akan merilis atau mengatasi gangguan |
-| [Konteks proyek](docs/konteks/README.md) | Baru pertama kali membuka proyek ini |
+| [Konteks proyek](docs/konteks/README.md) | Baru membuka proyek ini, atau akan melanjutkan pengembangannya |
+| [Rencana fitur](docs/konteks/rencana/README.md) | Ingin tahu yang masih kurang dan apa berikutnya |
 
 ## Sumber dan lisensi
 
