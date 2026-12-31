@@ -17,7 +17,7 @@ Tes browser membutuhkan Google Chrome, tanpa koneksi internet. Peta dasar digant
 |---|---|---|
 | `tests/unit/` dan `tests/api/` | 93 | Jarak, prediksi, pembacaan CSV, aturan rute, ekspor, serta jawaban dan penolakan API |
 | `tests/ui/` | 10 | Setiap halaman terbuka tanpa kesalahan dan pengaturannya bekerja |
-| `tests/browser/` | 19 | Menu, cerita dan adu cepat di Beranda, peta, pemutar, mode ikuti, tiga cara unggah, tautan pengaturan, dan lebar 320 piksel |
+| `tests/browser/` | 22 | Menu, cerita dan adu cepat di Beranda, peta, pemutar, mode ikuti, tiga cara unggah, tautan pengaturan, serta tampilan di HP, tablet, dan HP miring |
 
 Seluruhnya lolos pada 31 Desember 2026. Tes selain browser dijalankan di Python 3.11 dan 3.13, tes browser di Python 3.13.
 

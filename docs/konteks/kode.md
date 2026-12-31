@@ -57,6 +57,8 @@ Yang paling sering keliru: **node = nomor titik + 1**, karena node 0 adalah depo
 | Nilai `NaN` di permintaan API | Tidak bisa ditulis sebagai JSON dan menjadi galat 500. Nilai masukan tidak dikirim balik |
 | Animasi pada penanda peta memakai `transform` | MapLibre sudah memakainya untuk letak penanda. Pakai `scale` atau elemen di dalamnya |
 | Latar gambar pada elemen dengan `border-image` | Tertutup oleh `border-image`. Taruh gambarnya di `::before` |
+| Komponen berisi `display: flex` dengan `overflow: hidden` di layar sempit | Isinya menyusut dan terpotong. Beri `flex: none` pada isinya |
+| Menu tablet dilipat menjadi "2 more" | Streamlit menyisakan 200 piksel di kanan menu. Diatur di `ui/gaya.css` untuk lebar 768 sampai 860 |
 | Koordinat tertukar | MapLibre dan OSRM memakai `[lon, lat]`, sedangkan `planner/` memakai `[lat, lon]` |
 | Hari dimulai dari angka 1 | Di sini 0 = Senin dan 6 = Minggu, sama dengan pandas |
 | Tes browser gagal saat komputer sibuk | Peta bisa butuh 7 sampai 9 detik. Jangan menurunkan `WAIT` |

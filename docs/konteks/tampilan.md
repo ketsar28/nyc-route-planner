@@ -36,7 +36,10 @@ Ubah warna dasar di `.streamlit/config.toml`, bukan di CSS.
 ## Susunan
 
 - Lebar isi maksimal 1280 piksel.
-- Halaman kerja: pengaturan di kiri, hasil di kanan. Di HP pengaturan tampil lebih dulu.
+- Halaman kerja: pengaturan di kiri, hasil di kanan. Di tablet dan HP pengaturan tampil lebih dulu dalam dua kolom, lalu layar dibawa ke hasil setelah tombolnya ditekan.
+- Titik ubah susunan ada di `ui/gaya.css`: 1000 piksel untuk halaman rute, 900 untuk grafik, 640 untuk HP, dan tinggi 500 untuk HP miring.
+- Ukuran huruf angka mengikuti lebar kartunya, jadi angka tidak boleh terpotong.
+- Periksa perubahan pada 320, 390, 768, 844 x 390, 1024, dan 1280 piksel.
 - Pengaturan yang jarang dipakai masuk ke **Aturan lain**.
 - Halaman tidak boleh kosong saat pertama dibuka. Tampilkan contoh atau penjelasan langkah berikutnya.
 

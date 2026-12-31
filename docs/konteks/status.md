@@ -9,13 +9,14 @@ Diperbarui 31 Desember 2026.
 | Aplikasi | https://nyc-route-planner.streamlit.app, versi 2.1 |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
-| Tes | 103 tes utama dan 19 tes browser lolos |
+| Tes | 103 tes utama dan 22 tes browser lolos |
 
 ## Versi 2.1
 
 - Beranda baru: Manhattan 3D dari titik jemput taksi, cerita yang mengikuti gulir, dan adu cepat dengan cara manual.
 - Peta rute: rute menggambar dirinya, linimasa menyatu dengan pemutar, dan kamera bisa mengikuti kendaraan di antara gedung.
 - Angka bergulir, grafik yang bergerak halus, dan rekaman pencarian rute di Cara kerja.
+- Semua halaman menyesuaikan HP, HP miring, tablet, dan layar lebar.
 
 ## Versi 2
 

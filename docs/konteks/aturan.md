@@ -5,14 +5,14 @@
 - Satu commit untuk satu hal, dengan pesan singkat berbahasa Indonesia.
 - Penulis commit adalah pemilik repo, tanpa baris penulis bersama atau tanda "dibuat dengan".
 - Jangan menulis nama alat bantu pemrograman atau pembuatnya di kode, komentar, nama berkas, dokumentasi, maupun commit. Jangan membuat berkas aturan khusus satu alat. Aturan proyek cukup di folder ini.
-- Perbarui `README.md` bila fitur berubah.
+- Dokumentasi diperbarui di setiap perubahan, pada push yang sama: `README.md`, dokumen terkait di `docs/`, dan `status.md`. Paket atau layanan baru ditulis di [08 · Teknologi](../08-teknologi.md).
 - Push ke `main` langsung merilis aplikasi, jadi jalankan semua tes lebih dulu.
 
 ## Tampilan
 
 - Ikon dipakai sesedikit mungkin. Utamakan kata yang jelas.
 - Kuning taksi untuk hal utama, warna lain hanya untuk membedakan kendaraan. Warna satu kendaraan sama di peta, linimasa, dan jadwal.
-- Rapi pada lebar 320 piksel ke atas, terang maupun gelap.
+- Rapi pada lebar 320 piksel ke atas, termasuk tablet dan HP yang dimiringkan, terang maupun gelap.
 - Setiap tempat unggah bisa diklik, diseret ke mana saja di halaman, dan ditempel dengan Ctrl+V. Isinya bisa dilihat, diganti, dan dihapus.
 
 ## Tulisan

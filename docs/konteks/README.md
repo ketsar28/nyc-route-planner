@@ -1,6 +1,6 @@
 # Konteks proyek NYC Route Planner
 
-Mulai dari sini bila baru pertama kali membuka proyek ini, atau melanjutkannya di percakapan baru dengan asisten pemrograman apa pun.
+Mulai dari sini bila baru pertama kali membuka proyek ini, atau akan melanjutkannya.
 
 **Kalimat pembuka untuk percakapan baru:**
 
@@ -36,6 +36,7 @@ Aplikasi web yang menyusun rute pengantaran untuk armada di New York City dan me
 | Aturan rute | `pengetahuan.md`, [04 · Penyusunan rute](../04-penyusunan-rute.md) |
 | Model atau data | `pengetahuan.md`, [03 · Model durasi](../03-model-durasi.md) |
 | Tampilan | `tampilan.md`, `kode.md` |
+| Paket atau layanan baru | [08 · Teknologi](../08-teknologi.md) |
 | API | [05 · REST API](../05-api.md), `resep.md` |
 | Bug | `kode.md`, bagian jebakan |
 | Rilis atau gangguan | [07 · Panduan operasional](../07-panduan-operasional.md) |
