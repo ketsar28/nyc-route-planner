@@ -9,10 +9,13 @@ Gambaran besar dan alasan di balik susunannya ada di [02 · Arsitektur](../02-ar
 | Menu dan nama halaman | `nyc_app.py` |
 | Isi satu halaman | `app_pages/beranda.py`, `rute.py`, `durasi.py`, `cara_kerja.py` |
 | Warna dan huruf | `.streamlit/config.toml`, lalu `ui/gaya.css` |
-| Warna kendaraan | `VEHICLE_COLORS` di `ui/peta.py` **dan** `chartCategoricalColors` di `config.toml` |
-| Peta, penanda, pemutar | `ui/komponen/peta.js` dan `peta.css`, data dikirim dari `ui/peta.py` |
+| Warna kendaraan | `VEHICLE_COLORS` di `ui/peta.py`, dan `VEHICLES` di `ui/komponen/dasar.js` untuk Beranda dan Cara kerja |
+| Kota 3D, cerita, adu cepat | `ui/komponen/beranda.js`. Sudut kamera tiap bab ada di `SHOTS` |
+| Tulisan di Beranda | `ui/komponen/beranda.html` |
+| Kepala halaman dan menu | `.kepala` di `ui/gaya.css`, gambarnya `static/jalur.svg` |
+| Peta, penanda, pemutar, linimasa | `ui/komponen/peta.js` dan `peta.css`, data dikirim dari `ui/peta.py` |
 | Kotak unggah | `ui/komponen/unggah.js`, `ui/unggah.py` |
-| Grafik | `ui/grafik.py` |
+| Angka bergulir dan grafik | `ui/grafik.py`, `ui/komponen/angka.*`, `ui/komponen/grafik.*` |
 | Nama tempat dan zona | `planner/places.py` |
 | Kolom CSV yang diterima | `NAME_COLUMNS`, `LAT_COLUMNS`, `LON_COLUMNS` di `planner/stops.py` |
 | Batas jumlah titik | `MIN_STOPS`, `MAX_STOPS` di `planner/stops.py` |
@@ -52,6 +55,8 @@ Yang paling sering keliru: **node = nomor titik + 1**, karena node 0 adalah depo
 | Berkas `.js` di `static/` dipanggil lewat `<script src>` | Bisa dikirim sebagai teks biasa. `peta.js` memuatnya lewat blob |
 | Tujuan `seimbang` dengan banyak kendaraan dicari dari nol | Terjebak pada susunan yang kalah dari cara manual. Mulai dari rencana manual |
 | Nilai `NaN` di permintaan API | Tidak bisa ditulis sebagai JSON dan menjadi galat 500. Nilai masukan tidak dikirim balik |
+| Animasi pada penanda peta memakai `transform` | MapLibre sudah memakainya untuk letak penanda. Pakai `scale` atau elemen di dalamnya |
+| Latar gambar pada elemen dengan `border-image` | Tertutup oleh `border-image`. Taruh gambarnya di `::before` |
 | Koordinat tertukar | MapLibre dan OSRM memakai `[lon, lat]`, sedangkan `planner/` memakai `[lat, lon]` |
 | Hari dimulai dari angka 1 | Di sini 0 = Senin dan 6 = Minggu, sama dengan pandas |
 | Tes browser gagal saat komputer sibuk | Peta bisa butuh 7 sampai 9 detik. Jangan menurunkan `WAIT` |

@@ -4,16 +4,18 @@ Menyusun rute pengantaran untuk armada di New York City dan memperkirakan lama p
 
 **Coba langsung:** https://nyc-route-planner.streamlit.app
 
-![Halaman Rute armada dengan peta dan jadwal kendaraan](docs/gambar/rute.webp)
+![Beranda: Manhattan malam hari yang tersusun dari titik jemput taksi](docs/gambar/beranda.webp)
 
 ## Yang bisa dilakukan
 
 - **Menyusun rute armada.** Masukkan sampai 100 titik dan 8 kendaraan. Aplikasi membagi titik, mengurutkan kunjungan, lalu menampilkan jam tiba di setiap titik.
 - **Memakai titik sendiri.** Pilih berkas CSV, seret ke mana saja di halaman, atau tempel dengan Ctrl+V. Isinya bisa diperiksa, diubah, diganti, dan dihapus.
-- **Memutar perjalanan di peta.** Setiap kendaraan bergerak sesuai jadwalnya.
+- **Memutar perjalanan di peta.** Setiap kendaraan bergerak sesuai jadwalnya. Klik nama kendaraan untuk mengikutinya di antara gedung 3D.
 - **Membawa hasilnya.** Unduh jadwal dalam CSV atau buka rute di Google Maps.
 - **Memperkirakan durasi.** Pilih dua tempat, lihat durasi pada tiap jam dan faktor yang memengaruhinya.
 - **Memakai lewat API.** Perhitungan yang sama tersedia sebagai REST API.
+
+![Kamera mengikuti kendaraan di antara gedung Manhattan](docs/gambar/ikuti.webp)
 
 ## Menjalankan di komputer sendiri
 
@@ -55,14 +57,14 @@ Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, penutup
 |---|---|
 | `nyc_app.py` | Pintu masuk aplikasi web |
 | `app_pages/` | Empat halaman aplikasi |
-| `ui/` | Peta, grafik, unggah berkas, dan gaya tampilan |
+| `ui/` | Peta, animasi, grafik, unggah berkas, dan gaya tampilan |
 | `planner/` | Prediksi durasi dan penyusunan rute, tanpa ketergantungan pada tampilan |
 | `api/` | REST API |
 | `artifacts/` | Model, zona, dan titik contoh |
-| `static/` | Huruf, logo, gambar sampul, dan pustaka peta |
+| `static/` | Huruf, logo, data animasi, dan pustaka peta |
 | `tests/` | Unit test, API test, tes halaman, dan tes browser |
 | `riset/` | Notebook, laporan, dan artefak asli dari tahap penelitian |
-| `scripts/` | Konversi model dan pembuatan gambar sampul |
+| `scripts/` | Konversi model dan pembuatan data animasi |
 
 ## Dokumentasi
 

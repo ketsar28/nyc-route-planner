@@ -55,6 +55,7 @@ Di server sendiri, taruh Nginx atau Caddy di depannya untuk HTTPS. Aplikasi web 
 | Pesan kesalahan setelah rilis | Paket gagal dipasang atau versi Python terlalu lama | Buka **Manage app** di kanan bawah dan baca log |
 | Tampilan masih yang lama | Rilis belum selesai atau tersimpan di browser | Tunggu, lalu muat ulang dengan Ctrl+F5 |
 | Rute tampil tanpa gambar jalan | CARTO tidak terjangkau | Coba jaringan lain. Jadwal dan rute tetap benar |
+| Kota 3D di Beranda berganti gambar diam | Browser tanpa WebGL | Tidak perlu tindakan, isinya tetap lengkap |
 | Peta tidak tampil sama sekali | Browser tanpa WebGL | Coba browser lain. Jadwal tetap tersedia |
 | Rute berupa garis lurus | OSRM sedang sibuk atau pilihannya mati | Nyalakan **Gambar mengikuti jalan** atau coba lagi nanti |
 | Banyak titik dilewati | Jam kerja atau batas titik terlalu ketat | Tambah kendaraan atau longgarkan aturannya |

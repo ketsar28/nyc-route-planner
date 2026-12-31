@@ -1,6 +1,13 @@
 # Pedoman tampilan dan bahasa
 
-Kesan yang dicari: papan petunjuk transportasi New York. Tegas, bersih, dan langsung terbaca. Peta dan angka menjadi pusat perhatian, bukan hiasan.
+Kesan yang dicari: New York pada malam hari dan peta jalur keretanya. Modern, hidup, dan langsung terbaca. Pemilik menganggap halaman yang hanya berisi kotak dan teks terlalu statis, jadi setiap halaman punya satu bagian yang bergerak dan bisa dimainkan.
+
+| Halaman | Bagian yang hidup |
+|---|---|
+| Beranda | Kota 3D yang mengikuti gulir, dan adu cepat |
+| Rute armada | Rute yang menggambar dirinya, linimasa, dan kamera yang mengikuti kendaraan |
+| Durasi perjalanan | Taksi di peta, angka bergulir, dan batang jam yang bisa diklik |
+| Cara kerja | Rekaman pencarian rute |
 
 ## Warna
 
@@ -12,8 +19,9 @@ Kesan yang dicari: papan petunjuk transportasi New York. Tegas, bersih, dan lang
 | Garis | `#dcdfe4` | `#31353d` |
 | Tautan | `#1757ac` | `#84b9f3` |
 
-- Kuning taksi `#f7c325` hanya untuk tombol utama, logo, dan titik di sampul. Tulisan di atasnya selalu gelap.
-- Delapan warna kendaraan sudah diperiksa supaya bisa dibedakan, termasuk oleh orang dengan buta warna. Urutannya tetap. Kendaraan 1 selalu biru.
+- Menu dan kepala halaman selalu gelap `#0b0d11`, juga pada tema terang.
+- Kuning taksi `#f7c325` untuk tombol utama, logo, angka terpenting, dan cahaya kota. Tulisan di atasnya selalu gelap.
+- Delapan warna kendaraan sudah diperiksa supaya bisa dibedakan, termasuk oleh orang dengan buta warna. Urutannya tetap. Kendaraan 1 selalu biru. Di Beranda dan Cara kerja, kuning diganti merah muda supaya tidak menyatu dengan cahaya kota.
 - Warna tidak pernah menjadi satu-satunya pembeda. Selalu ada nomor kendaraan atau tulisan.
 
 Ubah warna dasar di `.streamlit/config.toml`, bukan di CSS.
@@ -21,7 +29,7 @@ Ubah warna dasar di `.streamlit/config.toml`, bukan di CSS.
 ## Huruf dan bentuk
 
 - Huruf: Archivo, disimpan di `static/`. Judul tebal dan rapat.
-- Sudut tombol dan kartu 10 piksel, sampul 20 piksel.
+- Sudut tombol 10 piksel, kartu 14 sampai 18 piksel.
 - Tanpa bayangan tebal, gradien, maupun emoji.
 - Ikon hampir tidak dipakai. Bila sebuah kata cukup jelas, pakai kata.
 
@@ -34,8 +42,10 @@ Ubah warna dasar di `.streamlit/config.toml`, bukan di CSS.
 
 ## Gerakan
 
-- Hanya untuk membantu memahami, seperti kendaraan yang bergerak di peta.
-- Berhenti bila pengguna mematikan animasi di perangkatnya.
+- Gerakan berasal dari datanya: rute, waktu, dan titik yang sebenarnya. Jangan menambah hiasan yang tidak ada artinya.
+- Halaman harus tetap cepat. Animasi hanya berjalan saat terlihat.
+- Berhenti bila pengguna mematikan animasi di perangkatnya, dan isinya tetap lengkap.
+- Kepala setiap halaman gelap dengan garis jalur kereta yang menggambar dirinya.
 
 ## Bahasa
 

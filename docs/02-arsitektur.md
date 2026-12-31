@@ -35,9 +35,13 @@ Kode di folder ini tidak boleh mengimpor Streamlit atau FastAPI.
 | Berkas | Tugas |
 |---|---|
 | `data.py` | Model dan hasil hitung yang disimpan di cache |
-| `peta.py`, `komponen/peta.*` | Peta rute dan peta perjalanan |
+| `peta.py`, `komponen/peta.*` | Peta rute, pemutar, linimasa, mode ikuti, dan peta perjalanan |
 | `unggah.py`, `komponen/unggah.*` | Kotak unggah: klik, seret, tempel |
-| `grafik.py` | Grafik Altair |
+| `grafik.py`, `komponen/angka.*`, `komponen/grafik.*` | Angka bergulir dan grafik batang |
+| `komponen/beranda.*` | Kota 3D, cerita, dan adu cepat |
+| `komponen/pencarian.*` | Rekaman pencarian rute di Cara kerja |
+| `komponen/dasar.js` | Fungsi bersama untuk animasi |
+| `komponen/__init__.py` | Mendaftarkan komponen dari berkas HTML, CSS, dan JS senama |
 | `tata_letak.py`, `gaya.css` | Judul halaman, kaki halaman, dan gaya |
 
 Warna dan huruf dasar diatur di `.streamlit/config.toml`. `gaya.css` hanya untuk hal yang tidak bisa diatur dari sana.
@@ -60,3 +64,10 @@ Warna dan huruf dasar diatur di `.streamlit/config.toml`. `gaya.css` hanya untuk
 | Pustaka peta disimpan di `static/` | Tidak bergantung pada CDN, versinya tidak berubah sendiri |
 | `xgboost-cpu`, bukan `xgboost` | Jauh lebih kecil karena tanpa pustaka GPU |
 | Bentuk jalan diambil dari browser | Server tidak menunggu layanan luar |
+| Kota 3D ditulis dengan WebGL langsung, tanpa pustaka | Hanya menggambar titik dan garis, jadi tidak perlu menambah ratusan kilobyte |
+| Rute di Beranda dan rekaman pencarian dihitung lebih dulu | Halaman pertama terbuka cepat dan hasilnya selalu sama |
+| Animasi berhenti saat tidak terlihat | Menghemat baterai. Ketajaman kota 3D juga turun sendiri di perangkat yang lambat |
+
+## Data animasi
+
+`scripts/buat_data_beranda.py` membuat `kota.bin`, `beranda.json`, `pencarian.json`, dan `sampul.webp` di `static/`. Jalankan lagi setelah model atau cara penyusunan rute berubah. Bentuk jalannya diambil dari OSRM, jadi skrip ini butuh internet.

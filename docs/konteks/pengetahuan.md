@@ -40,7 +40,7 @@ Masalahnya dikenal sebagai *Vehicle Routing Problem* (VRP). Dengan jendela waktu
 | 198.520 perjalanan | Jumlah baris saat pelatihan zona, tersimpan di `kmeans_model.pkl` |
 | Galat 2,9 menit, RMSLE 0,31, R² 0,79 | Percobaan di notebook dengan 1,45 juta perjalanan, **bukan** model di aplikasi |
 | 24 sampai 36% lebih cepat (50 titik, 4 kendaraan) | Percobaan dengan titik acak, dibandingkan cara manual |
-| 2 jam 48 menit dibanding 3 jam 47 menit | Contoh di Beranda, tersimpan di `artifacts/cover.json` |
+| 2 jam 48 menit dibanding 3 jam 47 menit | Contoh di Beranda, tersimpan di `static/beranda.json` |
 
 Semua penghematan adalah perkiraan model, bukan hasil pengantaran sungguhan. Jangan menulis "jutaan data" atau "akurat" tanpa ukuran.
 

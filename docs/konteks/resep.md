@@ -18,6 +18,13 @@ streamlit run nyc_app.py          # http://localhost:8501
 3. Tambahkan tes di `tests/ui/test_halaman.py`, dan alamatnya di `test_tidak_melebar_di_hp`.
 4. Tambahkan ke [01 · Fitur](../01-fitur.md).
 
+## Menambah komponen beranimasi
+
+1. Buat `nama.html`, `nama.css`, dan `nama.js` di `ui/komponen/`, lalu daftarkan dengan `component("nama")`.
+2. Pakai `animateWhileVisible` dari `dasar.js`, supaya animasinya berhenti saat tidak terlihat.
+3. Sediakan tampilan diam yang lengkap untuk pengguna yang mematikan animasi, dan uji dengan `emulate_media(reduced_motion="reduce")`.
+4. Bersihkan semua pendengar kejadian saat komponen dilepas. Contohnya `AbortController` di `pencarian.js`.
+
 ## Menambah aturan rute
 
 1. Tambahkan kolom di `Settings` pada `planner/optimizer.py`, dengan nilai awal yang tidak mengubah hasil lama.
@@ -56,7 +63,7 @@ Langkah pelatihannya ada di [03 · Model durasi](../03-model-durasi.md#melatih-u
 2. `ZONE_NAMES` di `planner/places.py`, bila letak zonanya berubah.
 3. `LOG_ERROR` di `planner/predictor.py`.
 4. `tests/unit/acuan_prediksi.json`.
-5. Gambar sampul dan angka Beranda: `python scripts/buat_gambar_sampul.py`.
+5. Data animasi dan angka Beranda: `python scripts/buat_data_beranda.py`.
 6. Angka di halaman Cara kerja, README, dan [pengetahuan.md](pengetahuan.md).
 
 ## Memperbaiki bug

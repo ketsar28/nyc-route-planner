@@ -4,7 +4,13 @@ Aplikasi punya empat halaman. Tampilan terang atau gelap mengikuti pengaturan pe
 
 ## Beranda
 
-Menjelaskan kegunaan aplikasi lewat satu contoh nyata. Gambar Manhattan di sampul tersusun dari titik jemput taksi yang asli.
+![Beranda](gambar/beranda.webp)
+
+- **Kota dari titik taksi.** Setiap cahaya adalah satu lokasi jemput taksi yang asli. Makin ramai tempatnya, makin tinggi menaranya.
+- **Cerita saat digulir.** Satu contoh nyata diperlihatkan dari titik yang tersebar sampai kendaraannya berjalan.
+- **Adu cepat.** Rute cara manual dan rute perencana berjalan bersamaan untuk 2, 4, atau 6 kendaraan.
+
+Rute di Beranda sudah dihitung sebelumnya, jadi tidak membebani server.
 
 ## Rute armada
 
@@ -56,8 +62,9 @@ Empat pengaturan terakhir ada di dalam **Aturan lain**.
 ### 3. Baca hasilnya
 
 - **Empat angka utama**: waktu selesai, waktu di jalan, kendaraan terpakai, dan titik terlayani. Persentasenya dibandingkan dengan [cara manual](04-penyusunan-rute.md#pembanding-cara-manual).
-- **Peta**: tekan Putar untuk melihat kendaraan bergerak, atau klik titik untuk melihat jam tibanya.
-- **Linimasa armada**: batang berarti di jalan, celah berarti bongkar.
+- **Peta**: rute digambar satu per satu, lalu perjalanannya diputar otomatis. Tekan Jeda untuk berhenti, atau klik titik untuk melihat jam tibanya.
+- **Linimasa** di bawah peta: batang berarti di jalan, celah berarti bongkar. Geser untuk melompat ke jam lain.
+- **Ikuti kendaraan**: klik nama kendaraan di linimasa. Kamera turun ke jalan dan mengikutinya di antara gedung. Klik sekali lagi untuk kembali.
 - **Jadwal per kendaraan**: bisa diunduh sebagai CSV atau dibuka di Google Maps. Rute panjang dipecah menjadi beberapa tautan karena Google Maps membatasi jumlah titik.
 
 Titik yang tidak muat dalam aturan disebutkan namanya, dan titik lainnya tetap dijadwalkan.
@@ -78,11 +85,15 @@ Pilihan **Gambar mengikuti jalan** mengirim koordinat ke layanan publik OSRM unt
 2. Pilih hari dan jam berangkat.
 3. Lihat perkiraan durasi beserta rentang wajarnya.
 
-Grafik kiri menunjukkan durasi bila berangkat pada jam lain. Grafik kanan menunjukkan faktor yang membuat perjalanan lebih lama atau lebih cepat daripada perjalanan taksi rata-rata.
+Grafik kiri menunjukkan durasi bila berangkat pada jam lain. Klik batangnya untuk memilih jam itu. Grafik kanan menunjukkan faktor yang membuat perjalanan lebih lama atau lebih cepat daripada perjalanan taksi rata-rata.
 
 ## Cara kerja
 
-Menjelaskan asal data, akurasi, dan hal yang belum diperhitungkan.
+Menjelaskan asal data, akurasi, dan hal yang belum diperhitungkan. Di bagian atas ada rekaman pencarian rute yang sebenarnya, dari susunan awal sampai yang terbaik. Rekamannya bisa diputar atau digeser per langkah.
+
+## Animasi
+
+Bila pengaturan "kurangi gerakan" di perangkat menyala, semua animasi berhenti dan isinya langsung tampil lengkap. Peta tetap bisa diputar dengan menekan tombolnya.
 
 ## Membagikan pengaturan
 

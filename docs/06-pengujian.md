@@ -15,11 +15,11 @@ Tes browser membutuhkan Google Chrome, tanpa koneksi internet. Peta dasar digant
 
 | Folder | Jumlah | Yang dipastikan |
 |---|---|---|
-| `tests/unit/` dan `tests/api/` | 92 | Jarak, prediksi, pembacaan CSV, aturan rute, ekspor, serta jawaban dan penolakan API |
+| `tests/unit/` dan `tests/api/` | 93 | Jarak, prediksi, pembacaan CSV, aturan rute, ekspor, serta jawaban dan penolakan API |
 | `tests/ui/` | 10 | Setiap halaman terbuka tanpa kesalahan dan pengaturannya bekerja |
-| `tests/browser/` | 14 | Menu, peta, pemutar, tiga cara unggah, tautan pengaturan, dan lebar 320 piksel |
+| `tests/browser/` | 19 | Menu, cerita dan adu cepat di Beranda, peta, pemutar, mode ikuti, tiga cara unggah, tautan pengaturan, dan lebar 320 piksel |
 
-Seluruhnya lolos pada 28 Desember 2026. Tes selain browser dijalankan di Python 3.11 dan 3.13, tes browser di Python 3.13.
+Seluruhnya lolos pada 31 Desember 2026. Tes selain browser dijalankan di Python 3.11 dan 3.13, tes browser di Python 3.13.
 
 GitHub menjalankan semuanya, ditambah pemeriksaan Docker Compose, pada setiap push lewat `.github/workflows/uji.yml`.
 
@@ -37,7 +37,7 @@ Belum dibuat, sengaja ditunda. Yang perlu diukur nanti: lama membuka halaman per
 ## Pemeriksaan manual sebelum rilis
 
 1. Buka keempat halaman pada tampilan terang dan gelap.
-2. Di Rute armada, tekan Putar lalu klik satu titik.
+2. Di Rute armada, klik nama satu kendaraan. Kamera harus mengikutinya di antara gedung, dan kembali saat diklik lagi.
 3. Unggah `contoh-titik.csv`, ubah satu baris, lalu susun rutenya.
 4. Unduh jadwal dan buka tautan Google Maps.
 5. Ulangi langkah 1 di HP.
