@@ -4,14 +4,15 @@
 
 | Bagian | Alamat |
 |---|---|
-| Aplikasi | https://nyc-route-planner.streamlit.app |
+| Aplikasi | https://rute.ketsarali.my.id, di server sendiri |
+| Cadangan | https://nyc-route-planner.streamlit.app, mengikuti branch `main` |
 | Halaman pengenalan | https://ketsar28.github.io/nyc-route-planner/ setelah GitHub Pages dinyalakan |
 | Kode | https://github.com/ketsar28/nyc-route-planner |
 | Pengelolaan aplikasi | https://share.streamlit.io |
 
 ## Merilis perubahan
 
-Streamlit Community Cloud mengikuti branch `main`. Setiap push langsung dirilis.
+Alamat cadangan di Streamlit Community Cloud mengikuti branch `main`, jadi setiap push langsung dirilis di sana. Alamat utama dirilis dengan tanda versi, lihat [Server sendiri](#server-sendiri).
 
 ```bash
 pytest
@@ -69,7 +70,7 @@ Keduanya hanya bisa dibuka dari komputer yang sama. Untuk server, ikuti bagian b
 
 ## Server sendiri
 
-Aplikasi berada di folder `~/nyc-route-planner`, di port 3300 yang hanya bisa diakses Nginx. Image dibuat dan diuji di GitHub, lalu server tinggal mengunduhnya.
+Aplikasi berada di folder `~/nyc-route-planner`, di port 3400 yang hanya bisa diakses Nginx. Image dibuat dan diuji di GitHub, lalu server tinggal mengunduhnya.
 
 **Merilis versi baru:**
 

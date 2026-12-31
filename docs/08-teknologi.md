@@ -15,7 +15,7 @@ Semua yang dipakai proyek ini, untuk apa, dan di mana letaknya. Versi di tabel a
 | Berkas unduhan | openpyxl, fpdf2, segno |
 | Animasi | WebGL, Canvas 2D, SVG, dan CSS |
 | Pengujian | pytest dan Playwright |
-| Rilis | Streamlit Community Cloud, Docker, GitHub Actions |
+| Rilis | Docker dan Nginx di server sendiri, Streamlit Community Cloud sebagai cadangan, GitHub Actions |
 
 Proyek ini tidak memakai database, login, maupun kunci rahasia.
 

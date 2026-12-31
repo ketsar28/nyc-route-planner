@@ -2,7 +2,7 @@
 
 Menyusun rute pengantaran untuk armada di New York City dan memperkirakan lama perjalanan antara dua tempat, berdasarkan catatan perjalanan taksi kota.
 
-**Coba langsung:** https://nyc-route-planner.streamlit.app
+**Coba langsung:** https://rute.ketsarali.my.id
 
 ![Beranda: Manhattan malam hari yang tersusun dari titik jemput taksi](docs/gambar/beranda.webp)
 

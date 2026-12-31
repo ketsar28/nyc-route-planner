@@ -20,7 +20,7 @@ from string import Template
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE, OUTPUT = ROOT / "situs", ROOT / "situs" / "hasil"
 SITE = "https://ketsar28.github.io/nyc-route-planner/"
-APP = "https://nyc-route-planner.streamlit.app"
+APP = "https://rute.ketsarali.my.id"
 REPO = "https://github.com/ketsar28/nyc-route-planner"
 FLEET = "4"
 COLORS = ("#338ced", "#e76624", "#00a888", "#e24d8b")

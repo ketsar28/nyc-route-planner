@@ -6,7 +6,8 @@ Diperbarui 31 Desember 2026.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://nyc-route-planner.streamlit.app, versi 2.2 |
+| Aplikasi | https://rute.ketsarali.my.id, versi 2.3 di server sendiri |
+| Cadangan | https://nyc-route-planner.streamlit.app |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Model | Dilatih ulang 31 Desember 2026, akurasinya diukur pada 216 ribu perjalanan |
@@ -15,7 +16,7 @@ Diperbarui 31 Desember 2026.
 ## Versi 2.3
 
 - **Keamanan** diperiksa menyeluruh. Batas ukuran kini diperiksa di server, berkas yang memberatkan ditolak, dan pencarian rute bersamaan dibatasi. Lihat [09 · Keamanan](../09-keamanan.md).
-- **Rilis ke server sendiri** dengan Docker dan Nginx.
+- **Rilis ke server sendiri** dengan Docker dan Nginx. Streamlit Cloud tetap menjadi cadangan.
 
 - **Tombol tema** terang dan gelap di menu atas, berlaku di semua halaman.
 - **Tabel jadwal** diperbaiki. Judul kolomnya sebelumnya tidak terbaca pada tema gelap.
@@ -53,7 +54,6 @@ Diperbarui 31 Desember 2026.
 - **Hugging Face:** salinan aplikasi di sana tidak berjalan. Perbaiki atau hapus.
 - **GitHub Pages:** nyalakan supaya halaman pengenalan bisa dirilis, lalu daftarkan ke Search Console. Langkahnya di [07 · Panduan operasional](../07-panduan-operasional.md#halaman-pengenalan-dan-mesin-pencari).
 - **Tes performa:** ditunda sampai ada persetujuan.
-- **Tempat menjalankan:** tetap di Streamlit Cloud atau pindah ke server sendiri.
 
 ## Berikutnya
 

@@ -80,4 +80,4 @@ Langkah pelatihannya ada di [03 · Model durasi](../03-model-durasi.md#melatih-u
 - [ ] README, dokumen terkait, dan [status.md](status.md) sudah sesuai.
 - [ ] Tidak ada kata sandi, token, atau data pribadi.
 - [ ] Di-commit per pekerjaan lalu di-push ke `main`.
-- [ ] Hasil GitHub Actions hijau dan https://nyc-route-planner.streamlit.app terbuka dengan benar.
+- [ ] Hasil GitHub Actions hijau serta https://rute.ketsarali.my.id dan https://nyc-route-planner.streamlit.app terbuka dengan benar.
