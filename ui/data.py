@@ -1,12 +1,10 @@
 """Data dan perhitungan yang disimpan di cache Streamlit."""
 
-import json
-
 import pandas as pd
 import streamlit as st
 
 from planner.optimizer import Settings
-from planner.predictor import ARTIFACTS, DurationPredictor
+from planner.predictor import DurationPredictor
 from planner.service import RoutePlan, plan_routes
 from planner.stops import load_pool
 
@@ -19,11 +17,6 @@ def predictor() -> DurationPredictor:
 @st.cache_resource(show_spinner=False)
 def pool() -> pd.DataFrame:
     return load_pool()
-
-
-@st.cache_data(show_spinner=False)
-def cover() -> dict:
-    return json.loads((ARTIFACTS / "cover.json").read_text(encoding="utf-8"))
 
 
 # Semua masukan ikut menjadi kunci cache, termasuk isi daftar titik. Aplikasi lama

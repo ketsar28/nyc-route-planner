@@ -1,0 +1,38 @@
+<div class="beranda">
+  <div class="cerita">
+    <div class="latar"><div class="panggung"><canvas role="img" aria-label="Manhattan pada malam hari, tersusun dari titik jemput taksi, dengan empat kendaraan yang bergerak di jalannya"></canvas></div></div>
+    <section class="pembuka">
+      <h1>Rute armada New York yang lebih cepat selesai</h1>
+      <p>Masukkan titik pengantaran dan jumlah kendaraan. Lama tiap perjalanan diperkirakan dari catatan taksi kota, lalu urutan kunjungannya disusun untuk Anda.</p>
+      <div class="tombol"><a class="utama" href="rute" data-buka="rute">Susun rute</a><a href="durasi" data-buka="durasi">Cek durasi perjalanan</a></div>
+      <small>Setiap cahaya adalah satu lokasi jemput taksi pada 2016. Makin tinggi menaranya, makin ramai tempatnya.</small>
+    </section>
+    <section class="bab"><div class="muncul"><h2>Lima puluh titik, empat kendaraan</h2>
+      <p>Titik-titik putih ini harus didatangi hari Selasa. Semua kendaraan berangkat dari Penn Station pukul 09.00.</p></div></section>
+    <section class="bab"><div class="muncul"><h2>Semua kemungkinan jalan dihitung</h2>
+      <p>Ada <span data-isi="pasang">2.550</span> perjalanan di antara titik-titik itu. Model yang belajar dari catatan taksi memperkirakan lamanya satu per satu.</p></div></section>
+    <section class="bab"><div class="muncul"><h2>Titik dibagi, lalu diurutkan</h2>
+      <p>Setiap warna adalah satu kendaraan. Bebannya dibagi supaya semuanya kembali hampir bersamaan.</p></div></section>
+    <section class="bab"><div class="muncul"><output class="jam-hidup">09.00</output><h2>Selesai pukul <span data-isi="selesai">11.48</span></h2>
+      <p>Dengan cara manual, titik yang sama baru selesai pukul <span data-isi="manual">12.47</span>.</p></div></section>
+  </div>
+
+  <section class="adu">
+    <div class="kepala-adu"><div><h2>Adu cepat dengan cara manual</h2>
+      <p>Kiri membagi wilayah lalu selalu menuju titik terdekat. Kanan memakai perencana ini. Titik dan jam berangkatnya sama.</p></div>
+      <div class="pilihan" role="group" aria-label="Jumlah kendaraan">
+        <button type="button" data-armada="2">2 kendaraan</button><button type="button" data-armada="4">4 kendaraan</button><button type="button" data-armada="6">6 kendaraan</button>
+      </div></div>
+    <div class="papan">
+      <figure data-cara="manual"><figcaption><span>Cara manual</span><output>09.00</output></figcaption><canvas role="img" aria-label="Peta rute cara manual"></canvas><div class="batang"><i></i></div></figure>
+      <figure data-cara="perencana"><figcaption><span>Dengan perencana</span><output>09.00</output></figcaption><canvas role="img" aria-label="Peta rute dari perencana"></canvas><div class="batang"><i></i></div></figure>
+    </div>
+    <div class="hasil-adu"><p class="putusan" role="status"></p><button type="button" class="ulangi">Putar ulang</button></div>
+  </section>
+
+  <section class="ajakan muncul">
+    <div><h2>Punya daftar titik sendiri?</h2><p>Seret berkas CSV-nya ke halaman, atau tempel langsung dari Excel. Jadwalnya jadi dalam hitungan detik.</p>
+      <div class="tombol"><a class="gelap" href="rute" data-buka="rute">Susun rute saya</a></div></div>
+    <div class="jalan" aria-hidden="true"><svg class="taksi" viewBox="0 0 120 56"><rect x="16" y="2" width="16" height="7" rx="3"/><rect x="82" y="2" width="16" height="7" rx="3"/><rect x="16" y="47" width="16" height="7" rx="3"/><rect x="82" y="47" width="16" height="7" rx="3"/><path class="badan" d="M14 7h82c14 0 21 9 21 21s-7 21-21 21H14C6 49 3 42 3 28S6 7 14 7z"/><path class="kaca" d="M74 12c9 0 13 6 13 16s-4 16-13 16l-6-5V17zM25 14l9 4v20l-9 4c-4-2-5-7-5-14s1-12 5-14zM38 11h26l-3 4H41zM38 45h26l-3-4H41z"/><rect class="lampu" x="44" y="20" width="12" height="16" rx="2.5"/><path class="sorot" d="M116 14l3 4v4l-5-3zM116 42l3-4v-4l-5 3z"/></svg></div>
+  </section>
+</div>
