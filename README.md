@@ -47,6 +47,19 @@ docker compose up --build
 
 Pada contoh di Beranda, armada selesai dalam 2 jam 48 menit, sedangkan cara manual butuh 3 jam 47 menit. Hasil untuk titik lain bisa berbeda.
 
+## Teknologi
+
+| Bagian | Dibuat dengan |
+|---|---|
+| Aplikasi web | Python, Streamlit, JavaScript, CSS |
+| Prediksi durasi | XGBoost |
+| Penyusunan rute | Google OR-Tools |
+| Peta dan animasi | MapLibre GL, WebGL, Canvas, OpenStreetMap, CARTO, OSRM |
+| REST API | FastAPI |
+| Pengujian dan rilis | pytest, Playwright, Ruff, Docker, GitHub Actions, Streamlit Community Cloud |
+
+Daftar lengkap beserta versi dan letaknya ada di [08 · Teknologi](docs/08-teknologi.md).
+
 ## Batasannya
 
 Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, penutupan jalan, dan janji jam antar belum diperhitungkan. Penjelasan lengkapnya ada di [Model durasi](docs/03-model-durasi.md).
@@ -77,6 +90,7 @@ Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, penutup
 | [05 · REST API](docs/05-api.md) | Akan menghubungkan sistem lain |
 | [06 · Pengujian](docs/06-pengujian.md) | Akan menjalankan atau menambah tes |
 | [07 · Panduan operasional](docs/07-panduan-operasional.md) | Akan merilis atau mengatasi gangguan |
+| [08 · Teknologi](docs/08-teknologi.md) | Ingin tahu semua teknologi yang dipakai dan fungsinya |
 | [Konteks proyek](docs/konteks/README.md) | Baru membuka proyek ini, atau akan melanjutkan pengembangannya |
 | [Rencana fitur](docs/konteks/rencana/README.md) | Ingin tahu yang masih kurang dan apa berikutnya |
 

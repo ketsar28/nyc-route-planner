@@ -1,0 +1,98 @@
+# 08 · Teknologi
+
+Semua yang dipakai proyek ini, untuk apa, dan di mana letaknya. Versi di tabel adalah yang terpasang saat diuji pada 31 Desember 2026. Batas versi yang diizinkan ada di berkas `requirements`.
+
+## Ringkasan
+
+| Lapisan | Teknologi |
+|---|---|
+| Bahasa | Python 3.11 ke atas, JavaScript, CSS, HTML |
+| Aplikasi web | Streamlit |
+| REST API | FastAPI dan Uvicorn |
+| Prediksi durasi | XGBoost |
+| Penyusunan rute | Google OR-Tools |
+| Peta | MapLibre GL, OpenStreetMap, CARTO, OSRM |
+| Animasi | WebGL, Canvas 2D, SVG, dan CSS |
+| Pengujian | pytest dan Playwright |
+| Rilis | Streamlit Community Cloud, Docker, GitHub Actions |
+
+Proyek ini tidak memakai database, login, maupun kunci rahasia.
+
+## Python di aplikasi
+
+| Paket | Versi | Dipakai untuk | Letak |
+|---|---|---|---|
+| Streamlit | 1.69 | Halaman, menu, formulir, tabel, dan cache | `nyc_app.py`, `app_pages/`, `ui/` |
+| XGBoost (`xgboost-cpu`) | 3.5 | Memperkirakan lama perjalanan | `planner/predictor.py` |
+| OR-Tools | 9.15 | Membagi dan mengurutkan titik | `planner/optimizer.py` |
+| NumPy | 2.5 | Hitungan jarak dan matriks waktu | `planner/` |
+| pandas | 3.1 | Membaca CSV dan menyusun jadwal | `planner/stops.py`, `planner/export.py` |
+| PyArrow | 26.0 | Membaca data titik contoh berformat Parquet | `artifacts/customer_pool.parquet` |
+| FastAPI | 0.169 | Alamat API, pemeriksaan masukan, dan dokumentasi otomatis | `api/main.py` |
+| Pydantic | 2.14 | Bentuk data masuk dan keluar API, terpasang bersama FastAPI | `api/schemas.py` |
+| Uvicorn | 0.58 | Server untuk API | `compose.yaml` |
+
+## Di browser
+
+Komponen beranimasi ditulis langsung dengan JavaScript, tanpa React, tanpa npm, dan tanpa tahap build. Semuanya didaftarkan lewat Streamlit Custom Components v2.
+
+| Teknologi | Dipakai untuk | Letak |
+|---|---|---|
+| MapLibre GL 5.24.2 | Peta interaktif dan gedung 3D | `static/maplibre-gl.js`, `ui/komponen/peta.js` |
+| WebGL | Kota 3D di Beranda, ditulis tanpa pustaka tambahan | `ui/komponen/beranda.js` |
+| Canvas 2D | Adu cepat dan rekaman pencarian rute | `ui/komponen/beranda.js`, `ui/komponen/pencarian.js` |
+| SVG | Logo dan garis jalur kereta di kepala halaman | `static/*.svg` |
+| Shadow DOM | Gaya komponen tidak bercampur dengan gaya halaman | `ui/komponen/` |
+| CSS Grid dan container query | Susunan yang menyesuaikan lebar layar | `ui/gaya.css`, `ui/komponen/*.css` |
+| IntersectionObserver dan ResizeObserver | Animasi berhenti saat tidak terlihat, dan ukuran mengikuti layar | `ui/komponen/dasar.js`, `ui/komponen/beranda.js` |
+| Huruf Archivo | Seluruh tulisan, disimpan sendiri supaya tidak memanggil server lain | `static/archivo.woff2` |
+
+## Layanan luar
+
+| Layanan | Dipakai untuk | Kunci akses |
+|---|---|---|
+| OpenStreetMap dan CARTO | Gambar peta terang dan gelap | Tidak perlu |
+| OSRM, server publik | Bentuk jalan pada garis rute | Tidak perlu |
+| Google Maps | Tautan navigasi, hanya saat diklik | Tidak perlu |
+
+Yang terjadi bila layanannya mati dijelaskan di [pengetahuan dasar](konteks/pengetahuan.md#layanan-luar).
+
+## Data dan model
+
+| Berkas | Format | Isi |
+|---|---|---|
+| `artifacts/duration_model.ubj` | UBJSON | Model XGBoost |
+| `artifacts/zone_centers.json` | JSON | Pusat 15 zona hasil K-Means |
+| `artifacts/customer_pool.parquet` | Parquet | Kumpulan titik untuk contoh |
+| `static/kota.bin` | Bilangan biner 16 bit | Titik kota 3D |
+| `static/beranda.json`, `static/pencarian.json` | JSON | Rute untuk Beranda dan rekaman pencarian |
+
+Model disimpan sebagai UBJSON, bukan pickle, karena pickle bisa menjalankan kode saat dibuka dan mudah rusak saat versi paket berubah.
+
+## Pengujian dan kualitas kode
+
+| Alat | Versi | Dipakai untuk |
+|---|---|---|
+| pytest | 9.2 | Menjalankan semua tes |
+| pytest-xdist | 3.9 | Menjalankan tes secara bersamaan |
+| Streamlit AppTest | bersama Streamlit | Tes halaman tanpa browser |
+| HTTPX | 0.29 | Tes API |
+| Playwright | 1.66 | Tes di Google Chrome |
+| Ruff | 0.17 | Memeriksa dan merapikan kode Python |
+
+## Rilis dan server
+
+| Alat | Dipakai untuk | Letak |
+|---|---|---|
+| Streamlit Community Cloud | Menjalankan aplikasi web, terbarui setiap push ke `main` | `requirements.txt` |
+| Docker dan Docker Compose | Menjalankan aplikasi web dan API di komputer atau server sendiri | `Dockerfile`, `compose.yaml` |
+| GitHub Actions | Tes otomatis pada setiap push | `.github/workflows/uji.yml` |
+| Procfile | Perintah mulai untuk layanan sejenis Heroku | `Procfile` |
+
+## Tahap penelitian
+
+Hanya dipakai di folder `riset/`, tidak dipasang bersama aplikasi: scikit-learn (K-Means dan pembagian data), LightGBM sebagai pembanding, SHAP untuk membaca pengaruh faktor, Matplotlib dan Seaborn untuk grafik, serta Jupyter Notebook.
+
+## Memperbarui dokumen ini
+
+Setiap paket, pustaka, atau layanan yang ditambah atau dihapus ditulis di sini pada perubahan yang sama. Lihat versi yang terpasang dengan `pip list`.
