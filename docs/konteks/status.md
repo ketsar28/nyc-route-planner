@@ -6,18 +6,22 @@ Diperbarui 31 Desember 2026.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://rute.ketsarali.my.id, versi 2.3 di server sendiri |
+| Aplikasi | https://rute.ketsarali.my.id, versi 2.4 di server sendiri |
 | Cadangan | https://nyc-route-planner.streamlit.app |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Model | Dilatih ulang 31 Desember 2026, akurasinya diukur pada 216 ribu perjalanan |
-| Tes | 174 tes utama dan 36 tes browser lolos |
+| Tes | 174 tes utama dan 42 tes browser lolos |
+
+## Versi 2.4
+
+- **Tombol tema** bekerja pada setiap klik. Sebelumnya hanya klik pertama yang berpengaruh.
+- **Animasi di setiap bagian** semua halaman, berjalan sekali saat bagiannya terlihat.
 
 ## Versi 2.3
 
 - **Keamanan** diperiksa menyeluruh. Batas ukuran kini diperiksa di server, berkas yang memberatkan ditolak, dan pencarian rute bersamaan dibatasi. Lihat [09 · Keamanan](../09-keamanan.md).
 - **Rilis ke server sendiri** dengan Docker dan Nginx. Streamlit Cloud tetap menjadi cadangan.
-
 - **Tombol tema** terang dan gelap di menu atas, berlaku di semua halaman.
 - **Tabel jadwal** diperbaiki. Judul kolomnya sebelumnya tidak terbaca pada tema gelap.
 - **Lisensi MIT**, dan berkas penelitian yang sudah tidak dipakai dihapus.

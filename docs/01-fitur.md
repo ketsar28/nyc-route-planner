@@ -112,6 +112,10 @@ Menjelaskan asal data, akurasi, dan hal yang belum diperhitungkan. Di bagian ata
 
 ## Animasi
 
+Setiap bagian halaman muncul dengan gerakannya sendiri saat pertama kali terlihat: judul terangkat, baris jadwal dan daftar masuk dari kiri, angka akurasi dihitung naik, dan grafik batang tumbuh. Gerakannya hanya sekali, jadi tidak mengganggu saat pengaturan diubah.
+
+Tombol tema mengganti warna seketika di semua halaman. Warna yang lama menyusut ke arah tombolnya.
+
 Bila pengaturan "kurangi gerakan" di perangkat menyala, semua animasi berhenti dan isinya langsung tampil lengkap. Peta tetap bisa diputar dengan menekan tombolnya.
 
 ## Membagikan pengaturan

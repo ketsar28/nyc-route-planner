@@ -8,6 +8,7 @@ Gambaran besar dan alasan di balik susunannya ada di [02 · Arsitektur](../02-ar
 |---|---|
 | Menu dan nama halaman | `nyc_app.py`. Halaman baru ditambahkan juga ke `PAGES` di `ui/komponen/bilah.js` |
 | Tombol tema | `ui/bilah.py` dan `ui/komponen/bilah.*` |
+| Gerakan masuk tiap bagian | `RULES` di `ui/komponen/gerak.js` |
 | Tabel jadwal | `ui/jadwal.py`, gayanya `.jadwal` di `ui/gaya.css` |
 | Isi satu halaman | `app_pages/beranda.py`, `rute.py`, `durasi.py`, `cara_kerja.py` |
 | Warna dan huruf | `.streamlit/config.toml`, lalu `ui/gaya.css` |
@@ -73,7 +74,9 @@ Yang paling sering keliru: **node = nomor titik + 1**, karena node 0 adalah depo
 | `st.dataframe` dan `st.code` | Menambah unduhan 1,2 MB dan 1,5 MB di browser. Pakai `schedule_table` di `ui/jadwal.py` dan `<pre class="kode">` |
 | Komponen berisi `display: flex` dengan `overflow: hidden` di layar sempit | Isinya menyusut dan terpotong. Beri `flex: none` pada isinya |
 | Warna `var(--st-...)` tidak berlaku | Variabel itu hanya ada di dalam komponen. Di `ui/gaya.css` pakai `light-dark(terang, gelap)`, contohnya `--permukaan` |
-| Tombol tema tidak bekerja setelah Streamlit diperbarui | Tombol ini memakai pilihan tema di menu bawaan Streamlit yang disembunyikan. Periksa nama `data-testid` di `ui/komponen/bilah.js` |
+| Tombol tema tidak bekerja setelah Streamlit diperbarui | Tombol ini memakai pengatur tema di pohon React milik Streamlit. Periksa `themeContext` di `ui/komponen/bilah.js`. Bila tidak ditemukan, halaman dimuat ulang dengan tema yang dipilih |
+| Satu klik diproses dua kali | Streamlit memanggil fungsi utama komponen lagi saat data atau tema berubah, tanpa membersihkan yang lama. Akhiri fungsinya dengan `return renew(parentElement, pembersih)` dari `dasar.js` |
+| Tab berhenti saat tema diganti di Beranda | Jangan memakai View Transitions. Bersama adegan 3D, transisi itu lambat dan bisa mematikan tab |
 | Menu tablet dilipat menjadi "2 more" | Streamlit menyisakan 200 piksel di kanan menu. Diatur di `ui/gaya.css` untuk lebar 768 sampai 860 |
 | Koordinat tertukar | MapLibre dan OSRM memakai `[lon, lat]`, sedangkan `planner/` memakai `[lat, lon]` |
 | Hari dimulai dari angka 1 | Di sini 0 = Senin dan 6 = Minggu, sama dengan pandas |

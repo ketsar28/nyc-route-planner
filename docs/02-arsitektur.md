@@ -47,7 +47,8 @@ Kode di folder ini tidak boleh mengimpor Streamlit atau FastAPI.
 | `komponen/beranda.*` | Kota 3D, cerita, dan adu cepat |
 | `komponen/pencarian.*` | Rekaman pencarian rute di Cara kerja |
 | `komponen/bilah.*` | Tombol tema di menu atas, dan menutup menu di HP setelah halaman dipilih |
-| `komponen/dasar.js` | Fungsi bersama untuk animasi |
+| `komponen/gerak.*` | Gerakan masuk setiap bagian halaman saat pertama kali terlihat |
+| `komponen/dasar.js` | Fungsi bersama untuk animasi dan pembersihan komponen |
 | `komponen/__init__.py` | Mendaftarkan komponen dari berkas HTML, CSS, dan JS senama |
 | `jadwal.py` | Tabel jadwal yang ringan |
 | `tata_letak.py`, `gaya.css` | Judul halaman, kaki halaman, dan gaya |

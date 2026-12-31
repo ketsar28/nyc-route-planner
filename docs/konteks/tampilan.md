@@ -47,6 +47,7 @@ Ubah warna dasar di `.streamlit/config.toml`. Bila **Permukaan kedua** berubah, 
 ## Gerakan
 
 - Gerakan berasal dari datanya: rute, waktu, dan titik yang sebenarnya. Jangan menambah hiasan yang tidak ada artinya.
+- Setiap bagian baru ikut bergerak saat pertama kali terlihat lewat `ui/komponen/gerak.js`. Isinya tidak boleh disembunyikan lebih dulu.
 - Halaman harus tetap cepat. Animasi hanya berjalan saat terlihat.
 - Berhenti bila pengguna mematikan animasi di perangkatnya, dan isinya tetap lengkap.
 - Kepala setiap halaman gelap dengan garis jalur kereta yang menggambar dirinya.
