@@ -32,14 +32,25 @@ Untuk **Titik saya**, ada tiga cara memasukkan daftar:
 Format yang diterima:
 
 ```csv
-nama,latitude,longitude
-Toko Times Square,40.7580,-73.9855
-Kantor Wall Street,40.7060,-74.0088
+nama,alamat,latitude,longitude,muatan,buka,tutup
+Toko Times Square,,40.7580,-73.9855,3,,
+Kantor Wall Street,,40.7060,-74.0088,1,09.00,12.00
+Lobi Empire State,350 5th Ave New York,,,2,,17.00
 ```
 
-- Judul kolom boleh `latitude`, `lat`, atau `lintang`, dan `longitude`, `lon`, `lng`, `long`, atau `bujur`.
-- Kolom nama tidak wajib. Titik tanpa nama diberi nama Titik 1, Titik 2, dan seterusnya.
-- Pemisahnya boleh koma, titik koma, atau tab.
+| Kolom | Isi | Judul lain yang dikenali |
+|---|---|---|
+| `alamat` | Alamat di New York City. Dipakai bila koordinatnya kosong | `address` |
+| `latitude`, `longitude` | Koordinat, dengan titik atau koma desimal | `lat`, `lintang`, `lon`, `lng`, `long`, `bujur` |
+| `nama` | Boleh kosong | `name`, `pelanggan`, `customer`, `label` |
+| `muatan` | Bilangan bulat, kosong berarti 1 | `load`, `jumlah`, `berat` |
+| `buka`, `tutup` | Jam paling awal dan paling akhir kendaraan mulai melayani, misalnya `13.30` atau `13:30` | `opens`, `mulai`, `closes`, `sampai` |
+
+- Yang wajib hanya alamat, atau latitude dan longitude. Kolom lain boleh tidak ada.
+- Berkasnya boleh Excel (`.xlsx`, lembar pertama) atau CSV.
+- Satu titik juga bisa ditambahkan lewat kotak **Tambah titik dari alamat**.
+- Titik tanpa nama diberi nama Titik 1, Titik 2, dan seterusnya.
+- Pemisah CSV boleh koma, titik koma, atau tab.
 - Pasangan koordinat dari Google Maps, misalnya `40.7580, -73.9855`, bisa langsung ditempel satu per baris.
 
 Setelah masuk, daftar tampil sebagai tabel yang bisa diubah. Baris yang salah disebutkan nomornya.
@@ -55,20 +66,25 @@ Setelah masuk, daftar tampil sebagai tabel yang bisa diubah. Baris yang salah di
 | Waktu bongkar per titik | 0 sampai 120 menit | 5 menit |
 | Batas jam kerja | 1 sampai 16 jam | 8 jam |
 | Batas titik per kendaraan | Bebas atau 1 sampai 100 | Tanpa batas |
+| Kapasitas muatan | Satu angka untuk semua kendaraan, atau satu per kendaraan, misalnya `100, 80, 60` | Tanpa batas |
 | Pencarian | Cepat (2 detik) atau Teliti (8 detik) | Cepat |
 
-Empat pengaturan terakhir ada di dalam **Aturan lain**.
+Lima pengaturan terakhir ada di dalam **Aturan lain**.
+
+**Perkiraan biaya** berisi upah sopir per jam dan biaya kendaraan per km dalam dolar. Mengubahnya langsung mengubah angka biaya tanpa menyusun ulang rute. Jarak jalannya diperkirakan 1,5 kali garis lurus.
 
 ### 3. Baca hasilnya
 
 - **Empat angka utama**: waktu selesai, waktu di jalan, kendaraan terpakai, dan titik terlayani. Persentasenya dibandingkan dengan [cara manual](04-penyusunan-rute.md#pembanding-cara-manual).
 - **Peta**: rute digambar satu per satu, lalu perjalanannya diputar otomatis. Tekan Jeda untuk berhenti, atau klik titik untuk melihat jam tibanya.
-- **Linimasa** di bawah peta: batang berarti di jalan, celah berarti bongkar. Geser untuk melompat ke jam lain.
-- **Jadwal per kendaraan**: urutan titik, jam tiba, dan lama di jalan. Koordinatnya ada di berkas CSV.
+- **Linimasa** di bawah peta: batang berarti di jalan, celah berarti bongkar atau menunggu. Geser untuk melompat ke jam lain.
 - **Ikuti kendaraan**: klik nama kendaraan di linimasa. Kamera turun ke jalan dan mengikutinya di antara gedung. Klik sekali lagi untuk kembali.
-- **Jadwal per kendaraan**: bisa diunduh sebagai CSV atau dibuka di Google Maps. Rute panjang dipecah menjadi beberapa tautan karena Google Maps membatasi jumlah titik.
+- **Jadwal per kendaraan**: urutan titik, jam tiba, lama di jalan, dan lama menunggu bila titiknya belum buka.
+- **Lembar sopir**: PDF dengan satu halaman per kendaraan, berisi jadwal, kode QR ke Google Maps, dan kolom tanda terima.
+- **Excel dan CSV**: seluruh jadwal beserta koordinatnya. Excel memakai satu lembar per kendaraan.
+- **Buka di Google Maps**: rute panjang dipecah menjadi beberapa tautan karena Google Maps membatasi jumlah titik.
 
-Titik yang tidak muat dalam aturan disebutkan namanya, dan titik lainnya tetap dijadwalkan.
+Titik yang tidak muat dalam aturan disebutkan nama dan alasannya, dan titik lainnya tetap dijadwalkan.
 
 Bila pengaturan berubah, hasil lama tetap tampil dengan pemberitahuan sampai **Susun rute** ditekan lagi.
 
@@ -78,13 +94,15 @@ Daftar titik tidak disimpan ke berkas atau database. Hasil hitungnya hanya berad
 
 Pilihan **Gambar mengikuti jalan** mengirim koordinat ke layanan publik OSRM untuk mengambil bentuk jalan. Untuk titik milik sendiri, pilihan ini mati sejak awal. Tautan Google Maps juga membawa koordinat, tetapi hanya saat dibuka.
 
+Alamat yang dicari, baik lewat kotak pencarian maupun kolom `alamat`, dikirim ke NYC GeoSearch milik kota New York.
+
 ## Durasi perjalanan
 
 ![Halaman Durasi perjalanan](gambar/durasi.webp)
 
-1. Pilih tempat jemput dan tujuan dari daftar, klik peta, atau geser penandanya.
+1. Pilih tempat jemput dan tujuan dari daftar, cari alamatnya, klik peta, atau geser penandanya.
 2. Pilih hari dan jam berangkat.
-3. Lihat perkiraan durasi beserta rentang wajarnya.
+3. Lihat perkiraan durasi beserta rentang yang memuat 8 dari 10 perjalanan sejauh itu.
 
 Grafik kiri menunjukkan durasi bila berangkat pada jam lain. Klik batangnya untuk memilih jam itu. Grafik kanan menunjukkan faktor yang membuat perjalanan lebih lama atau lebih cepat daripada perjalanan taksi rata-rata.
 

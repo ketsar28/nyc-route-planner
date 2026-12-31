@@ -9,9 +9,11 @@ Menyusun rute pengantaran untuk armada di New York City dan memperkirakan lama p
 ## Yang bisa dilakukan
 
 - **Menyusun rute armada.** Masukkan sampai 100 titik dan 8 kendaraan. Aplikasi membagi titik, mengurutkan kunjungan, lalu menampilkan jam tiba di setiap titik.
-- **Memakai titik sendiri.** Pilih berkas CSV, seret ke mana saja di halaman, atau tempel dengan Ctrl+V. Isinya bisa diperiksa, diubah, diganti, dan dihapus.
+- **Memakai titik sendiri.** Pilih berkas Excel atau CSV, seret ke mana saja di halaman, atau tempel dengan Ctrl+V. Isinya boleh alamat atau koordinat, dan bisa diperiksa, diubah, diganti, serta dihapus.
+- **Menepati jam dan muatan.** Setiap titik bisa punya jam buka, jam tutup, dan muatan. Setiap kendaraan bisa punya kapasitas sendiri.
 - **Memutar perjalanan di peta.** Setiap kendaraan bergerak sesuai jadwalnya. Klik nama kendaraan untuk mengikutinya di antara gedung 3D.
-- **Membawa hasilnya.** Unduh jadwal dalam CSV atau buka rute di Google Maps.
+- **Membawa hasilnya.** Unduh lembar sopir berupa PDF dengan kode QR, jadwal Excel atau CSV, atau buka rutenya di Google Maps.
+- **Menghitung biaya.** Isi upah per jam dan biaya per km untuk melihat perkiraan biaya dan penghematannya.
 - **Memperkirakan durasi.** Pilih dua tempat, lihat durasi pada tiap jam dan faktor yang memengaruhinya.
 - **Memakai lewat API.** Perhitungan yang sama tersedia sebagai REST API.
 
@@ -41,11 +43,11 @@ docker compose up --build
 
 ## Cara kerja singkat
 
-1. Model XGBoost memperkirakan waktu tempuh antara semua pasang titik.
-2. Google OR-Tools membagi titik ke kendaraan dan mencari urutan kunjungan terbaik.
+1. Model XGBoost memperkirakan waktu tempuh antara semua pasang titik untuk setiap jam kerja.
+2. Google OR-Tools membagi titik ke kendaraan sesuai aturan, lalu susunannya terus dirapikan sampai waktu pencarian habis.
 3. Hasilnya dibandingkan dengan cara manual, supaya terlihat berapa waktu yang dihemat.
 
-Pada contoh di Beranda, armada selesai dalam 2 jam 48 menit, sedangkan cara manual butuh 3 jam 47 menit. Hasil untuk titik lain bisa berbeda.
+Pada contoh di Beranda, armada selesai dalam 2 jam 54 menit, sedangkan cara manual butuh 3 jam 56 menit. Hasil untuk titik lain bisa berbeda.
 
 ## Teknologi
 
@@ -55,6 +57,8 @@ Pada contoh di Beranda, armada selesai dalam 2 jam 48 menit, sedangkan cara manu
 | Prediksi durasi | XGBoost |
 | Penyusunan rute | Google OR-Tools |
 | Peta dan animasi | MapLibre GL, WebGL, Canvas, OpenStreetMap, CARTO, OSRM |
+| Pencarian alamat | NYC GeoSearch |
+| Excel dan PDF | openpyxl, fpdf2, segno |
 | REST API | FastAPI |
 | Pengujian dan rilis | pytest, Playwright, Ruff, Docker, GitHub Actions, Streamlit Community Cloud |
 
@@ -62,7 +66,7 @@ Daftar lengkap beserta versi dan letaknya ada di [08 · Teknologi](docs/08-tekno
 
 ## Batasannya
 
-Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, penutupan jalan, dan janji jam antar belum diperhitungkan. Penjelasan lengkapnya ada di [Model durasi](docs/03-model-durasi.md).
+Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, dan penutupan jalan belum diperhitungkan. Pada 216 ribu perjalanan uji, perkiraannya meleset rata-rata 2,8 menit. Penjelasan lengkapnya ada di [Model durasi](docs/03-model-durasi.md).
 
 ## Susunan folder
 
@@ -73,11 +77,11 @@ Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, penutup
 | `ui/` | Peta, animasi, grafik, unggah berkas, dan gaya tampilan |
 | `planner/` | Prediksi durasi dan penyusunan rute, tanpa ketergantungan pada tampilan |
 | `api/` | REST API |
-| `artifacts/` | Model, zona, dan titik contoh |
+| `artifacts/` | Model beserta akurasinya, zona, titik contoh, dan huruf untuk PDF |
 | `static/` | Huruf, logo, data animasi, dan pustaka peta |
 | `tests/` | Unit test, API test, tes halaman, dan tes browser |
 | `riset/` | Notebook, laporan, dan artefak asli dari tahap penelitian |
-| `scripts/` | Konversi model dan pembuatan data animasi |
+| `scripts/` | Pelatihan model dan pembuatan data animasi |
 
 ## Dokumentasi
 
@@ -96,4 +100,4 @@ Pola lalu lintas berasal dari paruh pertama 2016. Macet mendadak, cuaca, penutup
 
 ## Sumber dan lisensi
 
-Data perjalanan: catatan taksi kuning New York City, paruh pertama 2016. Peta: OpenStreetMap dan CARTO. Bentuk jalan: OSRM. Pustaka peta: MapLibre GL ([lisensi](static/maplibre-gl.LICENSE.txt)).
+Data perjalanan: catatan taksi kuning New York City, paruh pertama 2016. Alamat: NYC GeoSearch. Peta: OpenStreetMap dan CARTO. Bentuk jalan: OSRM. Pustaka peta: MapLibre GL ([lisensi](static/maplibre-gl.LICENSE.txt)).

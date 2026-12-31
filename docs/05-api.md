@@ -36,24 +36,24 @@ Jawaban, dengan angka dibulatkan:
 
 ```json
 {
-  "seconds": 3910.5,
-  "likely_seconds": [2868.1, 5331.6],
+  "seconds": 3752.1,
+  "likely_seconds": [2975.4, 4851.5],
   "distance_km": 21.8,
   "factors": {
-    "Jarak": 165.8,
-    "Jam berangkat": 27.7,
-    "Hari": -3.5,
-    "Lokasi jemput": 12.0,
-    "Lokasi tujuan": 51.6,
-    "Arah dan jalur": 8.7
+    "Jarak": 333.9,
+    "Jam berangkat": 25.7,
+    "Hari": -4.4,
+    "Lokasi jemput": 1.7,
+    "Lokasi tujuan": 3.6,
+    "Arah dan jalur": 4.8
   },
-  "hourly_seconds": [2038.6, 1834.9, 1790.6]
+  "hourly_seconds": [1899.0, 1799.6, 1755.4]
 }
 ```
 
-- `likely_seconds`: rentang perkiraan, bawah dan atas.
+- `likely_seconds`: rentang yang memuat 8 dari 10 perjalanan sejauh itu.
 - `distance_km`: jarak garis lurus, bukan jarak jalan.
-- `factors`: pengaruh dalam persen. Nilai 27,7 berarti membuat perjalanan 27,7% lebih lama. Pengaruhnya saling dikalikan.
+- `factors`: pengaruh dalam persen. Nilai 25,7 berarti membuat perjalanan 25,7% lebih lama. Pengaruhnya saling dikalikan.
 - `hourly_seconds`: durasi untuk jam 0 sampai 23. Contoh di atas dipotong menjadi tiga nilai.
 
 ## Menyusun rute
@@ -63,62 +63,77 @@ curl -X POST http://localhost:8000/v1/routes \
   -H "Content-Type: application/json" \
   -d '{"depot": {"latitude": 40.7484, "longitude": -73.9857},
        "stops": [
-         {"name": "Toko A", "latitude": 40.7614, "longitude": -73.9776},
-         {"name": "Toko B", "latitude": 40.7061, "longitude": -74.0087},
+         {"name": "Toko A", "latitude": 40.7614, "longitude": -73.9776, "opens": "09.30"},
+         {"name": "Toko B", "latitude": 40.7061, "longitude": -74.0087, "load": 3},
          {"name": "Toko C", "latitude": 40.7794, "longitude": -73.9632}],
-       "vehicles": 2, "hour": 9, "day": 1, "search_seconds": 0.5}'
+       "vehicles": 2, "capacities": [4, 4], "hour": 9, "day": 1, "search_seconds": 0.5}'
 ```
 
 | Kolom | Isi | Awal |
 |---|---|---|
 | `depot` | Titik berangkat dan kembali | Wajib |
-| `stops` | 2 sampai 100 titik, `name` boleh kosong | Wajib |
+| `stops` | 2 sampai 100 titik, lihat tabel berikutnya | Wajib |
 | `vehicles` | 1 sampai 20 | 4 |
 | `hour`, `day` | Waktu berangkat | 9, 1 |
 | `service_minutes` | Waktu bongkar per titik, 0 sampai 120 | 5 |
 | `shift_hours` | Batas jam kerja, 1 sampai 16 | 8 |
 | `max_stops` | Batas titik per kendaraan | Tanpa batas |
+| `capacities` | Muatan tiap kendaraan, sebanyak `vehicles` | Tanpa batas |
 | `goal` | `seimbang` atau `hemat` | `seimbang` |
 | `search_seconds` | Lama pencarian, 0,1 sampai 10 detik | 2 |
+
+Isi setiap titik di `stops`:
+
+| Kolom | Isi | Awal |
+|---|---|---|
+| `latitude`, `longitude` | Koordinat di New York City | Wajib |
+| `name` | Nama, paling panjang 80 huruf | Kosong |
+| `load` | Muatan, bilangan bulat | 1 |
+| `opens`, `closes` | Jam paling awal dan paling akhir mulai dilayani, misalnya `"13.30"` | Bebas |
 
 Jawaban:
 
 ```json
 {
-  "drive_seconds": 5851,
-  "finish_seconds": 3534,
+  "drive_seconds": 6489,
+  "finish_seconds": 3834,
   "routes": [
     {
       "vehicle": 0,
-      "drive_seconds": 2934,
-      "duration_seconds": 3534,
+      "drive_seconds": 3255,
+      "duration_seconds": 3555,
       "visits": [
-        {"stop": 0, "name": "Toko A", "arrival_seconds": 708, "departure_seconds": 1008},
-        {"stop": 2, "name": "Toko C", "arrival_seconds": 1760, "departure_seconds": 2060}
+        {"stop": 1, "name": "Toko B", "arrival_seconds": 1516, "departure_seconds": 1816, "wait_seconds": 0}
       ]
     },
     {
       "vehicle": 1,
-      "drive_seconds": 2917,
-      "duration_seconds": 3217,
+      "drive_seconds": 3234,
+      "duration_seconds": 3834,
       "visits": [
-        {"stop": 1, "name": "Toko B", "arrival_seconds": 1285, "departure_seconds": 1585}
+        {"stop": 2, "name": "Toko C", "arrival_seconds": 1319, "departure_seconds": 1619, "wait_seconds": 0},
+        {"stop": 0, "name": "Toko A", "arrival_seconds": 2654, "departure_seconds": 2954, "wait_seconds": 0}
       ]
     }
   ],
   "skipped": [],
+  "skip_reasons": [],
   "comparison": {
-    "manual_drive_seconds": 6207,
-    "manual_finish_seconds": 5367,
-    "drive_saving_percent": 5.7,
-    "finish_saving_percent": 34.2
+    "manual_drive_seconds": 6605,
+    "manual_finish_seconds": 5565,
+    "drive_saving_percent": 1.8,
+    "finish_saving_percent": 31.1
   }
 }
 ```
 
 - `stop` adalah urutan titik di permintaan, mulai dari 0.
 - `arrival_seconds` dihitung sejak berangkat dari depot.
-- `skipped` berisi titik yang tidak muat. Bila ada isinya, `comparison` bernilai `null`.
+- `wait_seconds`: lama menunggu sampai titiknya buka.
+- `skipped` berisi titik yang tidak muat, dan `skip_reasons` alasannya dengan urutan yang sama.
+- `comparison` bernilai `null` bila ada titik yang dilewati, atau bila cara manual melanggar jam atau kapasitas.
+
+API tidak mencari alamat. Ubah alamat menjadi koordinat lebih dulu, misalnya lewat [NYC GeoSearch](https://geosearch.planninglabs.nyc).
 
 ## Kesalahan
 

@@ -4,20 +4,20 @@
 
 ```bash
 pip install -r requirements-dev.txt
-pytest                    # unit test, API test, dan tes halaman
+pytest -n 3               # unit test, API test, dan tes halaman, tiga sekaligus
 pytest -m browser -n 2    # tes di Google Chrome, dua sekaligus
 ruff check . && ruff format --check .
 ```
 
-Tes browser membutuhkan Google Chrome, tanpa koneksi internet. Peta dasar diganti latar kosong, jadi peta aslinya diperiksa secara manual. Server aplikasinya dinyalakan otomatis oleh tes.
+Tes browser membutuhkan Google Chrome, tanpa koneksi internet. Peta dasar diganti latar kosong, jadi peta aslinya diperiksa secara manual. Pencarian alamat memakai jawaban tiruan. Server aplikasinya dinyalakan otomatis oleh tes.
 
 ## Yang diuji
 
 | Folder | Jumlah | Yang dipastikan |
 |---|---|---|
-| `tests/unit/` dan `tests/api/` | 93 | Jarak, prediksi, pembacaan CSV, aturan rute, ekspor, serta jawaban dan penolakan API |
-| `tests/ui/` | 10 | Setiap halaman terbuka tanpa kesalahan dan pengaturannya bekerja |
-| `tests/browser/` | 22 | Menu, cerita dan adu cepat di Beranda, peta, pemutar, mode ikuti, tiga cara unggah, tautan pengaturan, serta tampilan di HP, tablet, dan HP miring |
+| `tests/unit/` dan `tests/api/` | 143 | Jarak, prediksi, pembacaan CSV dan Excel, alamat, aturan rute, pencarian, ekspor, serta jawaban dan penolakan API |
+| `tests/ui/` | 14 | Setiap halaman terbuka tanpa kesalahan dan pengaturannya bekerja |
+| `tests/browser/` | 27 | Menu, cerita dan adu cepat di Beranda, peta, pemutar, mode ikuti, tiga cara unggah, Excel, pencarian alamat, unduhan, tautan pengaturan, serta tampilan di HP, tablet, dan HP miring |
 
 Seluruhnya lolos pada 31 Desember 2026. Tes selain browser dijalankan di Python 3.11 dan 3.13, tes browser di Python 3.13.
 
@@ -39,5 +39,6 @@ Belum dibuat, sengaja ditunda. Yang perlu diukur nanti: lama membuka halaman per
 1. Buka keempat halaman pada tampilan terang dan gelap.
 2. Di Rute armada, klik nama satu kendaraan. Kamera harus mengikutinya di antara gedung, dan kembali saat diklik lagi.
 3. Unggah `contoh-titik.csv`, ubah satu baris, lalu susun rutenya.
-4. Unduh jadwal dan buka tautan Google Maps.
-5. Ulangi langkah 1 di HP.
+4. Unduh lembar sopir, pindai kode QR-nya dengan HP, dan buka jadwal Excel.
+5. Cari satu alamat di Durasi perjalanan.
+6. Ulangi langkah 1 di HP.

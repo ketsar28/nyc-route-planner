@@ -58,11 +58,13 @@ Di server sendiri, taruh Nginx atau Caddy di depannya untuk HTTPS. Aplikasi web 
 | Kota 3D di Beranda berganti gambar diam | Browser tanpa WebGL | Tidak perlu tindakan, isinya tetap lengkap |
 | Peta tidak tampil sama sekali | Browser tanpa WebGL | Coba browser lain. Jadwal tetap tersedia |
 | Rute berupa garis lurus | OSRM sedang sibuk atau pilihannya mati | Nyalakan **Gambar mengikuti jalan** atau coba lagi nanti |
-| Banyak titik dilewati | Jam kerja atau batas titik terlalu ketat | Tambah kendaraan atau longgarkan aturannya |
+| Banyak titik dilewati | Aturannya terlalu ketat | Baca alasannya di layar, lalu tambah kendaraan atau longgarkan aturannya |
+| Alamat tidak ditemukan | Penulisannya kurang lengkap | Tambahkan nama borough, misalnya `Brooklyn`, atau isi koordinatnya |
+| Pencarian alamat tidak bisa dihubungi | NYC GeoSearch sedang mati | Tunggu, atau isi koordinat langsung. Bagian lain tetap berjalan |
 | Port 8501 sudah dipakai | Ada program lain | Tambahkan `--server.port 8502` |
 
 ## Perawatan
 
 - **Paket Python:** perbarui batas versi di `requirements*.txt`, jalankan semua tes, baru push.
 - **Pustaka peta:** ganti `static/maplibre-gl.js` dan `.css` dari rilis yang sama, lalu jalankan tes browser.
-- **Layanan peta:** CARTO dan OSRM dipakai lewat layanan publik gratis. Untuk pemakaian komersial atau ramai, baca syaratnya atau pasang server OSRM sendiri.
+- **Layanan peta:** CARTO, OSRM, dan NYC GeoSearch dipakai lewat layanan publik gratis. Untuk pemakaian komersial atau ramai, baca syaratnya atau pasang server OSRM sendiri.

@@ -12,9 +12,10 @@ Istilah, data, dan angka yang perlu dipahami sebelum mengubah perhitungan. Penje
 | Waktu selesai | Lama sampai kendaraan terakhir kembali, termasuk bongkar |
 | Waktu bongkar | Lama berhenti di setiap titik |
 | Cara manual | Pembanding: bagi wilayah menurut arah, lalu selalu ke titik terdekat |
-| Zona | Satu dari 15 kelompok wilayah hasil k-means |
-| Jalur | Pasangan zona asal dan tujuan, 225 kemungkinan |
-| Titik dilewati | Titik yang tidak muat dalam jam kerja atau batas kendaraan |
+| Zona | Satu dari 15 wilayah, hanya dipakai untuk pilihan depot |
+| Muatan | Jumlah barang di satu titik, dalam satuan apa pun yang dipakai konsisten |
+| Jam buka dan tutup | Jam paling awal dan paling akhir kendaraan mulai melayani |
+| Titik dilewati | Titik yang tidak muat dalam jam kerja, jam titik, muatan, atau batas kendaraan |
 
 Masalahnya dikenal sebagai *Vehicle Routing Problem* (VRP). Dengan jendela waktu disebut VRPTW, dengan batas muatan disebut CVRP. Istilah ini berguna saat mencari referensi, tetapi tidak dipakai di layar.
 
@@ -22,25 +23,25 @@ Masalahnya dikenal sebagai *Vehicle Routing Problem* (VRP). Dengan jendela waktu
 
 - **Asal:** perjalanan taksi kuning New York City, Januari sampai Juni 2016, dari dataset [NYC Taxi Trip Duration](https://www.kaggle.com/c/nyc-taxi-trip-duration).
 - **Yang ada di repo:** model jadi, 15 pusat zona, dan 19.989 titik jemput untuk contoh. Data latihnya tidak ada.
-- **Yang dibuang saat pelatihan:** perjalanan di bawah satu menit atau di atas enam jam.
+- **Yang dibuang saat pelatihan:** durasi dan kecepatan yang mustahil, serta tiga hari badai salju. Rinciannya di [03 · Model durasi](../03-model-durasi.md#data-yang-dibuang).
 - **Wilayah:** latitude 40.49 sampai 40.92 dan longitude -74.27 sampai -73.68. Di luar itu model tidak punya contoh, jadi ditolak.
 
 ## Cara model membaca satu perjalanan
 
-- Urutan 13 kolom di `FEATURES` harus sama persis dengan saat pelatihan.
+- Fiturnya selalu dibuat oleh `trip_features`, urutannya ada di `FEATURES`.
 - Hasil model berupa logaritma. Ubah ke detik dengan `expm1`.
-- Jarak yang dipakai adalah garis lurus, bukan jarak jalan.
-- Nomor jalur mengikuti urutan abjad teks `"asal_tujuan"`, jadi `"10_2"` berada sebelum `"2_9"`.
-- Nomor vendor dan jumlah penumpang selalu 1.
+- Jarak yang dipakai adalah garis lurus dan jarak menurut blok jalan, bukan jarak jalan sebenarnya.
+- Durasi satu perjalanan adalah waktu yang biasa. Jadwal rute memakai rata-rata, 3,9% lebih lama.
 
 ## Angka yang boleh ditulis
 
 | Angka | Asalnya |
 |---|---|
-| 198.520 perjalanan | Jumlah baris saat pelatihan zona, tersimpan di `kmeans_model.pkl` |
-| Galat 2,9 menit, RMSLE 0,31, R² 0,79 | Percobaan di notebook dengan 1,45 juta perjalanan, **bukan** model di aplikasi |
-| 24 sampai 36% lebih cepat (50 titik, 4 kendaraan) | Percobaan dengan titik acak, dibandingkan cara manual |
-| 2 jam 48 menit dibanding 3 jam 47 menit | Contoh di Beranda, tersimpan di `static/beranda.json` |
+| 1.143.383 perjalanan latih, 216.155 perjalanan uji | `artifacts/akurasi_model.json` |
+| Meleset rata-rata 2,79 menit, RMSLE 0,299, R² 0,81 | `artifacts/akurasi_model.json`, model yang dipakai aplikasi |
+| 5 sampai 36% lebih cepat (50 titik, 4 kendaraan) | Enam percobaan, dibandingkan cara manual |
+| Jarak jalan 1,5 kali garis lurus | 324 ruas rute contoh dari OSRM |
+| 2 jam 54 menit dibanding 3 jam 56 menit | Contoh di Beranda, tersimpan di `static/beranda.json` |
 
 Semua penghematan adalah perkiraan model, bukan hasil pengantaran sungguhan. Jangan menulis "jutaan data" atau "akurat" tanpa ukuran.
 
@@ -50,6 +51,7 @@ Semua penghematan adalah perkiraan model, bukan hasil pengantaran sungguhan. Jan
 |---|---|---|---|
 | CARTO | Gambar peta | Browser | Latar polos, rute tetap tampil |
 | OSRM | Bentuk jalan | Browser | Garis lurus, jadwal tidak berubah |
+| NYC GeoSearch | Alamat menjadi koordinat | Browser untuk saran, server untuk kolom `alamat` | Alamat tidak bisa dicari, koordinat tetap bisa dipakai |
 | Google Maps | Tautan navigasi | Hanya saat diklik | Tidak ada pengaruh |
 
 OSRM hanya dipakai untuk gambar. Lama perjalanan selalu berasal dari model.

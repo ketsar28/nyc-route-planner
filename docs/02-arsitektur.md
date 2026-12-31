@@ -11,9 +11,11 @@ flowchart LR
     R --> M[(artifacts<br/>model, zona, titik contoh)]
     W -. gambar peta .-> C[CARTO]
     W -. bentuk jalan .-> O[OSRM]
+    R -. alamat .-> G[NYC GeoSearch]
+    W -. saran alamat .-> G
 ```
 
-Garis putus-putus berjalan di browser. Bila layanan itu mati, rute dan jadwal tetap dihitung.
+Garis putus-putus adalah layanan luar. Bila mati, rute dan jadwal tetap dihitung selama titiknya sudah punya koordinat.
 
 ## Isi `planner/`
 
@@ -23,9 +25,12 @@ Garis putus-putus berjalan di browser. Bila layanan itu mati, rute dan jadwal te
 | `places.py` | Nama tempat, zona, dan hari |
 | `predictor.py` | Prediksi durasi, matriks waktu, dan pengaruh tiap faktor |
 | `stops.py` | Membaca dan memeriksa daftar titik |
-| `optimizer.py` | Penyusunan rute dan pembanding cara manual |
+| `addresses.py` | Mencari koordinat dari alamat |
+| `optimizer.py` | Aturan rute, pencarian dengan OR-Tools, dan pembanding cara manual |
+| `polish.py` | Merapikan hasil OR-Tools sampai waktu pencarian habis |
 | `service.py` | Alur lengkap dari titik menjadi rencana |
-| `export.py` | Jadwal, CSV, dan tautan Google Maps |
+| `export.py` | Jadwal, CSV, Excel, biaya, dan tautan Google Maps |
+| `driver_sheet.py` | Lembar sopir dalam PDF |
 | `errors.py` | `PlannerError`, kesalahan yang pesannya boleh ditampilkan ke pengguna |
 
 Kode di folder ini tidak boleh mengimpor Streamlit atau FastAPI.
@@ -37,6 +42,7 @@ Kode di folder ini tidak boleh mengimpor Streamlit atau FastAPI.
 | `data.py` | Model dan hasil hitung yang disimpan di cache |
 | `peta.py`, `komponen/peta.*` | Peta rute, pemutar, linimasa, mode ikuti, dan peta perjalanan |
 | `unggah.py`, `komponen/unggah.*` | Kotak unggah: klik, seret, tempel |
+| `alamat.py`, `komponen/alamat.*` | Kotak pencarian alamat dengan saran |
 | `grafik.py`, `komponen/angka.*`, `komponen/grafik.*` | Angka bergulir dan grafik batang |
 | `komponen/beranda.*` | Kota 3D, cerita, dan adu cepat |
 | `komponen/pencarian.*` | Rekaman pencarian rute di Cara kerja |
@@ -52,9 +58,10 @@ Warna dan huruf dasar diatur di `.streamlit/config.toml`. `gaya.css` hanya untuk
 
 1. Halaman menyusun permintaan dari pengaturan dan daftar titik.
 2. `route_plan` di `ui/data.py` memeriksa cache. Semua masukan ikut menjadi kunci.
-3. `plan_routes` memeriksa depot lalu menghitung matriks waktu semua pasang titik sekaligus.
-4. `manual_plan` membuat pembanding, `optimize` mencari rencana terbaik.
-5. Halaman menampilkan peta, linimasa, dan jadwal.
+3. `plan_routes` memeriksa depot lalu menghitung matriks waktu semua pasang titik untuk setiap jam kerja sekaligus.
+4. `manual_plan` membuat pembanding, `optimize` mencari rencana terbaik dengan waktu rata-rata selama armada bekerja.
+5. `retime` menghitung ulang jadwalnya dengan lalu lintas per jam. Bila ada aturan yang terlewat, rutenya disusun ulang dengan waktu tempuh terlama.
+6. Halaman menampilkan peta, linimasa, dan jadwal.
 
 ## Keputusan yang perlu diketahui
 
@@ -62,7 +69,9 @@ Warna dan huruf dasar diatur di `.streamlit/config.toml`. `gaya.css` hanya untuk
 |---|---|
 | Model disimpan sebagai UBJSON dan JSON, bukan pickle | Pickle terikat pada versi pustaka dan bisa menjalankan kode saat dibuka |
 | Seluruh matriks waktu dihitung dalam satu panggilan | Memanggil model per pasang titik membuat 20 titik saja butuh sekitar 6 detik |
-| Kode jalur dihitung ulang, bukan dibaca dari encoder lama | Encoder lama hanya berisi 224 dari 225 jalur, sehingga sebagian kode bergeser |
+| Fitur model dibuat oleh satu fungsi, `trip_features` | Pelatihan dan aplikasi pasti membaca perjalanan dengan cara yang sama |
+| OR-Tools dilanjutkan dengan `polish.py` | Dalam dua detik, armada 100 titik selesai 14 sampai 25% lebih cepat daripada dengan OR-Tools saja |
+| Berkas unduhan dibuat saat tombolnya ditekan | Halaman tidak menunggu PDF dan Excel yang belum tentu dipakai |
 | Pustaka peta disimpan di `static/` | Tidak bergantung pada CDN, versinya tidak berubah sendiri |
 | `xgboost-cpu`, bukan `xgboost` | Jauh lebih kecil karena tanpa pustaka GPU |
 | Bentuk jalan diambil dari browser | Server tidak menunggu layanan luar |

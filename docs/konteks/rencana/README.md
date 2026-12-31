@@ -1,6 +1,6 @@
 # Rencana fitur
 
-Daftar yang masih kurang, diurutkan dari yang paling berguna. Belum ada yang dikerjakan. Setiap berkas bisa langsung dijadikan bahan pekerjaan, lihat [contoh permintaan](../contoh-permintaan.md).
+Daftar yang masih kurang, diurutkan dari yang paling berguna. Yang sudah selesai dicatat di [status](../status.md). Setiap berkas bisa langsung dijadikan bahan pekerjaan, lihat [contoh permintaan](../contoh-permintaan.md).
 
 Ukuran: **S** satu bagian kode, **M** beberapa bagian, **L** perlu layanan baru atau perubahan besar.
 
@@ -8,7 +8,6 @@ Ukuran: **S** satu bagian kode, **M** beberapa bagian, **L** perlu layanan baru 
 
 | Rencana | Kenapa perlu | Ukuran | Syarat |
 |---|---|---|---|
-| [Ukur akurasi model](ukur-akurasi-model.md) | Akurasi model yang dipakai aplikasi belum pernah diukur | M | `train.csv` dari Kaggle |
 | [Tes performa](tes-performa.md) | Belum diketahui berapa pengguna yang sanggup dilayani | M | Persetujuan pemilik |
 | [Pengamanan API](pengamanan-api.md) | API belum boleh dibuka untuk umum | M | Hanya bila API akan dibuka |
 
@@ -16,19 +15,12 @@ Ukuran: **S** satu bagian kode, **M** beberapa bagian, **L** perlu layanan baru 
 
 | Rencana | Manfaat | Ukuran |
 |---|---|---|
-| [Cari alamat](cari-alamat.md) | Pengguna tidak perlu tahu koordinat | M |
-| [Berkas Excel](berkas-excel.md) | Daftar pelanggan biasanya disimpan di Excel | S |
-| [Jendela waktu](jendela-waktu.md) | Pelanggan sering minta jam tertentu | M |
-| [Batas muatan](batas-muatan.md) | Kendaraan punya kapasitas berbeda | M |
-| [Lembar sopir](lembar-sopir.md) | Jadwal bisa dicetak atau dikirim ke sopir | S |
 | [Ubah rute manual](ubah-rute-manual.md) | Pengatur armada sering tahu hal yang tidak diketahui aplikasi | L |
-| [Lalu lintas per jam](lalu-lintas-per-jam.md) | Jam tiba lebih tepat untuk rute pagi buta dan malam | M |
-| [Perkiraan biaya](perkiraan-biaya.md) | Penghematan terlihat dalam uang, bukan hanya menit | S |
 | [Beberapa depot](beberapa-depot.md) | Perusahaan bisa punya lebih dari satu gudang | L |
 | [Simpan rencana](simpan-rencana.md) | Rencana dengan titik sendiri bisa dibuka lagi | L |
 | [Dua bahasa](dua-bahasa.md) | Kotanya New York, sebagian pengguna berbahasa Inggris | M |
 
-Urutan yang disarankan: Cari alamat, Berkas Excel, Jendela waktu, lalu Lembar sopir. Keempatnya paling terasa bagi pengguna dan tidak membutuhkan server baru.
+Urutan yang disarankan: Dua bahasa, lalu Ubah rute manual. Simpan rencana dan beberapa depot membutuhkan perubahan yang lebih besar.
 
 ## Pekerjaan kecil
 

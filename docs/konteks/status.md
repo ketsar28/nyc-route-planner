@@ -6,10 +6,22 @@ Diperbarui 31 Desember 2026.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://nyc-route-planner.streamlit.app, versi 2.1 |
+| Aplikasi | https://nyc-route-planner.streamlit.app, versi 2.2 |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
-| Tes | 103 tes utama dan 22 tes browser lolos |
+| Model | Dilatih ulang 31 Desember 2026, akurasinya diukur pada 216 ribu perjalanan |
+| Tes | 157 tes utama dan 27 tes browser lolos |
+
+## Versi 2.2
+
+- **Model baru.** Dilatih dengan 1,14 juta perjalanan, sebelumnya 198 ribu. RMSLE turun dari 0,312 ke 0,299, dan total waktu jadwal tidak lagi 4% terlalu cepat.
+- **Rentang perkiraan** mengikuti jarak dan memuat 8 dari 10 perjalanan.
+- **Pencarian rute** dilanjutkan dengan tahap merapikan. Armada 100 titik selesai 14 sampai 25% lebih cepat daripada sebelumnya dalam waktu cari yang sama.
+- **Lalu lintas per jam** dipakai di sepanjang rute, termasuk yang melewati tengah malam.
+- **Jam buka dan tutup, muatan, dan kapasitas** kendaraan, beserta alasan bila ada titik yang dilewati.
+- **Cari alamat** di Durasi perjalanan dan Titik saya, termasuk kolom `alamat` di berkas.
+- **Excel** untuk masuk dan keluar, dan **lembar sopir** PDF dengan kode QR.
+- **Perkiraan biaya** dari upah per jam dan biaya per km.
 
 ## Versi 2.1
 
@@ -31,8 +43,7 @@ Diperbarui 31 Desember 2026.
 - **Hugging Face:** salinan aplikasi di sana tidak berjalan. Perbaiki atau hapus.
 - **Tes performa:** ditunda sampai ada persetujuan.
 - **Lisensi kode:** belum dipilih.
-- **`train.csv` dari Kaggle:** dibutuhkan untuk mengukur akurasi model yang dipakai aplikasi.
 
 ## Berikutnya
 
-Semua rencana dan urutannya ada di [rencana/](rencana/README.md). Yang disarankan lebih dulu: cari alamat, berkas Excel, jendela waktu, lalu lembar sopir.
+Semua rencana dan urutannya ada di [rencana/](rencana/README.md).

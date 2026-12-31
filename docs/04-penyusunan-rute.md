@@ -4,7 +4,22 @@
 
 Diketahui satu depot, sejumlah titik, dan beberapa kendaraan. Tentukan titik mana untuk kendaraan mana, dan dengan urutan apa. Setiap kendaraan berangkat dari depot dan kembali ke depot.
 
-Jumlah kemungkinan susunannya terlalu besar untuk dicoba satu per satu. Google OR-Tools membuat susunan awal, lalu terus memperbaikinya sampai batas waktu pencarian habis. Hasilnya baik, tetapi tidak dijamin yang terbaik secara matematis.
+Jumlah kemungkinan susunannya terlalu besar untuk dicoba satu per satu. Pencariannya dua tahap, sampai batas waktu habis:
+
+1. **Google OR-Tools** membuat susunan yang mematuhi semua aturan. Bagiannya 30% dari waktu pencarian.
+2. **Merapikan** (`planner/polish.py`): sekelompok titik yang berdekatan dilepas, lalu disisipkan satu per satu di tempat termurah. Ini diulang ratusan sampai ribuan kali. Susunan yang sedikit lebih buruk kadang diterima di awal, supaya pencarian tidak berhenti terlalu dini.
+
+Tahap kedua penting untuk tujuan "semua cepat selesai". OR-Tools hanya melihat kendaraan yang paling lama, sehingga sulit menemukan perbaikan kecil di kendaraan lain. Pada 100 titik dan 8 kendaraan, armada selesai 14 sampai 25% lebih cepat daripada dengan OR-Tools saja dalam waktu yang sama.
+
+Bila ada titik dengan jam buka atau tutup, seluruh waktu diberikan ke OR-Tools, karena urutannya jauh lebih terikat.
+
+Hasilnya baik, tetapi tidak dijamin yang terbaik secara matematis.
+
+## Lalu lintas sepanjang hari
+
+Waktu tempuh dihitung untuk setiap jam kerja, termasuk bila rutenya melewati tengah malam. Pencarian memakai rata-ratanya, lalu jadwal akhir dihitung ulang dengan waktu pada jam ruas itu dilalui.
+
+Bila jam sibuk membuat aturan terlewat, rutenya disusun ulang dengan waktu tempuh terlama di setiap ruas. Dengan begitu janji jam dan batas jam kerja di jadwal selalu ditepati.
 
 ## Dua tujuan
 
@@ -19,7 +34,9 @@ Untuk `seimbang`, pencarian dimulai dari rencana manual lalu memperbaikinya. Tan
 
 - **Batas jam kerja** mencakup perjalanan, bongkar, dan kembali ke depot.
 - **Batas titik per kendaraan** bila diisi.
-- **Titik yang tidak muat dilewati**, bukan menggagalkan seluruh rencana. Titik hanya dilewati bila tidak ada jalan lain.
+- **Kapasitas muatan** tiap kendaraan. Titik tanpa muatan dihitung 1.
+- **Jam buka dan tutup** tiap titik. Kendaraan yang datang lebih awal menunggu. Jam tutup adalah batas mulai melayani, bukan batas selesai.
+- **Titik yang tidak muat dilewati** beserta alasannya, bukan menggagalkan seluruh rencana. Titik hanya dilewati bila tidak ada jalan lain.
 
 ## Pembanding cara manual
 
@@ -29,22 +46,21 @@ Persentase penghematan harus punya pembanding yang jelas. Di sini pembandingnya 
 2. Titik dibagi rata ke semua kendaraan, sehingga tiap kendaraan mendapat satu wilayah.
 3. Tiap kendaraan selalu menuju titik terdekat berikutnya.
 
-Cara manual tidak memeriksa batas jam kerja. Bila ada titik yang dilewati, perbandingan tidak ditampilkan karena tidak adil.
+Cara manual tidak memeriksa aturan apa pun. Perbandingan tidak ditampilkan bila ada titik yang dilewati, atau bila cara manual melanggar kapasitas maupun jam titik, karena tidak adil.
 
-Hasil pada beberapa percobaan dengan titik acak, tujuan `seimbang`:
+Hasil pada enam percobaan dengan titik, depot, hari, dan jam yang berbeda, tujuan `seimbang`:
 
 | Titik | Kendaraan | Selesai lebih cepat daripada cara manual |
 |---|---|---|
-| 50 | 4 | 24 sampai 36% |
-| 100 | 8 | 18 sampai 29% |
+| 50 | 4 | 5 sampai 36%, di tengah 27% |
+| 100 | 8 | 5 sampai 36%, di tengah 30% |
 
 Angka ini berasal dari perkiraan model, bukan dari pengantaran sungguhan.
 
 ## Yang belum didukung
 
-- Jendela waktu, misalnya harus tiba antara pukul 13.00 dan 14.00.
-- Berat atau volume barang.
 - Lebih dari satu depot.
-- Waktu tempuh yang berubah selama rute berjalan. Semua memakai jam berangkat dari depot.
+- Dua ukuran muatan sekaligus, misalnya berat dan volume.
+- Jam istirahat sopir.
 
 Cara menambahkannya ada di [rencana fitur](konteks/rencana/README.md).

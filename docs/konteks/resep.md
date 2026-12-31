@@ -28,7 +28,7 @@ streamlit run nyc_app.py          # http://localhost:8501
 ## Menambah aturan rute
 
 1. Tambahkan kolom di `Settings` pada `planner/optimizer.py`, dengan nilai awal yang tidak mengubah hasil lama.
-2. Periksa nilainya di `_check`, lalu terapkan di `optimize`.
+2. Periksa nilainya di `_check`, lalu terapkan di `optimize`, `polish`, dan `follows_rules`.
 3. Bila memengaruhi jam tiba, ubah juga `build_route`. Jadwal yang tampil dihitung di sana.
 4. Putuskan apakah `manual_plan` ikut aturan ini. Bila tidak, sembunyikan perbandingannya.
 5. Tambahkan pengaturannya di `app_pages/rute.py` dalam **Aturan lain**, dan di `RouteRequest` pada `api/schemas.py`.
@@ -59,12 +59,12 @@ streamlit run nyc_app.py          # http://localhost:8501
 
 Langkah pelatihannya ada di [03 · Model durasi](../03-model-durasi.md#melatih-ulang). Setelah itu perbarui:
 
-1. `artifacts/duration_model.ubj` dan `artifacts/zone_centers.json`.
-2. `ZONE_NAMES` di `planner/places.py`, bila letak zonanya berubah.
-3. `LOG_ERROR` di `planner/predictor.py`.
-4. `tests/unit/acuan_prediksi.json`.
+1. `artifacts/duration_model.ubj`.
+2. `artifacts/zone_centers.json` dan `ZONE_NAMES` di `planner/places.py`, hanya bila letak zonanya diubah.
+3. `artifacts/akurasi_model.json`, ditulis otomatis oleh `scripts/latih_model.py`.
+4. `tests/unit/acuan_prediksi.json`, dan durasi contoh di `tests/ui` dan `tests/browser`.
 5. Data animasi dan angka Beranda: `python scripts/buat_data_beranda.py`.
-6. Angka di halaman Cara kerja, README, dan [pengetahuan.md](pengetahuan.md).
+6. Angka di [03 · Model durasi](../03-model-durasi.md), README, dan [pengetahuan.md](pengetahuan.md).
 
 ## Memperbaiki bug
 

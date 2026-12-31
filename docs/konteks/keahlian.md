@@ -26,12 +26,13 @@ Rujukan: https://docs.streamlit.io/develop/concepts/custom-components dan https:
 
 ## 3. Penyusunan rute
 
-**Untuk:** aturan baru seperti jendela waktu, muatan, atau beberapa depot.
+**Untuk:** aturan baru seperti beberapa depot atau jam istirahat.
 
 - Setiap aturan yang bertambah sepanjang rute ditulis sebagai *dimension* di OR-Tools.
 - Semua nilai harus bilangan bulat, dan waktu dalam detik.
 - Titik boleh dilewati lewat *disjunction*. Aturan baru tidak boleh membuat seluruh rencana gagal.
 - Pencarian dibatasi waktu, jadi hasil bisa sedikit berbeda tiap kali.
+- Aturan baru juga harus dipatuhi `polish.py`, atau tahap itu dilewati seperti pada titik yang punya jam.
 - Cara manual harus ikut aturan yang sama, atau perbandingannya disembunyikan.
 
 Rujukan: https://developers.google.com/optimization/routing
@@ -40,7 +41,7 @@ Rujukan: https://developers.google.com/optimization/routing
 
 **Untuk:** melatih ulang, mengukur akurasi, dan menambah faktor.
 
-- Pisahkan data uji sebelum melihat hasil. Untuk data waktu, uji dengan minggu terakhir, bukan baris acak.
+- Pisahkan data uji sebelum melihat hasil. `scripts/latih_model.py` memakai 15% baris acak dengan nomor acak tetap, supaya hasil antar model bisa dibandingkan.
 - Laporkan RMSLE, galat rata-rata dalam menit, dan galat per kelompok jarak.
 - Simpan model dalam format bawaan XGBoost, bukan pickle.
 - Setelah model berubah, perbarui semua tempat di [resep Mengganti model](resep.md#mengganti-model).

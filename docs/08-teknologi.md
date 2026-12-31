@@ -11,7 +11,8 @@ Semua yang dipakai proyek ini, untuk apa, dan di mana letaknya. Versi di tabel a
 | REST API | FastAPI dan Uvicorn |
 | Prediksi durasi | XGBoost |
 | Penyusunan rute | Google OR-Tools |
-| Peta | MapLibre GL, OpenStreetMap, CARTO, OSRM |
+| Peta dan alamat | MapLibre GL, OpenStreetMap, CARTO, OSRM, NYC GeoSearch |
+| Berkas unduhan | openpyxl, fpdf2, segno |
 | Animasi | WebGL, Canvas 2D, SVG, dan CSS |
 | Pengujian | pytest dan Playwright |
 | Rilis | Streamlit Community Cloud, Docker, GitHub Actions |
@@ -24,10 +25,13 @@ Proyek ini tidak memakai database, login, maupun kunci rahasia.
 |---|---|---|---|
 | Streamlit | 1.69 | Halaman, menu, formulir, tabel, dan cache | `nyc_app.py`, `app_pages/`, `ui/` |
 | XGBoost (`xgboost-cpu`) | 3.5 | Memperkirakan lama perjalanan | `planner/predictor.py` |
-| OR-Tools | 9.15 | Membagi dan mengurutkan titik | `planner/optimizer.py` |
-| NumPy | 2.5 | Hitungan jarak dan matriks waktu | `planner/` |
+| OR-Tools | 9.15 | Membagi dan mengurutkan titik sesuai aturan | `planner/optimizer.py` |
+| NumPy | 2.5 | Hitungan jarak, matriks waktu, dan pencarian lanjutan (*ruin and recreate*) | `planner/`, terutama `planner/polish.py` |
 | pandas | 3.1 | Membaca CSV dan menyusun jadwal | `planner/stops.py`, `planner/export.py` |
 | PyArrow | 26.0 | Membaca data titik contoh berformat Parquet | `artifacts/customer_pool.parquet` |
+| openpyxl | 3.1 | Membaca dan membuat berkas Excel | `planner/stops.py`, `planner/export.py` |
+| fpdf2 | 2.9 | Lembar sopir dalam PDF | `planner/driver_sheet.py` |
+| segno | 1.6 | Kode QR ke Google Maps | `planner/driver_sheet.py` |
 | FastAPI | 0.169 | Alamat API, pemeriksaan masukan, dan dokumentasi otomatis | `api/main.py` |
 | Pydantic | 2.14 | Bentuk data masuk dan keluar API, terpasang bersama FastAPI | `api/schemas.py` |
 | Uvicorn | 0.58 | Server untuk API | `compose.yaml` |
@@ -45,7 +49,7 @@ Komponen beranimasi ditulis langsung dengan JavaScript, tanpa React, tanpa npm, 
 | Shadow DOM | Gaya komponen tidak bercampur dengan gaya halaman | `ui/komponen/` |
 | CSS Grid dan container query | Susunan yang menyesuaikan lebar layar | `ui/gaya.css`, `ui/komponen/*.css` |
 | IntersectionObserver dan ResizeObserver | Animasi berhenti saat tidak terlihat, dan ukuran mengikuti layar | `ui/komponen/dasar.js`, `ui/komponen/beranda.js` |
-| Huruf Archivo | Seluruh tulisan, disimpan sendiri supaya tidak memanggil server lain | `static/archivo.woff2` |
+| Huruf Archivo | Seluruh tulisan dan PDF, disimpan sendiri supaya tidak memanggil server lain | `static/archivo.woff2`, `artifacts/huruf/` |
 
 ## Layanan luar
 
@@ -53,6 +57,7 @@ Komponen beranimasi ditulis langsung dengan JavaScript, tanpa React, tanpa npm, 
 |---|---|---|
 | OpenStreetMap dan CARTO | Gambar peta terang dan gelap | Tidak perlu |
 | OSRM, server publik | Bentuk jalan pada garis rute | Tidak perlu |
+| NYC GeoSearch | Mengubah alamat menjadi koordinat dan memberi saran alamat | Tidak perlu |
 | Google Maps | Tautan navigasi, hanya saat diklik | Tidak perlu |
 
 Yang terjadi bila layanannya mati dijelaskan di [pengetahuan dasar](konteks/pengetahuan.md#layanan-luar).
@@ -62,7 +67,8 @@ Yang terjadi bila layanannya mati dijelaskan di [pengetahuan dasar](konteks/peng
 | Berkas | Format | Isi |
 |---|---|---|
 | `artifacts/duration_model.ubj` | UBJSON | Model XGBoost |
-| `artifacts/zone_centers.json` | JSON | Pusat 15 zona hasil K-Means |
+| `artifacts/akurasi_model.json` | JSON | Akurasi, koreksi rata-rata, dan rentang perkiraan |
+| `artifacts/zone_centers.json` | JSON | Pusat 15 zona untuk pilihan depot |
 | `artifacts/customer_pool.parquet` | Parquet | Kumpulan titik untuk contoh |
 | `static/kota.bin` | Bilangan biner 16 bit | Titik kota 3D |
 | `static/beranda.json`, `static/pencarian.json` | JSON | Rute untuk Beranda dan rekaman pencarian |

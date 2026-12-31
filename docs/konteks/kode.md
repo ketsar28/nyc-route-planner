@@ -17,23 +17,30 @@ Gambaran besar dan alasan di balik susunannya ada di [02 · Arsitektur](../02-ar
 | Kotak unggah | `ui/komponen/unggah.js`, `ui/unggah.py` |
 | Angka bergulir dan grafik | `ui/grafik.py`, `ui/komponen/angka.*`, `ui/komponen/grafik.*` |
 | Nama tempat dan zona | `planner/places.py` |
-| Kolom CSV yang diterima | `NAME_COLUMNS`, `LAT_COLUMNS`, `LON_COLUMNS` di `planner/stops.py` |
+| Kolom CSV dan Excel yang diterima | `COLUMNS` dan `ADDRESS_COLUMNS` di `planner/stops.py` |
+| Kotak pencarian alamat | `ui/komponen/alamat.js`, `ui/alamat.py` |
+| Layanan alamat di server | `planner/addresses.py` |
 | Batas jumlah titik | `MIN_STOPS`, `MAX_STOPS` di `planner/stops.py` |
 | Batas wilayah | `LAT_MIN` sampai `LON_MAX` di `planner/geo.py` |
-| Aturan rute | `Settings` dan `optimize` di `planner/optimizer.py` |
-| Isi jadwal dan CSV hasil | `itinerary` di `planner/export.py` |
+| Aturan rute | `Settings`, `Orders`, dan `optimize` di `planner/optimizer.py` |
+| Pencarian lanjutan | `planner/polish.py` |
+| Alasan titik dilewati | `_skip_reason` di `planner/service.py` |
+| Fitur yang dibaca model | `trip_features` di `planner/predictor.py` |
+| Isi jadwal, CSV, dan Excel | `planner/export.py` |
+| Lembar sopir | `planner/driver_sheet.py` |
 | Endpoint API | `api/main.py`, bentuk datanya di `api/schemas.py` |
 
 ## Bentuk data yang dipakai di mana-mana
 
 | Data | Bentuk |
 |---|---|
-| Daftar titik | DataFrame dengan kolom `name`, `latitude`, `longitude` |
+| Daftar titik | DataFrame dengan kolom `name`, `latitude`, `longitude`, dan bila ada `load`, `opens`, `closes`. Jam disimpan sebagai teks seperti `13.30` |
 | `points` | Array `[lat, lon]`. Baris 0 adalah depot, baris n+1 adalah titik ke-n |
-| `matrix` | Waktu tempuh dalam detik, bilangan bulat. `matrix[i, j]` adalah dari i ke j, dan tidak simetris |
+| `matrix` | Waktu tempuh dalam detik, bilangan bulat. `matrix[i, j]` adalah dari i ke j, dan tidak simetris. Bentuk tiga dimensi berisi satu matriks untuk setiap jam sejak berangkat |
 | `Settings` | Semua aturan satu rencana. Waktu dalam detik |
+| `Orders` | Muatan dan jam tiap titik. Jam dalam detik sejak berangkat dari depot |
 | `Plan` | `routes` dan `skipped`. `skipped` berisi nomor node, bukan nomor titik |
-| `Visit` | `arrival` dan `departure` dihitung dalam detik sejak berangkat dari depot |
+| `Visit` | `arrival` dan `departure` dihitung dalam detik sejak berangkat dari depot. `departure` sudah termasuk waktu menunggu |
 
 Yang paling sering keliru: **node = nomor titik + 1**, karena node 0 adalah depot. API mengembalikan nomor titik mulai dari 0.
 
@@ -54,6 +61,9 @@ Yang paling sering keliru: **node = nomor titik + 1**, karena node 0 adalah depo
 | SVG ditulis langsung di `st.html` | Dihapus oleh Streamlit. Simpan sebagai berkas di `static/` lalu pakai sebagai latar |
 | Berkas `.js` di `static/` dipanggil lewat `<script src>` | Bisa dikirim sebagai teks biasa. `peta.js` memuatnya lewat blob |
 | Tujuan `seimbang` dengan banyak kendaraan dicari dari nol | Terjebak pada susunan yang kalah dari cara manual. Mulai dari rencana manual |
+| Jadwal per jam lebih lama daripada rata-rata yang dipakai mencari | Janji jam bisa terlewat. `plan_routes` memeriksanya dengan `follows_rules`, lalu menyusun ulang dengan waktu terlama |
+| Excel menyimpan `13.30` sebagai angka 13,3 | Satu angka di belakang titik dibaca sebagai puluhan menit oleh `minutes_of` |
+| Tes terasa macet | Pencarian rute dibatasi waktu, jadi komputer yang penuh membuat hasilnya lebih buruk, bukan lebih lama. Jalankan ulang saat komputer longgar |
 | Nilai `NaN` di permintaan API | Tidak bisa ditulis sebagai JSON dan menjadi galat 500. Nilai masukan tidak dikirim balik |
 | Animasi pada penanda peta memakai `transform` | MapLibre sudah memakainya untuk letak penanda. Pakai `scale` atau elemen di dalamnya |
 | Latar gambar pada elemen dengan `border-image` | Tertutup oleh `border-image`. Taruh gambarnya di `::before` |
