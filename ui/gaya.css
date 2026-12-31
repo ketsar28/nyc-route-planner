@@ -24,96 +24,57 @@
 [data-testid="stBaseButton-primary"]:hover:not(:disabled) { filter: brightness(0.94); }
 [data-testid="stBaseButton-primary"]:disabled { opacity: 0.45; }
 
+/* Menu gelap di semua halaman, menyatu dengan kepala halaman dan adegan di Beranda. */
+[data-testid="stHeader"] { background: #0b0d11; color: #fff; }
+[data-testid="stHeader"] :is(a, a *, button, button *) { color: #fff; }
+
+/* Kepala halaman. Warnanya sampai ke tepi layar lewat border-image, tanpa menambah lebar halaman. */
+.kepala {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 190px;
+  margin-bottom: 1rem;
+  border-image: linear-gradient(#0b0d11, #0b0d11) fill 0 / 0 / 80px 100vw 0;
+  color: #fff;
+}
+.kepala::before {
+  content: "";
+  position: absolute;
+  inset: -50px 0 0 auto;
+  width: min(100%, 760px);
+  background: url("app/static/jalur.svg") 100% 50% / auto 240px no-repeat;
+}
+.kepala > * { position: relative; }
 .kepala h1 {
   margin: 0;
+  max-width: 9em;
   padding: 0;
-  font-size: clamp(1.9rem, 1.3rem + 2vw, 2.6rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.12;
+  color: #fff;
+  font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.4rem);
+  font-weight: 740;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
   text-wrap: balance;
+  animation: naik 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .kepala p {
-  margin: 0.6rem 0 0.4rem;
-  max-width: 72ch;
-  font-size: 1.05rem;
-  text-wrap: balance;
-  line-height: 1.55;
-  opacity: 0.78;
-}
-
-/* Sampul beranda. Gambarnya dibuat oleh scripts/buat_gambar_sampul.py. */
-.st-key-sampul {
-  min-height: 640px;
-  padding: clamp(1.5rem, 4vw, 3.25rem);
-  border-radius: 20px;
-  background: url("app/static/sampul-rute.svg") 50% 100% / cover no-repeat,
-    url("app/static/sampul.webp") 50% 100% / cover no-repeat, var(--tinta);
-  color: #fff;
-}
-.sampul-teks { max-width: 46rem; }
-.sampul-teks h1 {
-  margin: 0;
-  padding: 0;
-  color: #fff;
-  font-size: clamp(2.1rem, 1.2rem + 3.6vw, 3.9rem);
-  font-weight: 720;
-  letter-spacing: -0.035em;
-  line-height: 1.03;
-  text-wrap: balance;
-}
-.sampul-teks p {
-  margin: 1.1rem 0 0.4rem;
-  max-width: 52ch;
-  color: #c9cdd5;
+  margin: 0.8rem 0 0;
+  max-width: 25em;
+  color: #cdd2da;
   font-size: 1.08rem;
-  line-height: 1.55;
+  line-height: 1.5;
+  text-wrap: balance;
+  animation: naik 0.8s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.st-key-sampul [data-testid="stPageLink"] a {
-  padding: 0.7rem 1.2rem;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 10px;
-  background: rgb(16 18 22 / 0.72);
-  transition: transform 0.15s ease;
-}
-.st-key-sampul [data-testid="stPageLink"] a:hover { transform: translateY(-1px); }
-.st-key-sampul [data-testid="stPageLink"] a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.st-key-sampul [data-testid="stPageLink"] a p { color: #fff; font-weight: 600; }
-.st-key-sampul_utama [data-testid="stPageLink"] a { background: var(--taksi); border-color: var(--taksi); }
-.st-key-sampul_utama [data-testid="stPageLink"] a p { color: var(--tinta); }
+@keyframes naik { from { opacity: 0; transform: translateY(22px); } }
 
-/* Perbandingan di beranda */
-.banding { display: grid; gap: 1.1rem; }
-.banding-baris { display: grid; grid-template-columns: minmax(7.5rem, 11rem) 1fr; gap: 1rem; align-items: center; }
-.banding-baris > span { font-weight: 550; }
-.banding-batang {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  height: 2.9rem;
-  padding-inline: 0.9rem;
-  border-radius: 0 8px 8px 0;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.banding-lama { background: rgb(127 134 145 / 0.28); }
-.banding-baru { background: var(--taksi); color: var(--tinta); }
+/* Beranda memakai seluruh lebar layar, dan menunya menyatu dengan adegan kota. */
+[data-testid="stMainBlockContainer"]:has(.st-key-beranda) { max-width: none; padding: 0; }
+[data-testid="stMainBlockContainer"]:has(.st-key-beranda) > [data-testid="stVerticalBlock"] { gap: 0; }
+[data-testid="stMainBlockContainer"]:has(.st-key-beranda) .kaki { margin: 0; padding: 1.5rem clamp(1rem, 3vw, 2.5rem); }
 
-/* Langkah cara kerja: nomor memakai bulatan seperti jalur kereta kota */
-.stHtml ol.langkah { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.75rem 2rem; margin: 0; padding: 0; list-style: none; }
-.stHtml ol.langkah li { margin: 0; padding: 0; }
-.langkah b { display: block; margin: 0.8rem 0 0.3rem; font-size: 1.1rem; font-weight: 650; }
-.langkah p { margin: 0; line-height: 1.55; opacity: 0.8; }
-.bulat {
-  display: inline-grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 50%;
-  color: #fff;
-  font-weight: 700;
-}
 
 /* Hasil prediksi durasi */
 .hasil { margin: 0; }
@@ -133,11 +94,19 @@
 .kaki > span { opacity: 0.85; }
 .kaki a { color: inherit; }
 
-@media (max-width: 640px) {
-  .st-key-sampul { min-height: 680px; border-radius: 14px; background-position: 40% 100%; }
-  .banding-baris { grid-template-columns: 1fr; gap: 0.35rem; }
-}
+/* Tombol utama terasa hidup saat disentuh. */
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"] { transition: transform 0.15s ease, filter 0.15s ease; }
+[data-testid="stBaseButton-primary"]:hover:not(:disabled) { transform: translateY(-1px); }
+[data-testid="stBaseButton-primary"]:active:not(:disabled) { transform: scale(0.98); }
 
+@media (max-width: 900px) {
+  .kepala { min-height: 210px; }
+  .kepala::before { background-position: calc(100% + 330px) 50%; }
+}
+@media (max-width: 640px) {
+  .kepala { justify-content: flex-end; min-height: 305px; padding-bottom: 1.6rem; }
+  .kepala::before { inset: -14px 0 auto auto; height: 112px; background-position: 100% 42%; background-size: auto 170px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .st-key-sampul [data-testid="stPageLink"] a { transition: none; }
+  .kepala h1, .kepala p { animation: none; }
 }

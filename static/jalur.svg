@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="240" viewBox="0 0 760 240" fill="none" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<style>path{stroke-dasharray:1;stroke-dashoffset:1;animation:g 2.6s cubic-bezier(.4,0,.2,1) forwards}.t{fill:#0b0d11;stroke-width:4;opacity:0;animation:m .4s forwards}.k{fill:#fff;stroke:none}@keyframes g{to{stroke-dashoffset:0}}@keyframes m{to{opacity:1}}@media(prefers-reduced-motion:reduce){path{animation:none;stroke-dashoffset:0}.t{animation:none;opacity:1}.k{display:none}}</style>
+<path id="a" pathLength="1" stroke="#338ced" d="M20 260V180l60-60h210l70-70h400"/>
+<path id="b" pathLength="1" stroke="#e76624" style="animation-delay:.25s" d="M120 260v-44l54-54h190l60-60h130l50 50h176"/>
+<path id="c" pathLength="1" stroke="#00a888" style="animation-delay:.5s" d="M300-20v66l74 74v60l40 40h130l56-56h180"/>
+<path id="d" pathLength="1" stroke="#f7c325" style="animation-delay:.75s" d="M560-20v74l-46 46v60l60 60h200"/>
+<g stroke="#fff"><circle class="t" cx="180" cy="120" r="7" style="animation-delay:1.2s"/><circle class="t" cx="332" cy="78" r="7" style="animation-delay:1.5s"/><circle class="t" cx="374" cy="152" r="7" style="animation-delay:1.7s"/><circle class="t" cx="514" cy="102" r="7" style="animation-delay:1.9s"/><circle class="t" cx="574" cy="194" r="7" style="animation-delay:2.1s"/><circle class="t" cx="640" cy="50" r="7" style="animation-delay:2.2s"/><circle class="t" cx="690" cy="152" r="7" style="animation-delay:2.4s"/></g>
+<circle class="k" r="5"><animateMotion dur="11s" begin="2.6s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#a"/></animateMotion></circle>
+<circle class="k" r="5"><animateMotion dur="14s" begin="2.8s" repeatCount="indefinite" keyPoints="1;0;1" keyTimes="0;.5;1" calcMode="linear"><mpath href="#b"/></animateMotion></circle>
+<circle class="k" r="5"><animateMotion dur="12s" begin="3s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#c"/></animateMotion></circle>
+<circle class="k" r="5"><animateMotion dur="9s" begin="3.2s" repeatCount="indefinite" keyPoints="1;0;1" keyTimes="0;.5;1" calcMode="linear"><mpath href="#d"/></animateMotion></circle>
+</svg>
