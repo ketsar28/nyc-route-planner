@@ -5,8 +5,11 @@ from pathlib import Path
 
 import streamlit as st
 
+from ui.komponen import component
+
 REPO = "https://github.com/ketsar28/nyc-route-planner"
 STYLE = Path(__file__).parent / "gaya.css"
+_MENU = component("menu")
 
 
 def load_style() -> None:
@@ -24,3 +27,4 @@ def footer() -> None:
         <span><a href="{REPO}" target="_blank" rel="noopener">Kode sumber di GitHub</a></span>
         </footer>"""
     )
+    _MENU(key="menu_hp")
