@@ -46,3 +46,5 @@ Angka ini berasal dari perkiraan model, bukan dari pengantaran sungguhan.
 - Berat atau volume barang.
 - Lebih dari satu depot.
 - Waktu tempuh yang berubah selama rute berjalan. Semua memakai jam berangkat dari depot.
+
+Cara menambahkannya ada di [rencana fitur](konteks/rencana/README.md).
