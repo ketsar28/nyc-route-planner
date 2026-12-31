@@ -188,11 +188,19 @@ function addBuildings(state) {
   });
 }
 
+const whole = (state, duration) => {
+  const { clientWidth, clientHeight } = state.map.getContainer();
+  // Batas bawahnya menjaga label penanda tetap utuh di tepi layar kecil.
+  const padding = Math.round(Math.max(44, Math.min(56, clientWidth * 0.09, clientHeight * 0.13)));
+  return { padding, maxZoom: 14.5, pitch: 0, bearing: 0, duration };
+};
+
 function fit(state, points, duration = calm() ? 0 : 1400) {
   const bounds = new state.library.LngLatBounds();
   points.forEach((point) => bounds.extend(point));
   state.home = bounds;
-  state.map.fitBounds(bounds, { padding: 56, maxZoom: 14.5, pitch: 0, bearing: 0, duration });
+  state.moved = false;
+  state.map.fitBounds(bounds, whole(state, duration));
 }
 
 /* ---------- Mode perjalanan: pilih dua titik ---------- */
@@ -402,7 +410,7 @@ function follow(state, index) {
   state.following = index;
   state.names.forEach((name, i) => name.setAttribute("aria-pressed", i === index));
   if (index === null) {
-    state.map.fitBounds(state.home, { padding: 56, maxZoom: 14.5, pitch: 0, bearing: 0, duration: calm() ? 0 : 1600 });
+    state.map.fitBounds(state.home, whole(state, calm() ? 0 : 1600));
     return;
   }
   const { lng, lat } = state.map.getCenter();
@@ -553,6 +561,11 @@ async function createState(root, component) {
   }
   state.map.addControl(new state.library.NavigationControl({ showCompass: false }), "top-right");
   state.map.on("click", (event) => state.onMapClick?.(event));
+  // Ukuran layar berubah atau HP diputar: paskan lagi, kecuali petanya sudah digeser sendiri.
+  state.map.on("movestart", ({ originalEvent }) => { state.moved ||= Boolean(originalEvent); });
+  state.map.on("resize", () => {
+    if (state.home && !state.moved && (state.following ?? null) === null) state.map.fitBounds(state.home, whole(state, 0));
+  });
   state.map.on("error", ({ error }) => {
     console.warn("Peta:", error?.message);
     if (state.ready || state.plain) return;

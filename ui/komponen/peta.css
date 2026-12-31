@@ -169,15 +169,25 @@ button:focus-visible { outline: 3px solid var(--st-link-color); outline-offset: 
 @keyframes memanjang { from { transform: scaleX(0); } }
 @keyframes denyut { from { scale: 0.6; opacity: 0.5; } to { scale: 1.35; opacity: 0; } }
 
+/* Layar sentuh butuh sasaran yang lebih besar. */
+@media (pointer: coarse), (max-width: 640px) {
+  .nama { grid-auto-rows: 42px; }
+  .nama button { height: 38px; }
+  .baris { height: 42px; }
+  .baris::before { top: 20px; }
+  .baris i { top: 13px; }
+}
 @media (max-width: 640px) {
-  .kanvas { height: 420px; }
-  .kendali { gap: 10px; padding: 10px; }
-  .kendali button { min-width: 5rem; padding: 0 10px; }
-  .kendali p { font-size: 13px; }
-  .kendali output { font-size: 26px; }
-  .linimasa { gap: 0 8px; padding: 4px 18px 12px 8px; }
+  .kanvas { height: clamp(300px, 56vh, 460px); }
+  .kendali { flex-wrap: wrap; justify-content: space-between; gap: 8px 10px; padding: 10px; }
+  .kendali p { order: 3; flex: 1 0 100%; font-size: 13px; }
+  .kendali output { font-size: 30px; }
+  .linimasa { gap: 0 8px; padding: 4px 18px 12px 4px; }
   .nama button { padding: 0 6px; font-size: 13px; }
 }
+/* Jam di bawah linimasa berselang-seling supaya tidak bertumpuk. */
+@media (max-width: 480px) { .jam span:nth-child(even) { display: none; } }
+@media (max-height: 500px) { .kanvas { height: 270px; } }
 @media (prefers-reduced-motion: reduce) {
   .titik, .baris i, .kendaraan::after { animation: none; }
 }
