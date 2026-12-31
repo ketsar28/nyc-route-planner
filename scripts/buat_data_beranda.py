@@ -31,15 +31,17 @@ from planner.optimizer import (  # noqa: E402
     build_route,
     manual_plan,
     optimize,
+    retime,
 )
 from planner.places import ZONE_NAMES  # noqa: E402
 from planner.predictor import DurationPredictor  # noqa: E402
+from planner.service import average_hours  # noqa: E402
 from planner.stops import load_pool, sample_stops  # noqa: E402
 
 STATIC = ROOT / "static"
 STOPS, SEED, HOUR, DAY, DEPOT = 50, 42, 9, 1, "Penn Station"
 FLEETS = (2, 4, 6)
-SERVICE_SECONDS, SEARCH_SECONDS = 300, 10
+SERVICE_SECONDS, SEARCH_SECONDS, SHIFT_HOURS = 300, 10, 8
 CENTER = (40.7549, -73.9760)  # titik nol peta, dalam meter ke timur dan ke utara
 CELL = 130  # lebar satu menara, meter
 FLOOR = 34  # tinggi satu tingkat, meter
@@ -125,13 +127,15 @@ def describe(plan: Plan, points: np.ndarray) -> dict:
     return {"selesai": plan.finish_seconds, "di_jalan": plan.drive_seconds, "rute": routes}
 
 
-def record_search(matrix: np.ndarray, manual: Plan, settings: Settings) -> list[dict]:
+def record_search(
+    average: np.ndarray, hourly: np.ndarray, manual: Plan, settings: Settings
+) -> list[dict]:
     """Setiap susunan yang lebih cepat selesai daripada sebelumnya."""
     frames = []
 
     def add(orders: list[list[int]]) -> None:
         routes: list[Route] = [
-            build_route(vehicle, nodes, matrix, settings.service_seconds)
+            build_route(vehicle, nodes, hourly, settings.service_seconds)
             for vehicle, nodes in enumerate(orders)
         ]
         plan = Plan(routes, [])
@@ -144,7 +148,7 @@ def record_search(matrix: np.ndarray, manual: Plan, settings: Settings) -> list[
             )
 
     add([route.nodes[1:-1] for route in manual.routes])
-    optimize(matrix, settings, manual, add)
+    optimize(average, settings, manual, add)
     return frames
 
 
@@ -178,7 +182,7 @@ def main() -> None:
 
     stops = sample_stops(pool, STOPS, SEED)[["latitude", "longitude"]].to_numpy()
     points = np.vstack([predictor.zone_centers[ZONE_NAMES.index(DEPOT)], stops])
-    matrix = predictor.matrix(points, HOUR, DAY)
+    hourly = predictor.hourly_matrices(points, HOUR, DAY, SHIFT_HOURS)
     meters = to_meters(points).round().astype(int).tolist()
 
     fleets = {}
@@ -186,15 +190,16 @@ def main() -> None:
         settings = Settings(
             vehicles, service_seconds=SERVICE_SECONDS, search_seconds=SEARCH_SECONDS
         )
-        manual = manual_plan(matrix, points, settings)
-        best = optimize(matrix, settings, manual)
+        manual = manual_plan(hourly, points, settings)
+        average = average_hours(hourly, manual.finish_seconds)
+        best = retime(optimize(average, settings, manual), hourly, settings)
         fleets[vehicles] = {
             "manual": describe(manual, points),
             "perencana": describe(best, points),
         }
         print(vehicles, "kendaraan:", manual.finish_seconds, "->", best.finish_seconds, "detik")
         if vehicles == 4:
-            frames = record_search(matrix, manual, settings)
+            frames = record_search(average, hourly, manual, settings)
             print(len(frames), "langkah pencarian terekam")
 
     base = {"depot": meters[0], "titik": meters[1:]}
