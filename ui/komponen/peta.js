@@ -146,6 +146,7 @@ function addMarker(state, node, at, popupContent) {
 function clearScene(state) {
   cancelAnimationFrame(state.frame);
   cancelAnimationFrame(state.intro);
+  state.seen?.disconnect();
   if (state.following !== null) lighten(state, null);
   state.following = null;
   state.playing = false;
@@ -201,7 +202,7 @@ function fit(state, points, duration = calm() ? 0 : 1400) {
   points.forEach((point) => bounds.extend(point));
   state.home = bounds;
   state.moved = false;
-  state.map.fitBounds(bounds, whole(state, duration));
+  if (duration !== null) state.map.fitBounds(bounds, whole(state, duration));
 }
 
 /* ---------- Mode perjalanan: pilih dua titik ---------- */
@@ -339,11 +340,28 @@ function drawRoutes(state) {
     return addMarker(state, node, lngLat(data.depot.at));
   });
 
-  fit(state, [...data.routes.flatMap(pathOf), ...data.skipped.map((stop) => stop.at), data.depot.at].map(lngLat));
+  fit(state, [...data.routes.flatMap(pathOf), ...data.skipped.map((stop) => stop.at), data.depot.at].map(lngLat), calm() ? 0 : null);
   buildTimeline(state, colorOf);
   setTime(state, 0);
   if (data.followRoads) followRoads(state, pathOf);
-  if (!calm()) revealRoutes(state);
+  if (!calm()) whenSeen(state, () => {
+    if (state.following === null) state.map.fitBounds(state.home, whole(state, 1400));
+    revealRoutes(state);
+  });
+}
+
+// Di HP petanya berada di bawah pengaturan. Rute baru menggambar dirinya saat petanya terlihat,
+// supaya pengguna HP melihat gerakan yang sama dengan pengguna laptop.
+function whenSeen(state, run) {
+  const root = state.bar.parentElement;
+  root.classList.add("menunggu");
+  state.seen = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    state.seen.disconnect();
+    root.classList.remove("menunggu");
+    run();
+  }, { threshold: 0.35 });
+  state.seen.observe(state.map.getContainer());
 }
 
 function firstPart(track, part) {
@@ -449,6 +467,10 @@ function follow(state, index) {
   state.view = { lng, lat, zoom: state.map.getZoom(), pitch: state.map.getPitch(), bearing: state.map.getBearing() };
   if (state.time >= state.data.finish) setTime(state, 0);
   setPlaying(state, true);
+  // Nama kendaraan ada di bawah peta. Di HP petanya bisa sudah tergulir ke atas.
+  if (state.map.getContainer().getBoundingClientRect().top < 48) {
+    state.bar.parentElement.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
+  }
 }
 
 function moveCamera(state, elapsed) {
@@ -541,7 +563,8 @@ function buildControls(state, bar) {
     setPlaying(state, false);
     setTime(state, Number(state.slider.value));
   };
-  bar.replaceChildren(state.button, element("p", "", "Klik nama kendaraan untuk mengikutinya di antara gedung."), state.clock);
+  const verb = matchMedia("(hover: none)").matches ? "Ketuk" : "Klik";
+  bar.replaceChildren(state.button, element("p", "", `${verb} nama kendaraan untuk mengikutinya di antara gedung.`), state.clock);
 }
 
 /* ---------- Siklus hidup komponen ---------- */

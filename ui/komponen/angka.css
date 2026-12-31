@@ -2,9 +2,10 @@
 .wadah { container-type: inline-size; }
 .angka { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; scroll-margin-top: 76px; font-family: var(--st-font); color: var(--st-text-color); }
 .angka > div { container-type: inline-size; padding: 16px 18px 15px; border-radius: 14px; background: var(--st-secondary-background-color); animation: naik 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.angka:not([data-terlihat]) > div { animation-play-state: paused; }
 .angka > div.baik { background: #f7c325; color: #14161a; }
 .label { display: block; font-size: 14px; font-weight: 550; opacity: 0.8; }
-strong { display: flex; margin-top: 8px; font-size: min(26px, 100cqi / (var(--terpanjang) * 0.47)); font-weight: 740; letter-spacing: -0.035em; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: pre; }
+strong { display: flex; min-height: 1.15em; margin-top: 8px; font-size: min(26px, 100cqi / (var(--terpanjang) * 0.47)); font-weight: 740; letter-spacing: -0.035em; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: pre; }
 small { display: block; min-height: 1.3em; margin-top: 5px; font-size: 13.5px; line-height: 1.35; }
 strong > span { flex: none; }
 .digit { height: 1.15em; overflow: hidden; }

@@ -51,8 +51,18 @@ export default function ({ data, parentElement }) {
     box.querySelector("small").textContent = item.catatan ?? "";
     box.classList.toggle("baik", Boolean(item.baik));
     box.style.setProperty("--panjang", item.nilai.length);
-    spin(box.querySelector("strong"), item.nilai);
+    box.querySelector("strong").setAttribute("aria-label", item.nilai);
   });
+  // Di HP hasilnya berada di bawah layar, jadi angkanya baru bergulir saat sudah terlihat.
+  root.gulir = () => data.isi.forEach((item, i) => spin(root.children[i].querySelector("strong"), item.nilai));
+  if (root.dataset.terlihat) root.gulir();
+  else if (!root.dataset.siap) {
+    root.dataset.siap = "ya";
+    onFirstView(root, () => {
+      root.dataset.terlihat = "ya";
+      root.gulir();
+    });
+  }
   // Di HP hasilnya ada di bawah pengaturan, jadi layar dibawa ke sana setelah tombolnya ditekan.
   if (data.lompat && data.lompat !== jumped && root.getBoundingClientRect().top > innerHeight * 0.35) {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;

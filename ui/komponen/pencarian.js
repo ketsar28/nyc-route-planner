@@ -12,6 +12,7 @@ function start(root, data, signal) {
   let at = calm.matches ? steps.length - 1 : 0;
   let playing = !calm.matches;
   let changed = 0;
+  let drawn = 0;
   slider.max = steps.length - 1;
 
   const height = (value) => 6 + (78 * (first - value)) / (first - best);
@@ -50,6 +51,8 @@ function start(root, data, signal) {
   };
 
   const draw = (now) => {
+    if (now - drawn > 500) changed = now; // baru terlihat lagi: lanjutkan, jangan langsung melompat
+    drawn = now;
     const wait = at === 0 || at === steps.length - 1 ? 2400 : STEP_MS;
     if (playing && now - changed > wait) show(at === steps.length - 1 ? 0 : at + 1, now);
     const { ratio, width, height: tall } = fitCanvas(canvas);
