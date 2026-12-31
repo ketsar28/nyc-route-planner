@@ -9,3 +9,8 @@
 docs
 riset
 tests
+infra
+situs
+scripts
+secrets.toml
+**/*.pem

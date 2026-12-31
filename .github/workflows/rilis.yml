@@ -1,0 +1,40 @@
+# Menandai versi, misalnya `git tag v2.3.0 && git push origin v2.3.0`, membuat image
+# ghcr.io/ketsar28/nyc-route-planner:2.3.0 yang tinggal diunduh server.
+name: Rilis
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/nyc-route-planner
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cocokkan nomor versi
+        run: |
+          VERSI="${GITHUB_REF_NAME#v}"
+          grep -q "^version = \"$VERSI\"$" pyproject.toml || { echo "::error::version di pyproject.toml belum $VERSI"; exit 1; }
+          echo "VERSI=$VERSI" >> "$GITHUB_ENV"
+      - name: Buat image
+        run: docker build --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" -t "$IMAGE:$VERSI" .
+      - name: Jalankan dengan pengaturan yang sama seperti di server
+        run: |
+          export RUTE_TAG="$VERSI" RUTE_DOMAIN=localhost
+          docker compose -f infra/compose.yaml up --detach --wait --wait-timeout 120
+          curl --fail http://127.0.0.1:3300/_stcore/health
+          docker compose -f infra/compose.yaml exec -T web python -c "from planner.predictor import DurationPredictor; print(DurationPredictor().accuracy)"
+      - if: failure()
+        run: docker logs nyc-route-planner-web-1 2>&1 | tail -20 | sed 's/^/::error::/'
+      - name: Masuk ke tempat penyimpanan image
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Simpan image
+        run: docker push "$IMAGE:$VERSI"

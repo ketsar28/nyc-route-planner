@@ -9,7 +9,10 @@ env/
 
 # Rahasia
 .env
-.streamlit/secrets.toml
+.env.*
+secrets.toml
+*.pem
+*.key
 
 # Hasil uji di browser
 tests/browser/hasil/

@@ -1,0 +1,33 @@
+# Dipakai di server. Image sudah jadi dari GitHub, jadi server tidak perlu membuatnya.
+# Batas CPU dan memori menjaga supaya aplikasi lain di server yang sama tidak terganggu.
+name: nyc-route-planner
+services:
+  web:
+    image: ghcr.io/ketsar28/nyc-route-planner:${RUTE_TAG:?isi RUTE_TAG di .env, misalnya 2.3.0}
+    command:
+      - streamlit
+      - run
+      - nyc_app.py
+      - --server.port=8501
+      - --server.address=0.0.0.0
+      - --server.headless=true
+      - --server.fileWatcherType=none
+      - --browser.serverAddress=${RUTE_DOMAIN:?isi RUTE_DOMAIN di .env}
+      - --server.corsAllowedOrigins=https://${RUTE_DOMAIN}
+    ports:
+      - "127.0.0.1:3300:8501" # hanya bisa dibuka lewat nginx
+    environment:
+      OMP_NUM_THREADS: "2"
+    cpus: 1.5
+    cpu_shares: 256
+    mem_limit: 896m
+    memswap_limit: 896m
+    pids_limit: 200
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, /home/app]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: "3" }
