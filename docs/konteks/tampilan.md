@@ -19,12 +19,13 @@ Kesan yang dicari: New York pada malam hari dan peta jalur keretanya. Modern, hi
 | Garis | `#dcdfe4` | `#31353d` |
 | Tautan | `#1757ac` | `#84b9f3` |
 
+- Pengguna bisa mengganti tema dari tombol di kanan atas. Setiap perubahan tampilan diperiksa di kedua tema.
 - Menu dan kepala halaman selalu gelap `#0b0d11`, juga pada tema terang.
 - Kuning taksi `#f7c325` untuk tombol utama, logo, angka terpenting, dan cahaya kota. Tulisan di atasnya selalu gelap.
 - Delapan warna kendaraan sudah diperiksa supaya bisa dibedakan, termasuk oleh orang dengan buta warna. Urutannya tetap. Kendaraan 1 selalu biru. Di Beranda dan Cara kerja, kuning diganti merah muda supaya tidak menyatu dengan cahaya kota.
 - Warna tidak pernah menjadi satu-satunya pembeda. Selalu ada nomor kendaraan atau tulisan.
 
-Ubah warna dasar di `.streamlit/config.toml`, bukan di CSS.
+Ubah warna dasar di `.streamlit/config.toml`. Bila **Permukaan kedua** berubah, ubah juga `--permukaan` di `ui/gaya.css`, yang dipakai kepala tabel.
 
 ## Huruf dan bentuk
 

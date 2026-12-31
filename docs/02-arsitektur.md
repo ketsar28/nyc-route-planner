@@ -46,7 +46,7 @@ Kode di folder ini tidak boleh mengimpor Streamlit atau FastAPI.
 | `grafik.py`, `komponen/angka.*`, `komponen/grafik.*` | Angka bergulir dan grafik batang |
 | `komponen/beranda.*` | Kota 3D, cerita, dan adu cepat |
 | `komponen/pencarian.*` | Rekaman pencarian rute di Cara kerja |
-| `komponen/menu.*` | Menutup menu di HP setelah halaman dipilih |
+| `komponen/bilah.*` | Tombol tema di menu atas, dan menutup menu di HP setelah halaman dipilih |
 | `komponen/dasar.js` | Fungsi bersama untuk animasi |
 | `komponen/__init__.py` | Mendaftarkan komponen dari berkas HTML, CSS, dan JS senama |
 | `jadwal.py` | Tabel jadwal yang ringan |

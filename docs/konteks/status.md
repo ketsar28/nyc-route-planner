@@ -10,7 +10,13 @@ Diperbarui 31 Desember 2026.
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Model | Dilatih ulang 31 Desember 2026, akurasinya diukur pada 216 ribu perjalanan |
-| Tes | 161 tes utama dan 27 tes browser lolos |
+| Tes | 161 tes utama dan 35 tes browser lolos |
+
+## Setelah versi 2.2
+
+- **Tombol tema** terang dan gelap di menu atas, berlaku di semua halaman.
+- **Tabel jadwal** diperbaiki. Judul kolomnya sebelumnya tidak terbaca pada tema gelap.
+- **Lisensi MIT**, dan berkas penelitian yang sudah tidak dipakai dihapus.
 
 ## Versi 2.2
 
@@ -44,7 +50,7 @@ Diperbarui 31 Desember 2026.
 - **Hugging Face:** salinan aplikasi di sana tidak berjalan. Perbaiki atau hapus.
 - **GitHub Pages:** nyalakan supaya halaman pengenalan bisa dirilis, lalu daftarkan ke Search Console. Langkahnya di [07 · Panduan operasional](../07-panduan-operasional.md#halaman-pengenalan-dan-mesin-pencari).
 - **Tes performa:** ditunda sampai ada persetujuan.
-- **Lisensi kode:** belum dipilih.
+- **Tempat menjalankan:** tetap di Streamlit Cloud atau pindah ke server sendiri.
 
 ## Berikutnya
 

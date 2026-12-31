@@ -6,7 +6,9 @@ Gambaran besar dan alasan di balik susunannya ada di [02 · Arsitektur](../02-ar
 
 | Ingin mengubah | Buka |
 |---|---|
-| Menu dan nama halaman | `nyc_app.py` |
+| Menu dan nama halaman | `nyc_app.py`. Halaman baru ditambahkan juga ke `PAGES` di `ui/komponen/bilah.js` |
+| Tombol tema | `ui/komponen/bilah.*` |
+| Tabel jadwal | `ui/jadwal.py`, gayanya `.jadwal` di `ui/gaya.css` |
 | Isi satu halaman | `app_pages/beranda.py`, `rute.py`, `durasi.py`, `cara_kerja.py` |
 | Warna dan huruf | `.streamlit/config.toml`, lalu `ui/gaya.css` |
 | Warna kendaraan | `VEHICLE_COLORS` di `ui/peta.py`, dan `VEHICLES` di `ui/komponen/dasar.js` untuk Beranda dan Cara kerja |
@@ -70,6 +72,8 @@ Yang paling sering keliru: **node = nomor titik + 1**, karena node 0 adalah depo
 | Latar gambar pada elemen dengan `border-image` | Tertutup oleh `border-image`. Taruh gambarnya di `::before` |
 | `st.dataframe` dan `st.code` | Menambah unduhan 1,2 MB dan 1,5 MB di browser. Pakai `schedule_table` di `ui/jadwal.py` dan `<pre class="kode">` |
 | Komponen berisi `display: flex` dengan `overflow: hidden` di layar sempit | Isinya menyusut dan terpotong. Beri `flex: none` pada isinya |
+| Warna `var(--st-...)` tidak berlaku | Variabel itu hanya ada di dalam komponen. Di `ui/gaya.css` pakai `light-dark(terang, gelap)`, contohnya `--permukaan` |
+| Tombol tema tidak bekerja setelah Streamlit diperbarui | Tombol ini memakai pilihan tema di menu bawaan Streamlit yang disembunyikan. Periksa nama `data-testid` di `ui/komponen/bilah.js` |
 | Menu tablet dilipat menjadi "2 more" | Streamlit menyisakan 200 piksel di kanan menu. Diatur di `ui/gaya.css` untuk lebar 768 sampai 860 |
 | Koordinat tertukar | MapLibre dan OSRM memakai `[lon, lat]`, sedangkan `planner/` memakai `[lat, lon]` |
 | Hari dimulai dari angka 1 | Di sini 0 = Senin dan 6 = Minggu, sama dengan pandas |

@@ -1,6 +1,6 @@
 # 01 · Fitur
 
-Aplikasi punya empat halaman. Tampilan terang atau gelap mengikuti pengaturan perangkat.
+Aplikasi punya empat halaman. Tampilan awalnya terang atau gelap mengikuti pengaturan perangkat. Tombol **Mode gelap** atau **Mode terang** di kanan atas menggantinya, dan pilihannya diingat di semua halaman. Di tablet dan HP tombolnya berupa ikon matahari atau bulan.
 
 ## Beranda
 
