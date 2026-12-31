@@ -1,4 +1,6 @@
 import io
+import time
+import zipfile
 
 import pandas as pd
 import pytest
@@ -118,3 +120,57 @@ def test_excel_rusak_ditolak(content):
 def test_excel_kosong_ditolak():
     with pytest.raises(PlannerError, match="latitude"):
         parse_workbook(workbook([]))
+
+
+# Isi yang dulu membuat server sibuk lama atau memakan banyak memori.
+@pytest.mark.parametrize(
+    "text",
+    [
+        "a" + "\t" * 199_000 + "x",
+        "\n".join(["a" + "\t " * 990 + "x"] * 100),
+        "\n".join(["lat,lon"] + ["," * 1990] * 99),
+        "lat,lon\n" + "40.75,-73.98\n" * 50_000,
+    ],
+    ids=["satu baris tab", "tab dan spasi", "ribuan koma", "terlalu besar"],
+)
+def test_isi_yang_memberatkan_ditolak_dengan_cepat(text):
+    began = time.process_time()
+    with pytest.raises(PlannerError):
+        parse_stops(text)
+    assert time.process_time() - began < 3
+
+
+def repack(sheet: str) -> bytes:
+    """Berkas Excel sah yang isi lembarnya diganti."""
+    source, target = io.BytesIO(workbook([{"lat": 1, "lon": 1}])), io.BytesIO()
+    with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as new:
+        for item in old.infolist():
+            changed = item.filename.endswith("sheet1.xml")
+            new.writestr(item.filename, sheet if changed else old.read(item.filename))
+    return target.getvalue()
+
+
+def test_excel_berisi_entitas_berantai_ditolak():
+    entities = '<!ENTITY a "aaaaaaaaaa">' + "".join(
+        f'<!ENTITY {name} "{f"&{before};" * 10}">'
+        for before, name in zip("abcdefgh", "bcdefghi", strict=True)
+    )
+    with pytest.raises(PlannerError, match="tidak terbaca"):
+        parse_workbook(repack(f"<!DOCTYPE x [{entities}]><worksheet>&i;</worksheet>"))
+
+
+def test_excel_yang_mengembang_ditolak():
+    content = repack("<worksheet>" + " " * 6_000_000 + "</worksheet>")
+    assert len(content) < 200_000
+    with pytest.raises(PlannerError, match="terlalu besar"):
+        parse_workbook(content)
+
+
+def test_muatan_raksasa_ditolak():
+    with pytest.raises(PlannerError, match="Muatan di baris 1"):
+        parse_stops("lat,lon,muatan\n40.75,-73.98,1e300\n40.72,-74.0,1")
+
+
+def test_nama_berkoma_tetap_utuh():
+    stops = parse_stops("Toko A, lantai 2, 40.75, -73.98\n40.72\t-74.0")
+    assert stops["name"].tolist() == ["Toko A, lantai 2", "Titik 2"]

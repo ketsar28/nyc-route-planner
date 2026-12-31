@@ -14,7 +14,14 @@ from planner.geo import in_service_area
 from planner.predictor import ARTIFACTS
 
 MIN_STOPS, MAX_STOPS = 2, 100
-MAX_UNPACKED = 20_000_000  # byte, isi berkas Excel setelah dibuka
+MAX_LOAD = 1_000_000
+
+# Batas ini diperiksa di server, karena pemeriksaan di browser bisa dilewati.
+MAX_SIZE = 200_000  # huruf untuk teks, byte untuk Excel
+MAX_LINE = 2_000  # huruf dalam satu baris teks
+MAX_UNPACKED = 5_000_000  # byte, isi berkas Excel setelah dibuka
+
+NUMBER = re.compile(r"[-+]?\d+(?:\.\d+)?")
 
 # Nama kolom yang dikenali, dalam bahasa Indonesia dan Inggris.
 COLUMNS = {
@@ -54,33 +61,43 @@ def _read_table(text: str) -> pd.DataFrame:
     if separator is None:  # satu kolom saja, misalnya daftar alamat yang mengandung koma
         return pd.DataFrame({header: [line.strip().strip('"') for line in lines if line.strip()]})
     try:
-        return pd.read_csv(io.StringIO(text), sep=separator, dtype=str)
+        return pd.read_csv(io.StringIO(text), sep=separator, dtype=str, index_col=False)
     except (pd.errors.ParserError, pd.errors.EmptyDataError, ValueError) as error:
         raise PlannerError("Isi berkas tidak terbaca sebagai tabel CSV.") from error
 
 
 def _read_plain_pairs(text: str) -> pd.DataFrame | None:
     """Baris "lat, lon" tanpa judul kolom, seperti hasil salin dari Google Maps."""
-    number = r"[-+]?\d+(?:\.\d+)?"
-    pattern = re.compile(rf"^(?:(.*?)[,;\t]\s*)?({number})\s*[,;\t]\s*({number})\s*$")
-    matches = [pattern.match(line.strip()) for line in text.splitlines() if line.strip()]
-    if not matches or not all(matches):
-        return None
-    rows = [(m[1] or "", m[2], m[3]) for m in matches]
+    rows = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        # Tab hanya pemisah bila tidak ada koma atau titik koma.
+        fields = re.split("[,;]", line) if re.search("[,;]", line) else line.split("\t")
+        *name, latitude, longitude = ["", *(field.strip() for field in fields)]
+        if not (NUMBER.fullmatch(latitude) and NUMBER.fullmatch(longitude)):
+            return None
+        rows.append((", ".join(filter(None, name)), latitude, longitude))
     return pd.DataFrame(rows, columns=["name", "latitude", "longitude"])
 
 
 def parse_stops(text: str, locate: Locate | None = None) -> pd.DataFrame:
     """Membaca CSV atau teks tempelan menjadi daftar titik yang rapi."""
+    if len(text) > MAX_SIZE:
+        raise PlannerError("Isinya terlalu panjang. Batasnya 200 KB.")
     text = text.lstrip("\ufeff").strip()
     if not text:
         raise PlannerError("Berkasnya kosong.")
+    if max(map(len, text.splitlines())) > MAX_LINE:
+        raise PlannerError("Ada baris yang terlalu panjang. Pastikan berkasnya berupa CSV.")
     table = _read_plain_pairs(text)
     return clean_stops(_pick_columns(_read_table(text), locate) if table is None else table)
 
 
 def parse_workbook(content: bytes, locate: Locate | None = None) -> pd.DataFrame:
     """Membaca lembar pertama berkas Excel (.xlsx)."""
+    if len(content) > MAX_SIZE:
+        raise PlannerError("Berkasnya terlalu besar. Batasnya 200 KB.")
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             # Berkas Excel adalah arsip terkompresi, jadi ukuran aslinya diperiksa dulu.
@@ -89,11 +106,13 @@ def parse_workbook(content: bytes, locate: Locate | None = None) -> pd.DataFrame
         raw = pd.read_excel(
             io.BytesIO(content), dtype=object, nrows=MAX_STOPS + 1, engine="openpyxl"
         )
+    except PlannerError:
+        raise
     except zipfile.BadZipFile as error:
         raise PlannerError(
             "Berkas Excel tidak bisa dibuka. Pastikan formatnya .xlsx dan tanpa kata sandi."
         ) from error
-    except (KeyError, ValueError, OSError) as error:
+    except (KeyError, ValueError, OSError, SyntaxError) as error:
         raise PlannerError("Isi berkas Excel tidak terbaca sebagai tabel.") from error
     text = raw.map(lambda value: None if pd.isna(value) else str(value).strip())
     return clean_stops(_pick_columns(text, locate))
@@ -175,9 +194,10 @@ def clean_stops(table: pd.DataFrame) -> pd.DataFrame:
         )
 
     load = table["load"]
-    bad = table.index[(load.isna() & table["load_text"]) | (load < 0) | (load % 1 > 0)]
+    bad = table.index[(load.isna() & table["load_text"]) | (load % 1 > 0)]
+    bad = bad.union(table.index[(load < 0) | (load > MAX_LOAD)])
     if len(bad):
-        raise PlannerError(f"Muatan di baris {_rows(bad)} harus bilangan bulat, minimal 0.")
+        raise PlannerError(f"Muatan di baris {_rows(bad)} harus bilangan bulat, 0 sampai 1 juta.")
     _clean_windows(table)
 
     names = table["name"].fillna("").astype(str).str.strip().str.slice(0, 80)

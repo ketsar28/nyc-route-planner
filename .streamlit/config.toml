@@ -1,12 +1,14 @@
 [server]
 enableStaticServing = true
-maxUploadSize = 5
+maxUploadSize = 1
+maxMessageSize = 5
 
 [browser]
 gatherUsageStats = false
 
 [client]
 toolbarMode = "viewer"
+showErrorDetails = "none"
 
 [theme]
 font = "Archivo"
