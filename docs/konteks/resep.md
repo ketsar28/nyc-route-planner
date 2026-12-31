@@ -23,7 +23,7 @@ streamlit run nyc_app.py          # http://localhost:8501
 1. Buat `nama.html`, `nama.css`, dan `nama.js` di `ui/komponen/`, lalu daftarkan dengan `component("nama")`.
 2. Pakai `animateWhileVisible` dari `dasar.js`, supaya animasinya berhenti saat tidak terlihat.
 3. Sediakan tampilan diam yang lengkap untuk pengguna yang mematikan animasi, dan uji dengan `emulate_media(reduced_motion="reduce")`.
-4. Bersihkan semua pendengar kejadian saat komponen dilepas. Contohnya `AbortController` di `pencarian.js`.
+4. Bersihkan semua pendengar kejadian saat komponen dilepas, dan akhiri fungsinya dengan `return renew(parentElement, pembersih)`. Contohnya `unggah.js`.
 
 ## Menambah aturan rute
 
