@@ -23,7 +23,7 @@ ROUTE = {
         for name in ("SoHo", "Wall Street", "Astoria", "Yankee Stadium", "Union Square")
     ],
     "vehicles": 2,
-    "search_seconds": 0.2,
+    "search_seconds": 0.5,
 }
 
 

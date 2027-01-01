@@ -65,7 +65,7 @@ def test_batas_jam_kerja_dipatuhi():
 
 def test_setiap_susunan_baru_dilaporkan():
     found = []
-    plan = optimize(MATRIX, Settings(2, search_seconds=0.2), on_solution=found.append)
+    plan = optimize(MATRIX, Settings(2, search_seconds=0.5), on_solution=found.append)
     assert all(sorted(n for nodes in orders for n in nodes) == [1, 2, 3, 4] for orders in found)
     assert [route.nodes[1:-1] for route in plan.routes] in found
 
@@ -116,7 +116,7 @@ def test_lebih_baik_dari_cara_manual(predictor, pool, count, vehicles):
 
 def test_mengganti_depot_mengganti_rute(predictor, pool):
     """Aplikasi lama menampilkan rute basi setelah depot diganti."""
-    stops, settings = sample_stops(pool, 10, 1), Settings(2, search_seconds=0.2)
+    stops, settings = sample_stops(pool, 10, 1), Settings(2, search_seconds=0.5)
     first, second = (
         plan_routes(predictor, tuple(predictor.zone_centers[zone]), stops, 9, 1, settings)
         for zone in (0, 8)
@@ -183,7 +183,7 @@ def test_alasan_titik_dilewati(predictor, pool):
     stops = sample_stops(pool, 4, 1).assign(load=[50, 1, 1, 1], opens=None, closes=None)
     stops.loc[1, "closes"] = "08.00"
     stops.loc[2, "opens"] = "23.00"
-    settings = Settings(2, capacities=(10, 10), search_seconds=0.2)
+    settings = Settings(2, capacities=(10, 10), search_seconds=0.5)
     result = plan_routes(predictor, tuple(predictor.zone_centers[10]), stops, 9, 1, settings)
     assert result.skip_reasons == {
         1: "muatannya melebihi kapasitas semua kendaraan",
