@@ -10,7 +10,7 @@ Kalimat siap salin lainnya ada di [contoh-permintaan.md](contoh-permintaan.md).
 
 ## Proyek ini dalam satu paragraf
 
-Aplikasi web yang menyusun rute pengantaran untuk armada di New York City dan memperkirakan lama perjalanan antara dua tempat. Waktu tempuh berasal dari model XGBoost yang belajar dari catatan taksi 2016, dan rutenya disusun dengan Google OR-Tools. Tampilannya memakai Streamlit, tersedia juga REST API dengan FastAPI. Tidak ada database, login, maupun kunci rahasia. Alamatnya https://rute.ketsarali.my.id, dan setiap push ke `main` langsung merilisnya.
+Aplikasi web yang menyusun rute pengantaran untuk armada di New York City dan memperkirakan lama perjalanan antara dua tempat. Waktu tempuh berasal dari model XGBoost yang belajar dari catatan taksi 2016, dan rutenya disusun dengan Google OR-Tools. Tampilannya memakai Streamlit, tersedia juga REST API dengan FastAPI. Tidak ada database, login, maupun kunci rahasia. Alamatnya https://rute.ketsarali.my.id, dirilis dengan tanda versi. Push ke `main` hanya memperbarui cadangannya di Streamlit Cloud.
 
 ## Isi folder ini
 

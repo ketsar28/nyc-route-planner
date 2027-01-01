@@ -127,6 +127,7 @@ Untuk mundur, isi `RUTE_TAG` dengan versi sebelumnya lalu jalankan dua perintah 
 
 ## Perawatan
 
+- **Tahun hak cipta:** tidak perlu diubah. Yang di kaki halaman berganti sendiri, dan `LICENSE` hanya memuat tahun pertama terbit.
 - **Paket Python:** perbarui batas versi di `requirements*.txt`, jalankan semua tes, baru push.
 - **Pustaka peta:** ganti `static/maplibre-gl.js` dan `.css` dari rilis yang sama, lalu jalankan tes browser.
 - **Layanan peta:** CARTO, OSRM, dan NYC GeoSearch dipakai lewat layanan publik gratis. Untuk pemakaian komersial atau ramai, baca syaratnya atau pasang server OSRM sendiri.

@@ -74,4 +74,4 @@ Rujukan: [06 · Pengujian](../06-pengujian.md)
 
 ## 8. Rilis
 
-**Untuk:** Streamlit Cloud, Docker, dan GitHub Actions. Ikuti [07 · Panduan operasional](../07-panduan-operasional.md).
+**Untuk:** server sendiri, Streamlit Cloud, Docker, dan GitHub Actions. Ikuti [07 · Panduan operasional](../07-panduan-operasional.md).

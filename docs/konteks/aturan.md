@@ -6,7 +6,7 @@
 - Penulis commit adalah pemilik repo, tanpa baris penulis bersama atau tanda "dibuat dengan".
 - Jangan menulis nama alat bantu pemrograman atau pembuatnya di kode, komentar, nama berkas, dokumentasi, maupun commit. Jangan membuat berkas aturan khusus satu alat. Aturan proyek cukup di folder ini.
 - Dokumentasi diperbarui di setiap perubahan, pada push yang sama: `README.md`, dokumen terkait di `docs/`, dan `status.md`. Paket atau layanan baru ditulis di [08 · Teknologi](../08-teknologi.md).
-- Push ke `main` langsung merilis aplikasi, jadi jalankan semua tes lebih dulu.
+- Push ke `main` langsung memperbarui cadangan di Streamlit Cloud, jadi jalankan semua tes lebih dulu. Alamat utama baru berubah setelah versinya ditandai dan dipasang di server, lihat [07 · Panduan operasional](../07-panduan-operasional.md#server-sendiri).
 
 ## Tampilan
 
@@ -14,6 +14,7 @@
 - Kuning taksi untuk hal utama, warna lain hanya untuk membedakan kendaraan. Warna satu kendaraan sama di peta, linimasa, dan jadwal.
 - Rapi pada lebar 320 piksel ke atas, termasuk tablet dan HP yang dimiringkan, terang maupun gelap.
 - Setiap tempat unggah bisa diklik, diseret ke mana saja di halaman, dan ditempel dengan Ctrl+V. Isinya bisa dilihat, diganti, dan dihapus.
+- Animasi dan konsep di laptop harus ada padanannya di HP, dengan sentuhan sebagai pengganti mouse.
 
 ## Tulisan
 
@@ -23,6 +24,7 @@
 
 ## Kode
 
+- Hal yang berubah menurut waktu, misalnya tahun hak cipta, dihitung sendiri. Jangan ditulis tetap.
 - Perhitungan ada di `planner/` dan tidak mengimpor Streamlit atau FastAPI.
 - Semua masukan ikut menjadi kunci cache.
 - Jangan memakai pickle di aplikasi.
