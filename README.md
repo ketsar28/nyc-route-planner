@@ -15,6 +15,7 @@ Menyusun rute pengantaran untuk armada di New York City dan memperkirakan lama p
 - **Membawa hasilnya.** Unduh lembar sopir berupa PDF dengan kode QR, jadwal Excel atau CSV, atau buka rutenya di Google Maps.
 - **Menghitung biaya.** Isi upah per jam dan biaya per km untuk melihat perkiraan biaya dan penghematannya.
 - **Memperkirakan durasi.** Pilih dua tempat, lihat durasi pada tiap jam dan faktor yang memengaruhinya.
+- **Nyaman di HP.** Kota 3D dan grafik jam digerakkan dengan jari, dan tampilannya bisa terang atau gelap.
 - **Memakai lewat API.** Perhitungan yang sama tersedia sebagai REST API.
 
 ![Kamera mengikuti kendaraan di antara gedung Manhattan](docs/gambar/ikuti.webp)
@@ -60,7 +61,7 @@ Pada contoh di Beranda, armada selesai dalam 2 jam 54 menit, sedangkan cara manu
 | Pencarian alamat | NYC GeoSearch |
 | Excel dan PDF | openpyxl, fpdf2, segno |
 | REST API | FastAPI |
-| Pengujian dan rilis | pytest, Playwright, Ruff, Docker, GitHub Actions, Streamlit Community Cloud |
+| Pengujian dan rilis | pytest, Playwright, Ruff, pip-audit, GitHub Actions, Docker, dan Nginx di server sendiri, dengan cadangan di Streamlit Community Cloud |
 
 Daftar lengkap beserta versi dan letaknya ada di [08 · Teknologi](docs/08-teknologi.md).
 

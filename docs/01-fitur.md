@@ -125,6 +125,10 @@ Tombol tema bekerja di semua halaman. Terang naik dari bawah seperti fajar, gela
 
 Bila pengaturan "kurangi gerakan" di perangkat menyala, semua animasi berhenti dan isinya langsung tampil lengkap. Peta tetap bisa diputar dengan menekan tombolnya.
 
+## Kaki halaman
+
+Setiap halaman ditutup dengan nama pemilik, tahun hak cipta, dan tautan ke kode sumber. Tahunnya berganti sendiri setiap 1 Januari waktu Indonesia Barat.
+
 ## Membagikan pengaturan
 
 Sebagian besar pengaturan tersimpan di alamat halaman. Salin alamatnya untuk membuka pengaturan yang sama di perangkat lain. Daftar titik milik sendiri tidak ikut di alamat.
