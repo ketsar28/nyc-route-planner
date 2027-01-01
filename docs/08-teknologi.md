@@ -1,6 +1,6 @@
 # 08 · Teknologi
 
-Semua yang dipakai proyek ini, untuk apa, dan di mana letaknya. Versi di tabel adalah yang terpasang saat diuji pada 31 Desember 2026. Batas versi yang diizinkan ada di berkas `requirements`.
+Semua yang dipakai proyek ini, untuk apa, dan di mana letaknya. Versi di tabel adalah yang terpasang saat diuji pada 1 Januari 2027. Batas versi yang diizinkan ada di berkas `requirements`.
 
 ## Ringkasan
 

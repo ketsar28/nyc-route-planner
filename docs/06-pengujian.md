@@ -16,10 +16,10 @@ Tes browser membutuhkan Google Chrome, tanpa koneksi internet. Peta dasar digant
 | Folder | Jumlah | Yang dipastikan |
 |---|---|---|
 | `tests/unit/` dan `tests/api/` | 160 | Jarak, prediksi, isi berkas yang memberatkan atau berbahaya, batas pencarian bersamaan, pembacaan CSV dan Excel, alamat, aturan rute, pencarian, ekspor, halaman pengenalan, serta jawaban dan penolakan API |
-| `tests/ui/` | 14 | Setiap halaman terbuka tanpa kesalahan dan pengaturannya bekerja |
+| `tests/ui/` | 16 | Setiap halaman terbuka tanpa kesalahan, pengaturannya bekerja, dan tahun di kaki halaman berganti saat tahun baru |
 | `tests/browser/` | 47 | Menu, nama titik berbahaya, tombol tema yang diklik berkali-kali di setiap halaman, Beranda siang dan malam, bagian halaman yang tampil utuh setelah digulir, keterbacaan tabel di kedua tema, cerita dan adu cepat di Beranda, peta, pemutar, mode ikuti, tiga cara unggah, Excel, pencarian alamat, unduhan, tautan pengaturan, gerakan dan sentuhan di HP, serta tampilan di HP, tablet, dan HP miring |
 
-Seluruhnya lolos pada 31 Desember 2026. Tes selain browser dijalankan di Python 3.11 dan 3.13, tes browser di Python 3.13.
+Seluruhnya lolos pada 1 Januari 2027. Tes selain browser dijalankan di Python 3.11 dan 3.13, tes browser di Python 3.13.
 
 GitHub menjalankan semuanya, ditambah pemeriksaan Docker Compose, pada setiap push lewat `.github/workflows/uji.yml`.
 
@@ -32,7 +32,7 @@ Belum dibuat, sengaja ditunda. Yang perlu diukur nanti: lama membuka halaman per
 - Perhitungan baru di `planner/` perlu unit test.
 - Kesalahan yang pernah terjadi perlu tes yang gagal sebelum diperbaiki.
 - Tes browser hanya untuk hal yang benar-benar butuh browser, karena paling lambat.
-- Pakai waktu pencarian singkat pada tes rute. Uji aturannya, bukan angka persisnya, karena hasil pencarian bisa sedikit berbeda.
+- Pakai waktu pencarian singkat pada tes rute, tetapi jangan di bawah 0,5 detik. Di komputer yang sibuk, 0,2 detik pernah tidak cukup untuk menemukan rute. Uji aturannya, bukan angka persisnya, karena hasil pencarian bisa sedikit berbeda.
 
 ## Pemeriksaan manual sebelum rilis
 
