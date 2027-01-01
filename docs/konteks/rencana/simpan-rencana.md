@@ -16,7 +16,7 @@ Tahap ini berukuran M dan sudah memenuhi sebagian besar kebutuhan. Kerjakan ini 
 
 - Rencana disimpan di database dan dibuka lewat tautan acak yang sulit ditebak.
 - Ada masa berlaku dan tombol hapus.
-- Penyimpanan Streamlit Cloud tidak permanen, jadi butuh database luar atau pindah ke server sendiri.
+- Alamat utama berjalan di server sendiri, jadi datanya bisa disimpan di sana. Cadangan di Streamlit Cloud tidak punya penyimpanan permanen.
 
 ## Batasan
 

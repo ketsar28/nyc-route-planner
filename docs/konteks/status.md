@@ -6,7 +6,7 @@ Diperbarui 1 Januari 2027.
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://rute.ketsarali.my.id, versi 2.6 di server sendiri |
+| Aplikasi | https://rute.ketsarali.my.id, versi 2.6.1 di server sendiri |
 | Cadangan | https://nyc-route-planner.streamlit.app |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |

@@ -28,7 +28,7 @@ Urutan yang disarankan: Dua bahasa, lalu Ubah rute manual. Simpan rencana dan be
 |---|---|
 | Kunci versi paket | `requirements.txt` memakai rentang versi, jadi pemasangan ulang bisa mendapat versi berbeda |
 | Pembaruan paket otomatis | Aktifkan Dependabot untuk pip dan GitHub Actions |
-| Pantau aplikasi | Streamlit Cloud menidurkan aplikasi yang lama tidak dibuka. Pemeriksaan terjadwal bisa memberi tahu bila aplikasi bermasalah |
+| Pantau aplikasi | Bila server mati, pemilik baru tahu dari pengunjung. Pemeriksaan terjadwal bisa memberi tahu lebih dulu |
 | Bereskan Hugging Face | Salinan di sana gagal berjalan. Perbaiki atau hapus, lihat [status](../status.md) |
 
 ## Susunan berkas rencana

@@ -7,6 +7,7 @@ Gambaran besar dan alasan di balik susunannya ada di [02 · Arsitektur](../02-ar
 | Ingin mengubah | Buka |
 |---|---|
 | Menu dan nama halaman | `nyc_app.py`. Halaman baru ditambahkan juga ke `PAGES` di `ui/komponen/bilah.js` |
+| Kaki halaman dan tahunnya | `footer` di `ui/tata_letak.py` |
 | Tombol tema | `ui/bilah.py` dan `ui/komponen/bilah.*` |
 | Gerakan masuk tiap bagian | `RULES` di `ui/komponen/gerak.js` |
 | Tabel jadwal | `ui/jadwal.py`, gayanya `.jadwal` di `ui/gaya.css` |
