@@ -31,6 +31,7 @@ Garis putus-putus adalah layanan luar. Bila mati, rute dan jadwal tetap dihitung
 | `service.py` | Alur lengkap dari titik menjadi rencana |
 | `export.py` | Jadwal, CSV, Excel, biaya, dan tautan Google Maps |
 | `driver_sheet.py` | Lembar sopir dalam PDF |
+| `limits.py` | Jatah pemakaian per pengunjung |
 | `errors.py` | `PlannerError`, kesalahan yang pesannya boleh ditampilkan ke pengguna |
 
 Kode di folder ini tidak boleh mengimpor Streamlit atau FastAPI.
@@ -50,6 +51,7 @@ Kode di folder ini tidak boleh mengimpor Streamlit atau FastAPI.
 | `komponen/gerak.*` | Gerakan masuk setiap bagian halaman saat pertama kali terlihat |
 | `komponen/dasar.js` | Fungsi bersama untuk animasi dan pembersihan komponen |
 | `komponen/__init__.py` | Mendaftarkan komponen dari berkas HTML, CSS, dan JS senama |
+| `penjaga.py` | Memeriksa kiriman browser dan menjatah pemakaian |
 | `jadwal.py` | Tabel jadwal yang ringan |
 | `tata_letak.py`, `gaya.css` | Judul halaman, kaki halaman dengan tahun hak cipta yang berganti sendiri, dan gaya |
 

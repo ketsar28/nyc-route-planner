@@ -15,8 +15,9 @@ streamlit run nyc_app.py          # http://localhost:8501
 
 1. Buat `app_pages/nama.py`. Mulai dengan `page_header(judul, penjelasan)` dari `ui/tata_letak.py`.
 2. Daftarkan di `nyc_app.py` dengan `st.Page` dan `url_path`.
-3. Tambahkan tes di `tests/ui/test_halaman.py`, dan alamatnya di `test_tidak_melebar_di_hp`.
-4. Tambahkan ke [01 · Fitur](../01-fitur.md).
+3. Tambahkan alamatnya ke daftar di `infra/nginx.contoh.conf`, dan ke pengaturan Nginx di server saat merilis. Tanpa itu halamannya dijawab 404.
+4. Tambahkan tes di `tests/ui/test_halaman.py`, dan alamatnya di `test_tidak_melebar_di_hp`.
+5. Tambahkan ke [01 · Fitur](../01-fitur.md).
 
 ## Menambah komponen beranimasi
 

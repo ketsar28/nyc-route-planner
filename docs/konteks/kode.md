@@ -6,7 +6,7 @@ Gambaran besar dan alasan di balik susunannya ada di [02 · Arsitektur](../02-ar
 
 | Ingin mengubah | Buka |
 |---|---|
-| Menu dan nama halaman | `nyc_app.py`. Halaman baru ditambahkan juga ke `PAGES` di `ui/komponen/bilah.js` |
+| Menu dan nama halaman | `nyc_app.py`. Halaman baru ditambahkan juga ke `PAGES` di `ui/komponen/bilah.js` dan ke daftar alamat di `infra/nginx.contoh.conf` |
 | Kaki halaman dan tahunnya | `footer` di `ui/tata_letak.py` |
 | Tombol tema | `ui/bilah.py` dan `ui/komponen/bilah.*` |
 | Gerakan masuk tiap bagian | `RULES` di `ui/komponen/gerak.js` |
@@ -25,6 +25,7 @@ Gambaran besar dan alasan di balik susunannya ada di [02 · Arsitektur](../02-ar
 | Kolom CSV dan Excel yang diterima | `COLUMNS` dan `ADDRESS_COLUMNS` di `planner/stops.py` |
 | Kotak pencarian alamat | `ui/komponen/alamat.js`, `ui/alamat.py` |
 | Layanan alamat di server | `planner/addresses.py` |
+| Jatah per pengunjung dan pemeriksaan kiriman browser | `ui/penjaga.py` |
 | Batas jumlah titik | `MIN_STOPS`, `MAX_STOPS` di `planner/stops.py` |
 | Batas wilayah | `LAT_MIN` sampai `LON_MAX` di `planner/geo.py` |
 | Aturan rute | `Settings`, `Orders`, dan `optimize` di `planner/optimizer.py` |
@@ -83,4 +84,6 @@ Yang paling sering keliru: **node = nomor titik + 1**, karena node 0 adalah depo
 | Koordinat tertukar | MapLibre dan OSRM memakai `[lon, lat]`, sedangkan `planner/` memakai `[lat, lon]` |
 | Hari dimulai dari angka 1 | Di sini 0 = Senin dan 6 = Minggu, sama dengan pandas |
 | Tes browser gagal saat komputer sibuk | Peta bisa butuh 7 sampai 9 detik. Jangan menurunkan `WAIT` |
+| `?seed=1e999` membuat halaman galat | `st.number_input` dengan `bind="query-params"` tidak menyaring angka tak terhingga, dan menghapusnya dari `st.query_params` tidak menolong karena Streamlit menyimpan salinan alamat awal. Lepaskan `bind` bila nilainya tidak sah. `st.slider` tidak terkena |
+| Satu `proxy_set_header` di dalam `location` Nginx | Membatalkan semua `proxy_set_header` milik `server`. Ulangi seluruhnya di `location` itu, terutama `X-Real-IP` |
 | 404 untuk `/rute/_stcore/...` di console | Streamlit sedang mencari alamat dasarnya. Tidak berpengaruh |

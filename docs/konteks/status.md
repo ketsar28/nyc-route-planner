@@ -1,17 +1,25 @@
 # Status proyek
 
-Diperbarui 1 Januari 2027.
+Diperbarui 2 Januari 2027.
 
 ## Yang sedang jalan
 
 | Bagian | Keadaan |
 |---|---|
-| Aplikasi | https://rute.ketsarali.my.id, versi 2.6.1 di server sendiri |
+| Aplikasi | https://rute.ketsarali.my.id, versi 2.7.0 di server sendiri |
 | Cadangan | https://nyc-route-planner.streamlit.app |
 | REST API | Selesai, belum dibuka untuk umum |
 | Docker | Dibangun dan diperiksa GitHub Actions pada setiap push |
 | Model | Dilatih ulang 31 Desember 2026, akurasinya diukur pada 216 ribu perjalanan |
-| Tes | 176 tes utama dan 47 tes browser lolos |
+| Tes | 232 tes utama dan 47 tes browser lolos |
+
+## Versi 2.7
+
+- **Nginx memakai daftar izin.** Log menunjukkan program pemindai mencari `.env`, `.git`, dan `wp-config.php`. Tidak ada yang bocor, tetapi dulu mereka dijawab halaman Beranda, dan data pemantauan di `/_stcore/metrics` bisa dibuka siapa saja. Kini semuanya 404.
+- **Jatah per pengunjung** untuk pencarian rute dan alamat.
+- **Kiriman palsu dari browser** diperiksa di server. Kapasitas ribuan angka, tarif raksasa, dan `?seed=1e999` dulu membuat halaman galat bagi pengirimnya.
+- **Huruf tak terlihat** di nama titik dibuang. Dulu unduhan Excel gagal karenanya.
+- **Peta** tidak lagi mencatat galat bila halaman berganti sebelum pustakanya selesai dimuat.
 
 ## Versi 2.6
 

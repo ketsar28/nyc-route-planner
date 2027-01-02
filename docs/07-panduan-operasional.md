@@ -106,6 +106,22 @@ Untuk mundur, isi `RUTE_TAG` dengan versi sebelumnya lalu jalankan dua perintah 
    sudo certbot --nginx -d NAMA-DOMAIN --redirect
    ```
 
+**Mengubah pengaturan Nginx:** certbot menambahkan baris HTTPS ke berkas di server, jadi jangan menimpanya begitu saja. Simpan salinannya, ubah bagian yang perlu, lalu periksa sebelum dipakai:
+
+```bash
+sudo cp /etc/nginx/sites-available/NAMA-DOMAIN ~/cadangan-nginx.conf
+sudo nano /etc/nginx/sites-available/NAMA-DOMAIN
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+**Melihat percobaan masuk:** daftar alamat yang paling sering ditolak.
+
+```bash
+sudo awk '$9==404 || $9==405 || $9==429 {print $9, $7}' /var/log/nginx/rute.access.log | sort | uniq -c | sort -rn | head -20
+```
+
+Percobaan seperti `/.env` atau `/wp-login.php` datang dari program pemindai yang mencoba semua situs. Selama jawabannya 404, tidak ada yang perlu dilakukan.
+
 **Melihat keadaan:** `sudo docker compose ps`, `sudo docker compose logs --tail 50`, dan `sudo docker stats --no-stream`.
 
 ## Mengatasi gangguan
@@ -123,6 +139,8 @@ Untuk mundur, isi `RUTE_TAG` dengan versi sebelumnya lalu jalankan dua perintah 
 | Banyak titik dilewati | Aturannya terlalu ketat | Baca alasannya di layar, lalu tambah kendaraan atau longgarkan aturannya |
 | Alamat tidak ditemukan | Penulisannya kurang lengkap | Tambahkan nama borough, misalnya `Brooklyn`, atau isi koordinatnya |
 | Pencarian alamat tidak bisa dihubungi | NYC GeoSearch sedang mati | Tunggu, atau isi koordinat langsung. Bagian lain tetap berjalan |
+| Halaman baru dijawab 404 di server | Alamatnya belum ada di daftar Nginx | Tambahkan ke `location` halaman, lihat **Mengubah pengaturan Nginx** |
+| Pesan "Permintaan Anda terlalu banyak" | Jatah per pengunjung habis | Tunggu lima menit. Jatahnya diatur di `ui/penjaga.py` |
 | Port 8501 sudah dipakai | Ada program lain | Tambahkan `--server.port 8502` |
 
 ## Perawatan

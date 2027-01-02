@@ -15,6 +15,7 @@ Menyusun rute pengantaran untuk armada di New York City dan memperkirakan lama p
 - **Membawa hasilnya.** Unduh lembar sopir berupa PDF dengan kode QR, jadwal Excel atau CSV, atau buka rutenya di Google Maps.
 - **Menghitung biaya.** Isi upah per jam dan biaya per km untuk melihat perkiraan biaya dan penghematannya.
 - **Memperkirakan durasi.** Pilih dua tempat, lihat durasi pada tiap jam dan faktor yang memengaruhinya.
+- **Dijaga di server.** Isi berkas dan kiriman browser diperiksa ulang, pemakaian dijatah per pengunjung, dan hanya alamat yang dikenal yang dilayani.
 - **Nyaman di HP.** Kota 3D dan grafik jam digerakkan dengan jari, dan tampilannya bisa terang atau gelap.
 - **Memakai lewat API.** Perhitungan yang sama tersedia sebagai REST API.
 

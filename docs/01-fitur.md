@@ -131,4 +131,4 @@ Setiap halaman ditutup dengan nama pemilik, tahun hak cipta, dan tautan ke kode 
 
 ## Membagikan pengaturan
 
-Sebagian besar pengaturan tersimpan di alamat halaman. Salin alamatnya untuk membuka pengaturan yang sama di perangkat lain. Daftar titik milik sendiri tidak ikut di alamat.
+Sebagian besar pengaturan tersimpan di alamat halaman. Nilai yang tidak masuk akal di alamat itu diabaikan. Salin alamatnya untuk membuka pengaturan yang sama di perangkat lain. Daftar titik milik sendiri tidak ikut di alamat.
