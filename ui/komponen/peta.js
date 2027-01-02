@@ -588,6 +588,8 @@ async function createState(root, component) {
   buildControls(state, state.bar);
   try {
     state.library = await loadLibrary();
+    // Halaman sudah berganti sebelum pustakanya siap, jadi tidak ada lagi tempat untuk petanya.
+    if (instances.get(component.parentElement) !== state) return;
     state.theme = currentTheme(root);
     state.map = new state.library.Map({
       container: canvas,
