@@ -1,12 +1,12 @@
 import base64
 import random
+import re
 
 import pandas as pd
 import streamlit as st
 
-from planner.addresses import find_all
 from planner.driver_sheet import driver_sheets
-from planner.errors import PlannerError
+from planner.errors import BusyError, PlannerError
 from planner.export import (
     duration_text,
     itinerary,
@@ -18,11 +18,19 @@ from planner.export import (
 from planner.optimizer import Settings, read_capacities
 from planner.places import DAY_NAMES, ZONE_NAMES
 from planner.service import RoutePlan
-from planner.stops import MAX_STOPS, clean_stops, parse_stops, parse_workbook, sample_stops
+from planner.stops import (
+    MAX_STOPS,
+    clean_name,
+    clean_stops,
+    parse_stops,
+    parse_workbook,
+    sample_stops,
+)
 from ui.alamat import address_box
 from ui.data import pool, predictor, route_plan
 from ui.grafik import number_cards
 from ui.jadwal import schedule_table
+from ui.penjaga import count_search, find_addresses, picked_point
 from ui.peta import route_map
 from ui.tata_letak import page_header
 from ui.teks import plain
@@ -39,6 +47,7 @@ GOAL_NOTES = {
     "hemat": "Waktu di jalan sesedikit mungkin. Sebagian kendaraan bisa tidak terpakai.",
 }
 EFFORTS = {"Cepat": 2.0, "Teliti": 8.0}
+MAX_RATE = 10_000.0  # USD
 TEMPLATE = (
     "nama,alamat,latitude,longitude,muatan,buka,tutup\n"
     "Toko Times Square,,40.7580,-73.9855,3,,\n"
@@ -58,19 +67,29 @@ def load_own_stops() -> None:
     try:
         loaded = state.upload.loaded
         if "workbook" in loaded:
-            state.own_stops = parse_workbook(base64.b64decode(loaded["workbook"]), find_all)
+            content = base64.b64decode(str(loaded["workbook"]))
+            state.own_stops = parse_workbook(content, find_addresses)
         else:
-            state.own_stops = parse_stops(loaded["text"], find_all)
+            state.own_stops = parse_stops(str(loaded["text"]), find_addresses)
         state.own_error = None
         state.own_version += 1  # tabel dibuat baru, supaya suntingan lama tidak terbawa
     except PlannerError as error:
         state.own_error = str(error)
+    except (ValueError, KeyError, TypeError):
+        state.own_error = "Berkasnya tidak terbaca. Coba unggah lagi."
 
 
 def add_address() -> None:
     """Menambah satu baris dari kotak pencarian, tanpa membuang suntingan di tabel."""
     picked = state.stop_address.picked
-    row = {"name": picked["label"][:80]} | {k: picked[k] for k in ("latitude", "longitude")}
+    point = picked_point(picked)
+    if point is None:
+        return
+    row = {
+        "name": clean_name(str(picked.get("label", ""))),
+        "latitude": point[0],
+        "longitude": point[1],
+    }
     current = state.get("own_edited")
     if current is None:
         current = pd.DataFrame(columns=["name", "latitude", "longitude", "load", "opens", "closes"])
@@ -288,6 +307,11 @@ page_header(
 with st.container(key="tata_rute"):
     controls, output = st.columns([1, 2.9], gap="large")
 
+# Angka tak terhingga seperti ?seed=1e999 membuat halaman galat, karena Streamlit tidak
+# menyaringnya. Alamat seperti itu diabaikan, dan nomor contohnya kembali ke bawaan.
+if "seed_from_url" not in state:
+    state.seed_from_url = bool(re.fullmatch("[0-9]{1,4}", st.query_params.get("seed", "1")))
+
 with controls, st.container(key="atur_rute"):
     source = st.segmented_control(
         "Titik pengantaran",
@@ -305,7 +329,7 @@ with controls, st.container(key="atur_rute"):
             9999,
             42,
             key="seed",
-            bind="query-params",
+            bind="query-params" if state.seed_from_url else None,
             help="Nomor yang sama selalu memberi titik yang sama, jadi hasilnya bisa dibagikan.",
         )
         st.button("Acak titik lain", on_click=shuffle)
@@ -346,6 +370,7 @@ with controls, st.container(key="atur_rute"):
         capacity_text = st.text_input(
             "Kapasitas muatan per kendaraan",
             key="capacity",
+            max_chars=200,
             placeholder="Tanpa batas",
             help="Satu angka untuk semua, atau satu per kendaraan, misalnya 100, 80, 60. "
             "Muatan tiap titik diambil dari kolom muatan. Bila kosong, dihitung 1.",
@@ -359,9 +384,11 @@ with controls, st.container(key="atur_rute"):
             help="Cepat mencari selama 2 detik, Teliti selama 8 detik.",
         )
     with st.expander("Perkiraan biaya"):
-        st.number_input("Upah sopir per jam (USD)", 0.0, None, None, key="wage", placeholder="0")
         st.number_input(
-            "Biaya kendaraan per km (USD)", 0.0, None, None, key="per_km", placeholder="0"
+            "Upah sopir per jam (USD)", 0.0, MAX_RATE, None, key="wage", placeholder="0"
+        )
+        st.number_input(
+            "Biaya kendaraan per km (USD)", 0.0, MAX_RATE, None, key="per_km", placeholder="0"
         )
         st.caption("Jarak jalan diperkirakan 1,5 kali garis lurus. Rutenya tidak berubah.")
     try:
@@ -406,12 +433,19 @@ def same(first: dict, second: dict) -> bool:
     )
 
 
+refused = None
 # Kunjungan pertama langsung menampilkan contoh, supaya halaman tidak kosong.
 if submitted or ("planned" not in state and request is not None and source == SAMPLE):
-    state.planned = request
-    state.submits += bool(submitted)
+    try:
+        count_search()
+        state.planned = request
+        state.submits += bool(submitted)
+    except BusyError as error:
+        refused = str(error)
 
 with output:
+    if refused:
+        st.error(refused)
     planned = state.get("planned")
     if planned is None or planned["source"] != source:
         st.info(

@@ -9,6 +9,7 @@ from planner.predictor import check_trip
 from ui.alamat import address_box
 from ui.data import predictor
 from ui.grafik import big_number, factor_chart, hourly_chart
+from ui.penjaga import picked_point
 from ui.peta import trip_map
 from ui.tata_letak import page_header
 
@@ -24,7 +25,8 @@ state.setdefault("end_point", PLACES["Bandara JFK"])
 def set_from_map() -> None:
     """Klik atau geser penanda di peta memindahkan titik jemput atau tujuan."""
     picked = state.trip_map.picked
-    move_point(picked["which"], picked)
+    if isinstance(picked, dict) and picked.get("which") in ENDS:
+        move_point(picked["which"], picked)
 
 
 def set_from_address() -> None:
@@ -32,13 +34,17 @@ def set_from_address() -> None:
 
 
 def move_point(which: str, picked: dict) -> None:
-    state[f"{which}_point"] = (float(picked["latitude"]), float(picked["longitude"]))
+    point = picked_point(picked)
+    if point is None:
+        return
+    state[f"{which}_point"] = point
     state[which] = ON_MAP
     state.active_end = "end" if which == "start" else "start"
 
 
 def set_hour() -> None:
-    state.trip_hour = int(state.hours.jam)
+    if state.hours.jam in range(24):
+        state.trip_hour = int(state.hours.jam)
 
 
 def swap() -> None:
