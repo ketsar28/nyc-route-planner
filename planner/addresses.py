@@ -3,17 +3,23 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from threading import BoundedSemaphore
 from typing import NamedTuple
 from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from planner.errors import PlannerError
+from planner.errors import BusyError, PlannerError
 from planner.geo import in_service_area
 
 SERVICE = "https://geosearch.planninglabs.nyc/v2/search"
 TIMEOUT = 8  # detik
 MIN_CONFIDENCE = 0.6
+
+# Layanannya gratis dan dipakai bersama. Terlalu banyak permintaan bisa membuat server ini diblokir.
+MAX_LISTS = 2
+MAX_WAIT = 25  # detik
+_lists = BoundedSemaphore(MAX_LISTS)
 
 
 class Address(NamedTuple):
@@ -48,6 +54,11 @@ def find(text: str) -> Address | None:
 
 
 def find_all(texts: list[str]) -> list[Address | None]:
-    """Mencari banyak alamat sekaligus, dibatasi enam permintaan bersamaan."""
-    with ThreadPoolExecutor(6) as workers:
-        return list(workers.map(find, texts))
+    """Mencari banyak alamat sekaligus, enam permintaan bersamaan untuk setiap daftar."""
+    if not _lists.acquire(timeout=MAX_WAIT):
+        raise BusyError("Sedang banyak yang mencari alamat. Coba lagi sebentar lagi.")
+    try:
+        with ThreadPoolExecutor(6) as workers:
+            return list(workers.map(find, texts))
+    finally:
+        _lists.release()

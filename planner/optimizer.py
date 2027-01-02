@@ -104,7 +104,8 @@ def read_capacities(text: str, vehicles: int) -> tuple[int, ...]:
     parts = [part for part in re.split(r"[,;\s]+", text or "") if part]
     if not parts:
         return ()
-    if not all(part.isdigit() and 0 < int(part) <= 1_000_000 for part in parts):
+    # Panjangnya ikut dibatasi, karena Python menolak mengubah ribuan angka sekaligus.
+    if not all(re.fullmatch("[0-9]{1,7}", part) and 0 < int(part) <= 1_000_000 for part in parts):
         raise PlannerError("Kapasitas harus bilangan bulat, misalnya 100 atau 100, 80, 60.")
     if len(parts) == 1:
         parts *= vehicles
