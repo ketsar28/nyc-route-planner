@@ -7,7 +7,7 @@ import pytest
 
 from planner.errors import PlannerError
 from planner.geo import in_service_area
-from planner.stops import minutes_of, parse_stops, parse_workbook, sample_stops
+from planner.stops import clean_name, minutes_of, parse_stops, parse_workbook, sample_stops
 
 
 def test_contoh_acak_bisa_diulang(pool):
@@ -174,3 +174,10 @@ def test_muatan_raksasa_ditolak():
 def test_nama_berkoma_tetap_utuh():
     stops = parse_stops("Toko A, lantai 2, 40.75, -73.98\n40.72\t-74.0")
     assert stops["name"].tolist() == ["Toko A, lantai 2", "Titik 2"]
+
+
+def test_huruf_tak_terlihat_di_nama_dibuang():
+    stops = parse_stops("nama,lat,lon\nTo\x01ko\u202eexe,40.75,-73.98\n\u200f,40.72,-74.0")
+    assert stops["name"].tolist() == ["To ko exe", "Titik 2"]
+    clean = [clean_name(text) for text in ("a\nb", "x" * 200, "\ud800", "Café 東京")]
+    assert clean == ["a b", "x" * 80, "", "Café 東京"]

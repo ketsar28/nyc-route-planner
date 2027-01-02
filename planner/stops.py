@@ -38,6 +38,18 @@ ADDRESS_COLUMNS = ("alamat", "address")
 Locate = Callable[[list[str]], list[Address | None]]
 
 
+# Huruf tak terlihat: kode kendali merusak berkas Excel, dan pembalik arah tulisan
+# bisa membuat nama tampil berbeda dari isinya.
+HIDDEN = re.compile(
+    "[\x00-\x1f\x7f-\x9f\u200e\u200f\u2028-\u202e\u2066-\u2069\ud800-\udfff\ufffe\uffff]+"
+)
+
+
+def clean_name(text: str) -> str:
+    """Nama satu baris tanpa huruf tak terlihat, paling panjang 80 huruf."""
+    return HIDDEN.sub(" ", text).strip()[:80]
+
+
 def load_pool(path: Path = ARTIFACTS / "customer_pool.parquet") -> pd.DataFrame:
     """Titik jemput taksi asli yang berada di wilayah New York City."""
     pool = pd.read_parquet(path)
@@ -200,7 +212,7 @@ def clean_stops(table: pd.DataFrame) -> pd.DataFrame:
         raise PlannerError(f"Muatan di baris {_rows(bad)} harus bilangan bulat, 0 sampai 1 juta.")
     _clean_windows(table)
 
-    names = table["name"].fillna("").astype(str).str.strip().str.slice(0, 80)
+    names = table["name"].fillna("").astype(str).map(clean_name)
     fallback = pd.Series([f"Titik {i}" for i in range(1, len(table) + 1)])
     table["name"] = names.where(names != "", fallback)
     return table[list(COLUMNS)]

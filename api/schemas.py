@@ -2,11 +2,11 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 from planner.geo import LAT_MAX, LAT_MIN, LON_MAX, LON_MIN
 from planner.optimizer import MAX_VEHICLES
-from planner.stops import MAX_LOAD, MAX_STOPS, MIN_STOPS, minutes_of
+from planner.stops import MAX_LOAD, MAX_STOPS, MIN_STOPS, clean_name, minutes_of
 
 Hour = Annotated[int, Field(ge=0, le=23, description="Jam berangkat, 0 sampai 23")]
 Day = Annotated[int, Field(ge=0, le=6, description="0 = Senin, 6 = Minggu")]
@@ -28,7 +28,7 @@ Clock = Annotated[
 
 
 class Stop(Point):
-    name: Annotated[str, Field(max_length=80)] = ""
+    name: Annotated[str, Field(max_length=80), AfterValidator(clean_name)] = ""
     load: Annotated[int, Field(ge=0, le=MAX_LOAD, description="Muatan yang diantar")] = 1
     opens: Clock | None = Field(None, description="Jam paling awal boleh dilayani")
     closes: Clock | None = Field(None, description="Jam paling akhir mulai dilayani")
