@@ -94,7 +94,7 @@ Model disimpan sebagai UBJSON, bukan pickle, karena pickle bisa menjalankan kode
 | Streamlit Community Cloud | Menjalankan aplikasi web, terbarui setiap push ke `main` | `requirements.txt` |
 | defusedxml | Menolak berkas Excel dengan isi XML berbahaya | `requirements.txt`, dipakai openpyxl |
 | pip-audit | Memeriksa celah keamanan pada paket Python | `.github/workflows/uji.yml` |
-| Nginx dan certbot | HTTPS, header keamanan, daftar alamat yang dilayani, serta batas permintaan dan sambungan di server sendiri | `infra/nginx.contoh.conf` |
+| Nginx dan certbot | HTTPS, header keamanan, daftar alamat yang dilayani, pemadatan gzip, serta batas permintaan dan sambungan di server sendiri | `infra/nginx.contoh.conf` |
 | GitHub Container Registry | Tempat image rilis | `.github/workflows/rilis.yml` |
 | Docker dan Docker Compose | Menjalankan aplikasi web dan API di komputer atau server sendiri | `Dockerfile`, `compose.yaml` |
 | GitHub Actions | Tes otomatis dan rilis halaman pengenalan pada setiap push | `.github/workflows/` |

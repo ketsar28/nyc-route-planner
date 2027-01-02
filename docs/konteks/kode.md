@@ -86,4 +86,5 @@ Yang paling sering keliru: **node = nomor titik + 1**, karena node 0 adalah depo
 | Tes browser gagal saat komputer sibuk | Peta bisa butuh 7 sampai 9 detik. Jangan menurunkan `WAIT` |
 | `?seed=1e999` membuat halaman galat | `st.number_input` dengan `bind="query-params"` tidak menyaring angka tak terhingga, dan menghapusnya dari `st.query_params` tidak menolong karena Streamlit menyimpan salinan alamat awal. Lepaskan `bind` bila nilainya tidak sah. `st.slider` tidak terkena |
 | Satu `proxy_set_header` di dalam `location` Nginx | Membatalkan semua `proxy_set_header` milik `server`. Ulangi seluruhnya di `location` itu, terutama `X-Real-IP` |
+| Halaman lambat terbuka di koneksi pelan | Streamlit tidak memadatkan berkasnya, dan Nginx bawaan hanya memadatkan HTML. Jenis berkas lain harus disebut di `gzip_types` |
 | 404 untuk `/rute/_stcore/...` di console | Streamlit sedang mencari alamat dasarnya. Tidak berpengaruh |

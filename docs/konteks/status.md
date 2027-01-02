@@ -19,6 +19,7 @@ Diperbarui 2 Januari 2027.
 - **Jatah per pengunjung** untuk pencarian rute dan alamat.
 - **Kiriman palsu dari browser** diperiksa di server. Kapasitas ribuan angka, tarif raksasa, dan `?seed=1e999` dulu membuat halaman galat bagi pengirimnya.
 - **Huruf tak terlihat** di nama titik dibuang. Dulu unduhan Excel gagal karenanya.
+- **Unduhan pertama lebih ringan.** Nginx kini memadatkan JavaScript, CSS, dan JSON. Berkas terbesarnya turun dari 2,26 MB ke 0,54 MB.
 - **Peta** tidak lagi mencatat galat bila halaman berganti sebelum pustakanya selesai dimuat.
 
 ## Versi 2.6
